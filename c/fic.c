@@ -3,6 +3,17 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <intrin.h>
+#include <nmmintrin.h>
+#define FIC_X86_CRC32 1
+#elif (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+#include <nmmintrin.h>
+#define FIC_X86_CRC32 2
+#elif defined(__ARM_FEATURE_CRC32)
+#include <arm_acle.h>
+#define FIC_ARM_CRC32 1
+#endif
 
 #define MAX_DIM (1u << 24)
 #define MAX_PIXELS (1u << 29)
@@ -104,17 +115,70 @@ static const uint32_t crc32c_tab[256] = {
     0xf36e6f75u, 0x0105ec76u, 0x12551f82u, 0xe03e9c81u, 0x34f4f86au, 0xc69f7b69u, 0xd5cf889du, 0x27a40b9eu,
     0x79b737bau, 0x8bdcb4b9u, 0x988c474du, 0x6ae7c44eu, 0xbe2da0a5u, 0x4c4623a6u, 0x5f16d052u, 0xad7d5351u,
 };
-static uint32_t crc32c(const uint8_t *p, size_t n, uint32_t seed) {
-    uint32_t c = ~seed;
+#if defined(FIC_X86_CRC32)
+static int has_sse42(void) {
+#if FIC_X86_CRC32 == 1
+    int info[4];
+    __cpuid(info, 1);
+    return (info[2] & (1 << 20)) != 0;
+#else
+    return __builtin_cpu_supports("sse4.2") != 0;
+#endif
+}
+#if FIC_X86_CRC32 == 2
+__attribute__((target("sse4.2")))
+#endif
+static uint32_t crc32c_hw(const uint8_t *p, size_t n, uint32_t seed) {
     size_t i = 0;
-    for (; i + 4 <= n; i += 4) {
-        c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
-        c = crc32c_tab[(c ^ p[i + 1]) & 255u] ^ (c >> 8);
-        c = crc32c_tab[(c ^ p[i + 2]) & 255u] ^ (c >> 8);
-        c = crc32c_tab[(c ^ p[i + 3]) & 255u] ^ (c >> 8);
+#if defined(_M_X64) || defined(__x86_64__)
+    uint64_t c = (uint64_t)~seed;
+    for (; i + 8 <= n; i += 8) {
+        uint64_t v;
+        memcpy(&v, p + i, 8);
+        c = _mm_crc32_u64(c, v);
     }
-    for (; i < n; i++) c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
+    for (; i < n; i++) c = _mm_crc32_u8((uint32_t)c, p[i]);
+    return ~(uint32_t)c;
+#else
+    uint32_t c = ~seed;
+    for (; i + 4 <= n; i += 4) {
+        uint32_t v;
+        memcpy(&v, p + i, 4);
+        c = _mm_crc32_u32(c, v);
+    }
+    for (; i < n; i++) c = _mm_crc32_u8(c, p[i]);
     return ~c;
+#endif
+}
+#endif
+static uint32_t crc32c(const uint8_t *p, size_t n, uint32_t seed) {
+#if defined(FIC_X86_CRC32)
+    if (has_sse42()) return crc32c_hw(p, n, seed);
+#elif defined(FIC_ARM_CRC32)
+    {
+        uint32_t c = ~seed;
+        size_t i = 0;
+        for (; i + 8 <= n; i += 8) {
+            uint64_t v;
+            memcpy(&v, p + i, 8);
+            c = __crc32cd(c, v);
+        }
+        for (; i < n; i++) c = __crc32cb(c, p[i]);
+        return ~c;
+    }
+#endif
+    {
+        uint32_t c = ~seed;
+        size_t i = 0;
+        for (; i + 4 <= n; i += 4) {
+            c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
+            c = crc32c_tab[(c ^ p[i + 1]) & 255u] ^ (c >> 8);
+            c = crc32c_tab[(c ^ p[i + 2]) & 255u] ^ (c >> 8);
+            c = crc32c_tab[(c ^ p[i + 3]) & 255u] ^ (c >> 8);
+        }
+        for (; i < n; i++) c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
+        return ~c;
+    }
 }
 static unsigned hash(uint32_t v) {
     return ((v & 255u) * 3 + ((v >> 8) & 255u) * 5 +

@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_MSC_VER) && defined(_M_X64)
+#include <intrin.h>
+#include <nmmintrin.h>
+#endif
 #include "fic.h"
 
 #define MAX_DIM 16777216u
@@ -86,6 +90,21 @@ static void crc32c_init(uint32_t *tab) {
     }
 }
 static uint32_t crc32c_tab(const uint32_t *tab, uint32_t seed, const uint8_t *p, size_t n) {
+#if defined(_MSC_VER) && defined(_M_X64)
+    int info[4];
+    __cpuid(info, 1);
+    if (info[2] & (1 << 20)) {
+        uint64_t c = (uint64_t)~seed;
+        size_t i = 0;
+        for (; i + 8 <= n; i += 8) {
+            uint64_t v;
+            memcpy(&v, p + i, 8);
+            c = _mm_crc32_u64(c, v);
+        }
+        for (; i < n; i++) c = _mm_crc32_u8((uint32_t)c, p[i]);
+        return ~(uint32_t)c;
+    }
+#endif
     uint32_t c=~seed;
     size_t i=0;
     for (;i+4<=n;i+=4) {

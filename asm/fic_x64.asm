@@ -164,7 +164,7 @@ capacity$ = 1176
 written$ = 1184
 fic_encode PROC						; COMDAT
 ; File fic_native.c
-; Line 609
+; Line 628
 $LN236:
 	mov	DWORD PTR [rsp+32], r9d
 	push	rdi
@@ -177,7 +177,7 @@ $LN236:
 	mov	edi, r9d
 	mov	r12d, r8d
 	mov	r15d, edx
-; Line 610
+; Line 629
 	test	rax, rax
 	je	SHORT $LN2@fic_encode
 	mov	DWORD PTR [rax], 0
@@ -186,7 +186,7 @@ $LN2@fic_encode:
 	mov	QWORD PTR [rsp+1088], rbp
 	mov	QWORD PTR [rsp+1080], rsi
 	mov	QWORD PTR [rsp+1072], r14
-; Line 612
+; Line 631
 	test	r13, r13
 	je	$LN4@fic_encode
 	mov	rbp, QWORD PTR [rsp+destination$]
@@ -212,28 +212,28 @@ $LN2@fic_encode:
 	mov	QWORD PTR [rsp+n$1$], r14
 	cmp	r14, 536870912				; 20000000H
 	ja	$LN4@fic_encode
-; Line 586
+; Line 605
 	xor	esi, esi
 	xor	r9d, r9d
 	mov	QWORD PTR [rsp+slen$1$], rsi
-; Line 587
+; Line 606
 	cmp	r9, r14
 	jae	$LN132@fic_encode
-; Line 586
+; Line 605
 	xor	edx, edx
 	mov	rbp, rdi
-; Line 581
+; Line 600
 	cmp	DWORD PTR [rsp+channels$], 4
-; Line 590
+; Line 609
 	lea	rdi, QWORD PTR [r14-1]
 	mov	ebx, -16777216				; ff000000H
-; Line 581
+; Line 600
 	jne	$LL124@fic_encode
 $LL13@fic_encode:
-; Line 580
+; Line 599
 	mov	rcx, rbp
 	imul	rcx, r9
-; Line 581
+; Line 600
 	movzx	eax, BYTE PTR [rcx+r13+2]
 	movzx	r8d, BYTE PTR [rcx+r13+3]
 	shl	r8d, 8
@@ -244,10 +244,10 @@ $LL13@fic_encode:
 	movzx	eax, BYTE PTR [rcx+r13]
 	shl	r8d, 8
 	or	r8d, eax
-; Line 589
+; Line 608
 	cmp	r8d, ebx
 	jne	SHORT $LN18@fic_encode
-; Line 590
+; Line 609
 	cmp	edx, 61					; 0000003dH
 	je	SHORT $LN16@fic_encode
 	cmp	r9, rdi
@@ -256,15 +256,15 @@ $LL13@fic_encode:
 	jmp	SHORT $LN11@fic_encode
 $LN16@fic_encode:
 	inc	rsi
-; Line 591
+; Line 610
 	jmp	SHORT $LN232@fic_encode
 $LN18@fic_encode:
-; Line 594
+; Line 613
 	mov	eax, r8d
 	xor	eax, ebx
 	mov	ebx, r8d
 	test	eax, -16777216				; ff000000H
-; Line 602
+; Line 621
 	mov	eax, 0
 	setne	al
 	add	rax, 4
@@ -272,19 +272,19 @@ $LN18@fic_encode:
 	sbb	rsi, -1
 	add	rsi, rax
 $LN232@fic_encode:
-; Line 587
+; Line 606
 	xor	edx, edx
 $LN11@fic_encode:
 	inc	r9
 	cmp	r9, r14
 	jb	SHORT $LL13@fic_encode
-; Line 581
+; Line 600
 	jmp	SHORT $LN233@fic_encode
 $LL124@fic_encode:
-; Line 580
+; Line 599
 	mov	rcx, rbp
 	imul	rcx, r9
-; Line 581
+; Line 600
 	movzx	eax, BYTE PTR [rcx+r13+1]
 	movzx	r8d, BYTE PTR [rcx+r13+2]
 	or	r8d, -256				; ffffff00H
@@ -293,10 +293,10 @@ $LL124@fic_encode:
 	movzx	eax, BYTE PTR [rcx+r13]
 	shl	r8d, 8
 	or	r8d, eax
-; Line 589
+; Line 608
 	cmp	r8d, ebx
 	jne	SHORT $LN128@fic_encode
-; Line 590
+; Line 609
 	cmp	edx, 61					; 0000003dH
 	je	SHORT $LN125@fic_encode
 	cmp	r9, rdi
@@ -305,33 +305,33 @@ $LL124@fic_encode:
 	jmp	SHORT $LN131@fic_encode
 $LN125@fic_encode:
 	inc	rsi
-; Line 591
+; Line 610
 	jmp	SHORT $LN234@fic_encode
 $LN128@fic_encode:
-; Line 594
+; Line 613
 	cmp	edx, 1
 	mov	ebx, r8d
 	sbb	rsi, -1
-; Line 602
+; Line 621
 	add	rsi, 4
 $LN234@fic_encode:
-; Line 587
+; Line 606
 	xor	edx, edx
 $LN131@fic_encode:
 	inc	r9
 	cmp	r9, r14
 	jb	SHORT $LL124@fic_encode
 $LN233@fic_encode:
-; Line 616
+; Line 635
 	mov	rbp, QWORD PTR [rsp+destination$]
 	mov	QWORD PTR [rsp+slen$1$], rsi
 $LN132@fic_encode:
 	lea	rbx, QWORD PTR [rsi*8]
 	mov	rax, r15
 	or	rbx, 3
-; Line 48
+; Line 52
 	mov	edx, 1
-; Line 49
+; Line 53
 	cmp	r15d, 128				; 00000080H
 	jb	SHORT $LN33@fic_encode
 $LL32@fic_encode:
@@ -340,11 +340,11 @@ $LL32@fic_encode:
 	cmp	rax, 128				; 00000080H
 	jae	SHORT $LL32@fic_encode
 $LN33@fic_encode:
-; Line 617
+; Line 636
 	mov	rax, r12
-; Line 48
+; Line 52
 	mov	ecx, 1
-; Line 49
+; Line 53
 	cmp	r12d, 128				; 00000080H
 	jb	SHORT $LN37@fic_encode
 $LL36@fic_encode:
@@ -361,21 +361,21 @@ $LL40@fic_encode:
 	inc	ecx
 	cmp	rax, 128				; 00000080H
 	jae	SHORT $LL40@fic_encode
-; Line 617
+; Line 636
 	lea	eax, DWORD PTR [r9+9]
 	add	eax, r8d
 	jmp	SHORT $LN41@fic_encode
 $LN37@fic_encode:
-; Line 48
+; Line 52
 	mov	eax, 9
 $LN41@fic_encode:
-; Line 617
+; Line 636
 	lea	r8d, DWORD PTR [rax+rdx]
-; Line 618
+; Line 637
 	mov	rax, rbx
-; Line 48
+; Line 52
 	mov	ecx, 1
-; Line 49
+; Line 53
 	cmp	rbx, 128				; 00000080H
 	jb	SHORT $LN45@fic_encode
 $LL44@fic_encode:
@@ -384,31 +384,31 @@ $LL44@fic_encode:
 	cmp	rax, 128				; 00000080H
 	jae	SHORT $LL44@fic_encode
 $LN45@fic_encode:
-; Line 618
+; Line 637
 	mov	edx, ecx
 	add	rdx, rsi
 	mov	eax, r8d
 	add	rax, 13
 	add	rdx, rax
-; Line 619
+; Line 638
 	mov	eax, DWORD PTR [rsp+capacity$]
 	cmp	rdx, rax
 	ja	$LN4@fic_encode
 	mov	eax, -1					; ffffffffH
 	cmp	rdx, rax
 	ja	$LN4@fic_encode
-; Line 23
+; Line 27
 	mov	BYTE PTR [rbp+9], 70			; 00000046H
 	lea	r14, QWORD PTR [rbp+9]
 	mov	QWORD PTR [rbp], 4409670		; 00434946H
-; Line 624
+; Line 643
 	lea	rdi, QWORD PTR [rbp+15]
-; Line 23
+; Line 27
 	mov	BYTE PTR [rbp+8], 0
 	mov	DWORD PTR [rbp+10], 38880073		; 02514349H
-; Line 623
+; Line 642
 	mov	BYTE PTR [rbp+14], 0
-; Line 53
+; Line 57
 	cmp	r15d, 128				; 00000080H
 	jb	SHORT $LN55@fic_encode
 $LL54@fic_encode:
@@ -420,13 +420,13 @@ $LL54@fic_encode:
 	cmp	r11, 128				; 00000080H
 	jae	SHORT $LL54@fic_encode
 $LN55@fic_encode:
-; Line 54
+; Line 58
 	mov	BYTE PTR [rdi], r11b
-; Line 624
+; Line 643
 	mov	rdx, r12
-; Line 54
+; Line 58
 	lea	rcx, QWORD PTR [rdi+1]
-; Line 53
+; Line 57
 	cmp	r12d, 128				; 00000080H
 	jb	SHORT $LN59@fic_encode
 $LL58@fic_encode:
@@ -453,36 +453,36 @@ $LL62@fic_encode:
 	inc	rcx
 	cmp	r10, 128				; 00000080H
 	jae	SHORT $LL62@fic_encode
-; Line 54
+; Line 58
 	add	rdi, 2
 	jmp	SHORT $LN63@fic_encode
 $LN59@fic_encode:
-; Line 624
+; Line 643
 	mov	r15d, DWORD PTR [rsp+channels$]
 	cmp	r15d, 4
-; Line 54
+; Line 58
 	mov	BYTE PTR [rcx], r12b
-; Line 625
+; Line 644
 	lea	rcx, QWORD PTR [rdi+3]
 	sete	al
 	mov	BYTE PTR [rdi+2], al
 	add	rdi, 4
 $LN63@fic_encode:
-; Line 54
+; Line 58
 	mov	BYTE PTR [rcx], r10b
-; Line 627
+; Line 646
 	lea	rcx, QWORD PTR [rsp+ctab$]
 	call	crc32c_init
 	mov	r9, rdi
 	lea	rcx, QWORD PTR [rsp+ctab$]
 	sub	r9, r14
-; Line 628
+; Line 647
 	mov	r8, r14
 	xor	edx, edx
 	call	crc32c_tab
 	mov	DWORD PTR [rsp+crc$1$], eax
 	mov	edx, eax
-; Line 53
+; Line 57
 	cmp	rbx, 128				; 00000080H
 	jb	SHORT $LN67@fic_encode
 $LL66@fic_encode:
@@ -494,27 +494,27 @@ $LL66@fic_encode:
 	cmp	rbx, 128				; 00000080H
 	jae	SHORT $LL66@fic_encode
 $LN67@fic_encode:
-; Line 586
+; Line 605
 	mov	r14d, r15d
-; Line 54
+; Line 58
 	lea	r10, QWORD PTR [rdi+1]
-; Line 586
+; Line 605
 	mov	r15, QWORD PTR [rsp+n$1$]
 	xor	ecx, ecx
-; Line 54
+; Line 58
 	mov	BYTE PTR [rdi], bl
-; Line 587
+; Line 606
 	test	r15, r15
 	je	$LN112@fic_encode
 	mov	esi, DWORD PTR [rsp+channels$]
-; Line 586
+; Line 605
 	lea	r12, QWORD PTR [r15-1]
 	xor	edx, edx
 	mov	ebp, -16777216				; ff000000H
-; Line 587
+; Line 606
 	xor	ebx, ebx
 $LL72@fic_encode:
-; Line 581
+; Line 600
 	mov	r9, r14
 	imul	r9, rbx
 	cmp	esi, 4
@@ -533,12 +533,12 @@ $LN87@fic_encode:
 	shl	r8d, 8
 	or	r8d, eax
 	or	r8d, r11d
-; Line 589
+; Line 608
 	cmp	r8d, ebp
 	jne	SHORT $LN73@fic_encode
-; Line 580
+; Line 599
 	mov	eax, edx
-; Line 590
+; Line 609
 	inc	edx
 	cmp	eax, 61					; 0000003dH
 	je	SHORT $LN75@fic_encode
@@ -553,10 +553,10 @@ $LN75@fic_encode:
 $LN76@fic_encode:
 	inc	rcx
 	xor	edx, edx
-; Line 591
+; Line 610
 	jmp	$LN70@fic_encode
 $LN73@fic_encode:
-; Line 593
+; Line 612
 	test	edx, edx
 	je	SHORT $LN77@fic_encode
 	test	r10, r10
@@ -568,18 +568,18 @@ $LN78@fic_encode:
 	inc	rcx
 	xor	edx, edx
 $LN77@fic_encode:
-; Line 594
+; Line 613
 	cmp	esi, 4
 	jne	SHORT $LN79@fic_encode
 	mov	eax, r8d
 	xor	eax, ebp
 	test	eax, -16777216				; ff000000H
 	je	SHORT $LN79@fic_encode
-; Line 595
+; Line 614
 	test	r10, r10
 	je	SHORT $LN88@fic_encode
 	mov	BYTE PTR [rcx+r10], 255			; 000000ffH
-; Line 23
+; Line 27
 	mov	eax, r8d
 	shr	eax, 8
 	mov	BYTE PTR [rdi+rcx+3], al
@@ -591,17 +591,17 @@ $LN77@fic_encode:
 	mov	BYTE PTR [rdi+rcx+5], al
 	mov	BYTE PTR [rdi+rcx+2], r8b
 $LN88@fic_encode:
-; Line 596
+; Line 615
 	mov	eax, 5
-; Line 597
+; Line 616
 	jmp	SHORT $LN80@fic_encode
 $LN79@fic_encode:
-; Line 598
+; Line 617
 	test	r10, r10
 	je	SHORT $LN82@fic_encode
 	mov	eax, r8d
 	mov	BYTE PTR [rcx+r10], 254			; 000000feH
-; Line 599
+; Line 618
 	shr	eax, 8
 	mov	BYTE PTR [rdi+rcx+3], al
 	mov	eax, r8d
@@ -609,14 +609,14 @@ $LN79@fic_encode:
 	mov	BYTE PTR [rdi+rcx+4], al
 	mov	BYTE PTR [rdi+rcx+2], r8b
 $LN82@fic_encode:
-; Line 600
+; Line 619
 	mov	eax, 4
 $LN80@fic_encode:
-; Line 602
+; Line 621
 	mov	ebp, r8d
 	add	rcx, rax
 $LN70@fic_encode:
-; Line 587
+; Line 606
 	inc	rbx
 	cmp	rbx, r15
 	jb	$LL72@fic_encode
@@ -624,43 +624,43 @@ $LN70@fic_encode:
 	mov	edx, DWORD PTR [rsp+crc$1$]
 	mov	rbp, QWORD PTR [rsp+destination$]
 $LN112@fic_encode:
-; Line 630
+; Line 649
 	cmp	rcx, rsi
 	jne	SHORT $LN4@fic_encode
-; Line 632
+; Line 651
 	imul	r14, r15
 	mov	r8, r13
 	lea	rcx, QWORD PTR [rsp+ctab$]
 	mov	r9, r14
 	lea	rbx, QWORD PTR [r10+rsi]
 	call	crc32c_tab
-; Line 23
+; Line 27
 	mov	BYTE PTR [rbx], al
 	mov	ecx, eax
 	shr	ecx, 8
-; Line 634
+; Line 653
 	sub	ebx, ebp
-; Line 23
+; Line 27
 	mov	BYTE PTR [rdi+rsi+2], cl
 	mov	ecx, eax
 	shr	ecx, 16
 	shr	eax, 24
 	mov	BYTE PTR [rdi+rsi+3], cl
-; Line 634
+; Line 653
 	add	ebx, 4
 	mov	rcx, QWORD PTR [rsp+written$]
-; Line 23
+; Line 27
 	mov	BYTE PTR [rdi+rsi+4], al
-; Line 635
+; Line 654
 	mov	eax, 1
 	mov	DWORD PTR [rcx], ebx
 	jmp	SHORT $LN1@fic_encode
 $LN4@fic_encode:
-; Line 613
+; Line 632
 	xor	eax, eax
 $LN1@fic_encode:
 	mov	r14, QWORD PTR [rsp+1072]
-; Line 636
+; Line 655
 	mov	rsi, QWORD PTR [rsp+1080]
 	mov	rbp, QWORD PTR [rsp+1088]
 	mov	rbx, QWORD PTR [rsp+1144]
@@ -682,27 +682,27 @@ ch$1$ = 92
 shorts$ = 96
 planes$1$ = 112
 k$1$ = 116
-tv1335 = 120
+tv1304 = 120
 ok$1$ = 124
 strips$1$ = 128
 actual$3 = 136
 n$1$ = 140
-tv1413 = 144
+tv1405 = 144
 exiflen$1$ = 148
-tv1410 = 152
-tv1411 = 160
+tv1403 = 152
+tv1404 = 160
 q$1$ = 168
 pixels$1$ = 176
 $T4 = 184
 exif$1$ = 192
 owned$1$ = 200
-tv1381 = 208
+tv1372 = 208
 outputbytes$1$ = 216
 headerlen$1$ = 224
-tv1261 = 232
+tv1256 = 232
 ctab$ = 240
 palettecolours$ = 240
-tv1697 = 1328
+tv1691 = 1328
 source$ = 1328
 length$ = 1336
 destination$ = 1344
@@ -712,7 +712,7 @@ decompress$ = 1368
 context$ = 1376
 fic_decode PROC						; COMDAT
 ; File fic_native.c
-; Line 445
+; Line 464
 $LN320:
 	mov	DWORD PTR [rsp+32], r9d
 	mov	QWORD PTR [rsp+24], r8
@@ -723,14 +723,14 @@ $LN320:
 	mov	rax, QWORD PTR [rbp-256+info$]
 	mov	ebx, edx
 	mov	r10, rcx
-; Line 448
+; Line 467
 	test	rax, rax
 	je	SHORT $LN20@fic_decode
 	xorps	xmm0, xmm0
 	movups	XMMWORD PTR [rax], xmm0
 	movups	XMMWORD PTR [rax+16], xmm0
 $LN20@fic_decode:
-; Line 449
+; Line 468
 	mov	QWORD PTR [rsp+1336], rsi
 	mov	QWORD PTR [rsp+1296], rdi
 	mov	QWORD PTR [rsp+1288], r12
@@ -742,7 +742,7 @@ $LN20@fic_decode:
 	je	$LN22@fic_decode
 	cmp	ebx, 9
 	jb	$LN22@fic_decode
-; Line 20
+; Line 24
 	movzx	ecx, BYTE PTR [rcx+3]
 	movzx	eax, BYTE PTR [r10+2]
 	shl	ecx, 8
@@ -753,12 +753,12 @@ $LN20@fic_decode:
 	movzx	eax, BYTE PTR [r10]
 	shl	ecx, 8
 	or	ecx, eax
-; Line 449
+; Line 468
 	cmp	ecx, 4409670				; 00434946H
 	jne	$LN22@fic_decode
-; Line 450
+; Line 469
 	movzx	r9d, BYTE PTR [r10+4]
-; Line 451
+; Line 470
 	xor	r12d, r12d
 	test	r9b, r9b
 	jne	SHORT $LN23@fic_decode
@@ -767,7 +767,7 @@ $LN20@fic_decode:
 	mov	r8d, edx
 	jmp	SHORT $LN28@fic_decode
 $LN23@fic_decode:
-; Line 452
+; Line 471
 	cmp	r9b, 1
 	jne	SHORT $LN25@fic_decode
 	cmp	ebx, 10
@@ -781,7 +781,7 @@ $LN23@fic_decode:
 	and	edi, 3
 	jmp	SHORT $LN317@fic_decode
 $LN25@fic_decode:
-; Line 453
+; Line 472
 	cmp	r9b, 2
 	jne	$LN22@fic_decode
 	cmp	ebx, 14
@@ -792,16 +792,16 @@ $LN25@fic_decode:
 	mov	r8d, 14
 	mov	edi, eax
 $LN317@fic_decode:
-; Line 455
+; Line 474
 	mov	edx, r8d
 $LN28@fic_decode:
 	test	r9b, r9b
-; Line 20
+; Line 24
 	mov	rax, r12
-; Line 455
+; Line 474
 	mov	rcx, r12
 	setne	cl
-; Line 20
+; Line 24
 	test	r9b, r9b
 	setne	al
 	movzx	r11d, BYTE PTR [rax+r10+8]
@@ -821,17 +821,17 @@ $LN28@fic_decode:
 	shl	r11d, 8
 	or	r11d, eax
 	mov	DWORD PTR [rbp-256+exiflen$1$], r11d
-; Line 456
+; Line 475
 	cmp	r11d, 16777216				; 01000000H
 	ja	SHORT $LN22@fic_decode
 	mov	eax, ebx
 	sub	eax, edx
 	cmp	r11d, eax
 	ja	SHORT $LN22@fic_decode
-; Line 457
+; Line 476
 	lea	rax, QWORD PTR [r8+r10]
 	mov	r15d, r11d
-; Line 458
+; Line 477
 	sub	ebx, r11d
 	mov	QWORD PTR [rbp-256+owned$1$], r12
 	add	r15, rax
@@ -841,10 +841,10 @@ $LN28@fic_decode:
 	mov	DWORD PTR [rsp+ok$1$], r12d
 	mov	QWORD PTR [rbp-256+exif$1$], rax
 	mov	QWORD PTR [rbp-256+q$1$], r15
-; Line 459
+; Line 478
 	cmp	r9b, 2
 	jne	SHORT $LN34@fic_decode
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r10+12]
 	movzx	r8d, BYTE PTR [r10+13]
 	movzx	ecx, BYTE PTR [r10+11]
@@ -855,21 +855,21 @@ $LN28@fic_decode:
 	or	r8d, ecx
 	shl	r8d, 8
 	or	r8d, edx
-; Line 461
+; Line 480
 	lea	eax, DWORD PTR [r8-1]
 	cmp	eax, 268435455				; 0fffffffH
 	ja	SHORT $LN22@fic_decode
-; Line 462
+; Line 481
 	test	edi, edi
 	jne	SHORT $LN191@fic_decode
 	cmp	ebx, r8d
 	je	$LN35@fic_decode
 $LN22@fic_decode:
-; Line 449
+; Line 468
 	xor	eax, eax
 $LN1@fic_decode:
 	mov	r15, QWORD PTR [rsp+1264]
-; Line 577
+; Line 596
 	mov	r14, QWORD PTR [rsp+1272]
 	mov	r12, QWORD PTR [rsp+1288]
 	mov	rdi, QWORD PTR [rsp+1296]
@@ -879,19 +879,19 @@ $LN1@fic_decode:
 	pop	rbp
 	ret	0
 $LN34@fic_decode:
-; Line 464
+; Line 483
 	test	edi, edi
 	je	$LN35@fic_decode
 $LN191@fic_decode:
-; Line 465
+; Line 484
 	mov	rsi, QWORD PTR [rbp-256+decompress$]
 	test	rsi, rsi
 	je	SHORT $LN22@fic_decode
-; Line 466
+; Line 485
 	mov	r14, QWORD PTR [rbp-256+context$]
 	cmp	r9b, 2
 	jne	SHORT $LN93@fic_decode
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r10+12]
 	movzx	ecx, BYTE PTR [r10+13]
 	shl	ecx, 8
@@ -902,11 +902,11 @@ $LN191@fic_decode:
 	movzx	eax, BYTE PTR [r10+10]
 	shl	ecx, 8
 	or	ecx, eax
-; Line 466
+; Line 485
 	mov	DWORD PTR [rsp+expanded$2], ecx
 	jmp	SHORT $LN37@fic_decode
 $LN93@fic_decode:
-; Line 467
+; Line 486
 	mov	ecx, r12d
 	mov	DWORD PTR [rsp+expanded$2], ecx
 	cmp	r9b, 1
@@ -927,16 +927,16 @@ $LN93@fic_decode:
 	cmp	eax, 268435455				; 0fffffffH
 	ja	$LN22@fic_decode
 $LN37@fic_decode:
-; Line 469
+; Line 488
 	call	malloc
 	mov	QWORD PTR [rbp-256+owned$1$], rax
 	mov	r12, rax
-; Line 470
+; Line 489
 	test	rax, rax
 	je	$LN22@fic_decode
-; Line 471
+; Line 490
 	mov	r9d, DWORD PTR [rsp+expanded$2]
-; Line 472
+; Line 491
 	lea	rax, QWORD PTR [rbp-256+actual$3]
 	mov	QWORD PTR [rsp+48], r14
 	mov	r8d, ebx
@@ -952,15 +952,15 @@ $LN37@fic_decode:
 	mov	ebx, DWORD PTR [rsp+expanded$2]
 	cmp	DWORD PTR [rbp-256+actual$3], ebx
 	jne	$done$321
-; Line 473
+; Line 492
 	mov	r15, r12
 	mov	QWORD PTR [rbp-256+q$1$], r12
 	xor	r12d, r12d
 $LN35@fic_decode:
-; Line 475
+; Line 494
 	cmp	ebx, 12
 	jb	$done$321
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r15+2]
 	movzx	ecx, BYTE PTR [r15+3]
 	shl	ecx, 8
@@ -971,36 +971,36 @@ $LN35@fic_decode:
 	movzx	eax, BYTE PTR [r15]
 	shl	ecx, 8
 	or	ecx, eax
-; Line 475
+; Line 494
 	cmp	ecx, 1363364166				; 51434946H
 	jne	$done$321
 	cmp	BYTE PTR [r15+4], 2
 	jne	$done$321
 	movzx	edi, BYTE PTR [r15+5]
-	mov	BYTE PTR [rbp-256+tv1697], dil
+	mov	BYTE PTR [rbp-256+tv1691], dil
 	cmp	dil, 1
 	ja	$done$321
 	lea	rax, QWORD PTR [r15+6]
 	mov	QWORD PTR [rsp+1280], r13
-; Line 477
+; Line 496
 	mov	QWORD PTR [rsp+head$], rax
 	lea	rcx, QWORD PTR [rsp+head$]
 	mov	eax, ebx
-	mov	QWORD PTR [rbp-256+tv1261], rax
+	mov	QWORD PTR [rbp-256+tv1256], rax
 	add	rax, -4
 	add	rax, r15
 	mov	DWORD PTR [rsp+16+head$], r12d
 	mov	QWORD PTR [rsp+8+head$], rax
-; Line 478
+; Line 497
 	call	varint
 	lea	rcx, QWORD PTR [rsp+head$]
-	mov	QWORD PTR [rbp-256+tv1411], rax
+	mov	QWORD PTR [rbp-256+tv1404], rax
 	mov	r13, rax
 	call	varint
 	cmp	DWORD PTR [rsp+16+head$], 0
 	mov	r14, rax
-	mov	QWORD PTR [rbp-256+tv1410], rax
-; Line 480
+	mov	QWORD PTR [rbp-256+tv1403], rax
+; Line 499
 	jne	$LN316@fic_decode
 	cmp	r13, 1
 	jb	$LN316@fic_decode
@@ -1017,17 +1017,17 @@ $LN35@fic_decode:
 	mov	rax, QWORD PTR [rsp+head$]
 	cmp	rax, QWORD PTR [rsp+8+head$]
 	je	$LN316@fic_decode
-; Line 27
+; Line 31
 	movzx	ebx, BYTE PTR [rax]
 	inc	rax
 	mov	QWORD PTR [rsp+head$], rax
-; Line 482
+; Line 501
 	test	ebx, -8					; fffffff8H
 	jne	$LN316@fic_decode
 	mov	r15d, ebx
 	mov	eax, ebx
 	and	r15d, 1
-	mov	DWORD PTR [rsp+tv1335], r15d
+	mov	DWORD PTR [rsp+tv1304], r15d
 	and	eax, 2
 	je	SHORT $LN209@fic_decode
 	test	r15d, r15d
@@ -1038,23 +1038,23 @@ $LN209@fic_decode:
 	cmp	dil, 1
 	jne	$LN316@fic_decode
 $LN46@fic_decode:
-; Line 483
+; Line 502
 	mov	ecx, r12d
 	test	eax, eax
 	setne	cl
 	add	ecx, 3
 	mov	DWORD PTR [rsp+planes$1$], ecx
-; Line 484
+; Line 503
 	lea	rcx, QWORD PTR [rsp+head$]
 	call	varint
-; Line 485
+; Line 504
 	mov	esi, DWORD PTR [rsp+16+head$]
 	xor	edx, edx
 	mov	r12, rax
 	mov	ecx, r14d
 	lea	eax, DWORD PTR [r13+4095]
 	div	r13d
-; Line 487
+; Line 506
 	cmp	eax, r14d
 	cmovbe	ecx, eax
 	test	esi, esi
@@ -1064,7 +1064,7 @@ $LN46@fic_decode:
 	mov	eax, r14d
 	cmp	r12, rax
 	ja	$LN316@fic_decode
-; Line 489
+; Line 508
 	lea	r14d, DWORD PTR [r15+3]
 	xor	edx, edx
 	mov	r8d, 768				; 00000300H
@@ -1078,9 +1078,9 @@ $LN46@fic_decode:
 	mov	rbx, QWORD PTR [rsp+head$]
 	mov	WORD PTR [rsp+8+shorts$], ax
 	mov	DWORD PTR [rsp+k$1$], eax
-; Line 490
+; Line 509
 	je	$LN55@fic_decode
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN115@fic_decode
 	mov	esi, 1
@@ -1088,18 +1088,18 @@ $LN46@fic_decode:
 	mov	DWORD PTR [rsp+16+head$], esi
 	jmp	SHORT $LN114@fic_decode
 $LN115@fic_decode:
-; Line 27
+; Line 31
 	movzx	r15d, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN114@fic_decode:
-; Line 492
+; Line 511
 	test	esi, esi
 	jne	$LN316@fic_decode
-; Line 491
+; Line 510
 	lea	r11d, DWORD PTR [r15+1]
 	mov	DWORD PTR [rsp+k$1$], r11d
-; Line 492
+; Line 511
 	cmp	r11d, 192				; 000000c0H
 	ja	$LN316@fic_decode
 	mov	eax, r14d
@@ -1110,164 +1110,164 @@ $LN114@fic_decode:
 	sub	rax, rbx
 	cmp	rax, rcx
 	jb	$LN316@fic_decode
-; Line 493
+; Line 512
 	xor	r9d, r9d
 	cmp	r9d, r11d
 	jae	SHORT $LN3@fic_decode
-; Line 494
+; Line 513
 	xor	r10d, r10d
 	mov	eax, -16777216				; ff000000H
-	cmp	DWORD PTR [rsp+tv1335], r9d
+	cmp	DWORD PTR [rsp+tv1304], r9d
 	cmove	r10d, eax
 $LL4@fic_decode:
 	mov	r8d, r10d
 	xor	edx, edx
 $LL7@fic_decode:
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN118@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	eax, eax
 	jmp	SHORT $LN117@fic_decode
 $LN118@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 $LN117@fic_decode:
-; Line 495
+; Line 514
 	lea	ecx, DWORD PTR [rdx*8]
 	inc	edx
 	shl	eax, cl
 	or	r8d, eax
 	cmp	edx, r14d
 	jb	SHORT $LL7@fic_decode
-; Line 496
+; Line 515
 	mov	DWORD PTR [rbp+r9*4-256+palettecolours$], r8d
 	inc	r9d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+head$], rbx
-; Line 493
+; Line 512
 	cmp	r9d, r11d
 	jb	SHORT $LL4@fic_decode
 $LN3@fic_decode:
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN121@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN120@fic_decode
 $LN121@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN120@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+shorts$], al
 	movzx	r14d, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN149@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN150@fic_decode
 $LN149@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN150@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+1+shorts$], al
 	movzx	esi, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN152@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN153@fic_decode
 $LN152@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN153@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+2+shorts$], al
 	movzx	r11d, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN155@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN156@fic_decode
 $LN155@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN156@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+3+shorts$], al
 	movzx	r10d, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN158@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN159@fic_decode
 $LN158@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN159@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+4+shorts$], al
 	movzx	r9d, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN161@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN162@fic_decode
 $LN161@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN162@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+5+shorts$], al
 	movzx	r8d, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN164@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN165@fic_decode
 $LN164@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN165@fic_decode:
-; Line 499
+; Line 518
 	mov	BYTE PTR [rsp+6+shorts$], al
 	movzx	edx, al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN167@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN168@fic_decode
 $LN167@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN168@fic_decode:
-; Line 499
+; Line 518
 	movzx	ecx, al
 	mov	BYTE PTR [rsp+7+shorts$], al
 	lea	eax, DWORD PTR [r15+r14]
@@ -1278,50 +1278,50 @@ $LN168@fic_decode:
 	add	eax, r8d
 	add	edx, eax
 	add	edx, ecx
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN170@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN171@fic_decode
 $LN170@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN171@fic_decode:
-; Line 499
+; Line 518
 	movzx	ecx, al
 	add	ecx, 11
 	mov	BYTE PTR [rsp+8+shorts$], al
-; Line 26
+; Line 30
 	cmp	rbx, rdi
 	jne	SHORT $LN173@fic_decode
 	mov	DWORD PTR [rsp+16+head$], 1
 	xor	al, al
 	jmp	SHORT $LN174@fic_decode
 $LN173@fic_decode:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rbx]
 	inc	rbx
 	mov	QWORD PTR [rsp+head$], rbx
 $LN174@fic_decode:
-; Line 499
+; Line 518
 	add	ecx, edx
 	mov	BYTE PTR [rsp+9+shorts$], al
 	movzx	eax, al
 	add	ecx, eax
-; Line 500
+; Line 519
 	cmp	ecx, 256				; 00000100H
 	ja	$LN316@fic_decode
 $LN55@fic_decode:
-; Line 488
-	mov	rax, QWORD PTR [rbp-256+tv1410]
+; Line 507
+	mov	rax, QWORD PTR [rbp-256+tv1403]
 	xor	edx, edx
 	dec	eax
 	add	eax, r12d
 	div	r12d
-; Line 503
+; Line 522
 	mov	rdx, rdi
 	sub	rdx, rbx
 	mov	r15d, eax
@@ -1330,30 +1330,30 @@ $LN55@fic_decode:
 	mov	ecx, eax
 	cmp	r15, rdx
 	ja	$LN316@fic_decode
-; Line 504
+; Line 523
 	mov	edx, 12
 	call	calloc
 	mov	QWORD PTR [rbp-256+strips$1$], rax
-; Line 505
+; Line 524
 	test	rax, rax
 	je	$LN316@fic_decode
-; Line 506
+; Line 525
 	mov	rax, rbx
 	xor	r14d, r14d
 	sub	rax, QWORD PTR [rbp-256+q$1$]
-; Line 507
+; Line 526
 	xor	esi, esi
 	mov	QWORD PTR [rbp-256+headerlen$1$], rax
 	mov	edx, -1					; ffffffffH
 	cmp	esi, r15d
 	jae	$LN219@fic_decode
-	mov	rbx, QWORD PTR [rbp-256+tv1410]
+	mov	rbx, QWORD PTR [rbp-256+tv1403]
 	mov	edi, DWORD PTR [rsp+k$1$]
 $LL13@fic_decode:
-; Line 508
+; Line 527
 	lea	rcx, QWORD PTR [rsp+head$]
 	call	varint
-; Line 511
+; Line 530
 	cmp	DWORD PTR [rsp+16+head$], 0
 	jne	$LN316@fic_decode
 	cmp	rax, -1
@@ -1363,14 +1363,14 @@ $LL13@fic_decode:
 	shr	r10, 3
 	cmp	r10, rcx
 	ja	$LN316@fic_decode
-	movzx	r11d, BYTE PTR [rbp-256+tv1697]
+	movzx	r11d, BYTE PTR [rbp-256+tv1691]
 	mov	r9d, eax
 	and	r9d, 7
 	test	r11b, r11b
 	jne	SHORT $LN95@fic_decode
 	cmp	r9d, 3
 	ja	$LN316@fic_decode
-; Line 512
+; Line 531
 	test	al, 6
 	je	SHORT $LN61@fic_decode
 	mov	eax, esi
@@ -1381,7 +1381,7 @@ $LL13@fic_decode:
 	cmovae	r8d, r12d
 	jmp	SHORT $LN211@fic_decode
 $LN95@fic_decode:
-; Line 511
+; Line 530
 	cmp	r9d, 4
 	ja	$LN316@fic_decode
 	cmp	r11b, 1
@@ -1390,7 +1390,7 @@ $LN95@fic_decode:
 	jne	SHORT $LN194@fic_decode
 	test	edi, edi
 	je	$LN316@fic_decode
-; Line 512
+; Line 531
 	mov	eax, esi
 	mov	r8d, ebx
 	imul	eax, r12d
@@ -1402,20 +1402,20 @@ $LN194@fic_decode:
 	test	r9d, r9d
 	jne	SHORT $LN63@fic_decode
 $LN61@fic_decode:
-; Line 513
+; Line 532
 	lea	eax, DWORD PTR [r13-16]
 	cmp	eax, 65520				; 0000fff0H
 	ja	$LN316@fic_decode
 $LN63@fic_decode:
-; Line 514
+; Line 533
 	mov	eax, esi
 	mov	r8d, ebx
 	imul	eax, r12d
 	sub	r8d, eax
-; Line 515
+; Line 534
 	cmp	r8d, r12d
 	cmovae	r8d, r12d
-; Line 516
+; Line 535
 	test	r11b, r11b
 	jne	SHORT $LN67@fic_decode
 $LN211@fic_decode:
@@ -1427,11 +1427,11 @@ $LN67@fic_decode:
 	cmp	r9d, 4
 	jne	SHORT $LN213@fic_decode
 $LN66@fic_decode:
-; Line 515
+; Line 534
 	mov	eax, r13d
 	mov	ecx, r8d
 	imul	rcx, rax
-; Line 517
+; Line 536
 	mov	rax, 595056260442243601			; 0842108421084211H
 	add	rcx, 61					; 0000003dH
 	mul	rcx
@@ -1442,10 +1442,10 @@ $LN66@fic_decode:
 	cmp	r10, rcx
 	jb	$LN316@fic_decode
 $LN213@fic_decode:
-; Line 518
+; Line 537
 	mov	rdx, QWORD PTR [rbp-256+strips$1$]
 	lea	rcx, QWORD PTR [rsi+rsi*2]
-; Line 519
+; Line 538
 	add	r14, r10
 	inc	esi
 	mov	DWORD PTR [rdx+rcx*4], r10d
@@ -1453,81 +1453,81 @@ $LN213@fic_decode:
 	mov	DWORD PTR [rdx+rcx*4+8], r8d
 	cmp	esi, r15d
 	jb	$LL13@fic_decode
-; Line 507
+; Line 526
 	mov	rdi, QWORD PTR [rsp+8+head$]
 	mov	edx, -1					; ffffffffH
 	mov	rbx, QWORD PTR [rsp+head$]
 	jmp	SHORT $LN12@fic_decode
 $LN219@fic_decode:
-	movzx	r11d, BYTE PTR [rbp-256+tv1697]
+	movzx	r11d, BYTE PTR [rbp-256+tv1691]
 $LN12@fic_decode:
-; Line 521
+; Line 540
 	sub	rdi, rbx
 	cmp	r14, rdi
 	jne	$LN316@fic_decode
-; Line 523
+; Line 542
 	mov	rcx, QWORD PTR [rbp-256+destination$]
 	movzx	esi, r11b
-	mov	DWORD PTR [rbp-256+tv1413], esi
+	mov	DWORD PTR [rbp-256+tv1405], esi
 	test	rcx, rcx
 	jne	SHORT $LN70@fic_decode
-; Line 524
+; Line 543
 	cmp	DWORD PTR [rbp-256+capacity$], ecx
 	jne	$LN316@fic_decode
-; Line 525
+; Line 544
 	mov	rcx, QWORD PTR [rbp-256+info$]
-	mov	rax, QWORD PTR [rbp-256+tv1410]
+	mov	rax, QWORD PTR [rbp-256+tv1403]
 	mov	DWORD PTR [rcx+4], eax
-; Line 528
+; Line 547
 	jmp	$LN318@fic_decode
 $LN70@fic_decode:
-; Line 522
+; Line 541
 	mov	r11d, DWORD PTR [rsp+ch$1$]
-	mov	r12, QWORD PTR [rbp-256+tv1410]
+	mov	r12, QWORD PTR [rbp-256+tv1403]
 	mov	edi, r11d
-	mov	r10, QWORD PTR [rbp-256+tv1411]
+	mov	r10, QWORD PTR [rbp-256+tv1404]
 	mov	eax, DWORD PTR [rbp-256+capacity$]
 	imul	rdi, r12
 	imul	rdi, r10
 	mov	QWORD PTR [rbp-256+outputbytes$1$], rdi
-; Line 530
+; Line 549
 	cmp	rdi, rax
 	ja	$LN316@fic_decode
 	cmp	rdi, rdx
 	ja	$LN316@fic_decode
-; Line 532
-	cmp	DWORD PTR [rsp+tv1335], 0
+; Line 551
+	cmp	DWORD PTR [rsp+tv1304], 0
 	je	SHORT $LN74@fic_decode
-; Line 533
+; Line 552
 	mov	r14, rcx
-; Line 534
+; Line 553
 	jmp	SHORT $LN75@fic_decode
 $LN74@fic_decode:
-; Line 535
+; Line 554
 	mov	rcx, QWORD PTR [rbp-256+$T4]
 	lea	rcx, QWORD PTR [rcx*4]
 	call	malloc
 	mov	QWORD PTR [rbp-256+pixels$1$], rax
-; Line 536
+; Line 555
 	test	rax, rax
 	je	$LN316@fic_decode
-; Line 537
-	mov	r10, QWORD PTR [rbp-256+tv1411]
+; Line 556
+	mov	r10, QWORD PTR [rbp-256+tv1404]
 	mov	r14, rax
 	mov	r11d, DWORD PTR [rsp+ch$1$]
 $LN75@fic_decode:
-; Line 541
+; Line 560
 	xor	r15d, r15d
 	cmp	r15d, DWORD PTR [rbp-256+n$1$]
 	jae	$LN15@fic_decode
-; Line 540
+; Line 559
 	mov	rdx, QWORD PTR [rbp-256+strips$1$]
 	xor	r13d, r13d
 	mov	r8d, r10d
 	xor	edi, edi
-	mov	QWORD PTR [rbp-256+tv1381], r8
+	mov	QWORD PTR [rbp-256+tv1372], r8
 $LL16@fic_decode:
-; Line 542
+; Line 561
 	lea	r12, QWORD PTR [r15+r15*2]
 	mov	DWORD PTR [rsp+16+sr$1], 0
 	mov	edx, DWORD PTR [rdx+r12*4]
@@ -1536,22 +1536,22 @@ $LL16@fic_decode:
 	lea	rax, QWORD PTR [rdx+r13]
 	add	rax, rbx
 	mov	QWORD PTR [rsp+8+sr$1], rax
-; Line 543
+; Line 562
 	mov	rax, QWORD PTR [rbp-256+strips$1$]
 	mov	r9d, DWORD PTR [rax+r12*4+8]
 	mov	eax, DWORD PTR [rax+r12*4+4]
 	mov	esi, r9d
 	imul	rsi, r8
-; Line 546
-	movzx	r8d, BYTE PTR [rbp-256+tv1697]
+; Line 565
+	movzx	r8d, BYTE PTR [rbp-256+tv1691]
 	test	r8b, r8b
 	jne	SHORT $LN80@fic_decode
 	cmp	eax, 3
 	je	SHORT $LN79@fic_decode
-; Line 548
+; Line 567
 	test	eax, eax
 	jne	SHORT $LN189@fic_decode
-; Line 549
+; Line 568
 	lea	rax, QWORD PTR [r14+rdi*4]
 	mov	r8d, r10d
 	mov	QWORD PTR [rsp+40], rax
@@ -1560,10 +1560,10 @@ $LL16@fic_decode:
 	call	nfor
 	jmp	$LN88@fic_decode
 $LN189@fic_decode:
-; Line 550
+; Line 569
 	cmp	eax, 1
 	jne	$LN99@fic_decode
-; Line 551
+; Line 570
 	lea	rax, QWORD PTR [r14+rdi*4]
 	mov	r8d, r10d
 	mov	QWORD PTR [rsp+40], rax
@@ -1572,13 +1572,13 @@ $LN189@fic_decode:
 	call	f0c
 	jmp	$LN88@fic_decode
 $LN80@fic_decode:
-; Line 546
+; Line 565
 	cmp	r8b, 1
 	jne	SHORT $LN99@fic_decode
 	cmp	eax, 4
 	jne	SHORT $LN192@fic_decode
 $LN79@fic_decode:
-; Line 547
+; Line 566
 	lea	rdx, QWORD PTR [r14+rdi*4]
 	mov	r9d, r11d
 	mov	r8, rsi
@@ -1586,10 +1586,10 @@ $LN79@fic_decode:
 	call	literal
 	jmp	$LN88@fic_decode
 $LN192@fic_decode:
-; Line 552
+; Line 571
 	test	eax, eax
 	jne	SHORT $LN188@fic_decode
-; Line 553
+; Line 572
 	lea	rax, QWORD PTR [r14+rdi*4]
 	mov	r8d, r10d
 	mov	QWORD PTR [rsp+40], rax
@@ -1598,10 +1598,10 @@ $LN192@fic_decode:
 	call	r0
 	jmp	SHORT $LN88@fic_decode
 $LN188@fic_decode:
-; Line 554
+; Line 573
 	cmp	eax, 3
 	jne	SHORT $LN187@fic_decode
-; Line 555
+; Line 574
 	lea	rax, QWORD PTR [rsp+shorts$]
 	mov	r9d, r10d
 	mov	QWORD PTR [rsp+48], rax
@@ -1615,7 +1615,7 @@ $LN188@fic_decode:
 	call	palette
 	jmp	SHORT $LN88@fic_decode
 $LN187@fic_decode:
-; Line 556
+; Line 575
 	cmp	eax, 2
 	jne	SHORT $LN99@fic_decode
 	mov	eax, 1
@@ -1631,28 +1631,28 @@ $LN100@fic_decode:
 	lea	rcx, QWORD PTR [rsp+sr$1]
 	call	qpmode
 $LN88@fic_decode:
-; Line 557
+; Line 576
 	test	eax, eax
 	je	$LN316@fic_decode
-; Line 558
+; Line 577
 	mov	rdx, QWORD PTR [rbp-256+strips$1$]
 	add	rdi, rsi
-	mov	r8, QWORD PTR [rbp-256+tv1381]
+	mov	r8, QWORD PTR [rbp-256+tv1372]
 	inc	r15d
-	mov	r10, QWORD PTR [rbp-256+tv1411]
+	mov	r10, QWORD PTR [rbp-256+tv1404]
 	mov	r11d, DWORD PTR [rsp+ch$1$]
 	mov	eax, DWORD PTR [rdx+r12*4]
 	add	r13, rax
 	cmp	r15d, DWORD PTR [rbp-256+n$1$]
 	jb	$LL16@fic_decode
 	mov	rdi, QWORD PTR [rbp-256+outputbytes$1$]
-	mov	esi, DWORD PTR [rbp-256+tv1413]
-	mov	r12, QWORD PTR [rbp-256+tv1410]
+	mov	esi, DWORD PTR [rbp-256+tv1405]
+	mov	r12, QWORD PTR [rbp-256+tv1403]
 $LN15@fic_decode:
-; Line 560
-	cmp	DWORD PTR [rsp+tv1335], 0
+; Line 579
+	cmp	DWORD PTR [rsp+tv1304], 0
 	jne	SHORT $LN18@fic_decode
-; Line 561
+; Line 580
 	mov	r10, QWORD PTR [rbp-256+$T4]
 	xor	edx, edx
 	xor	r8d, r8d
@@ -1661,11 +1661,11 @@ $LN15@fic_decode:
 	mov	r9, QWORD PTR [rbp-256+destination$]
 	mov	rsi, QWORD PTR [rbp-256+pixels$1$]
 $LL19@fic_decode:
-; Line 562
+; Line 581
 	mov	ecx, DWORD PTR [rsi+r8*4]
 	mov	eax, ecx
 	mov	BYTE PTR [rdx+r9], cl
-; Line 563
+; Line 582
 	lea	rdx, QWORD PTR [rdx+3]
 	shr	eax, 8
 	inc	r8
@@ -1674,26 +1674,26 @@ $LL19@fic_decode:
 	mov	BYTE PTR [rdx+r9-1], cl
 	cmp	r8, r10
 	jb	SHORT $LL19@fic_decode
-	mov	esi, DWORD PTR [rbp-256+tv1413]
+	mov	esi, DWORD PTR [rbp-256+tv1405]
 $LN18@fic_decode:
-; Line 567
+; Line 586
 	lea	rcx, QWORD PTR [rbp-256+ctab$]
 	call	crc32c_init
-; Line 568
+; Line 587
 	mov	rbx, QWORD PTR [rbp-256+q$1$]
 	lea	rcx, QWORD PTR [rbp-256+ctab$]
 	mov	r9, QWORD PTR [rbp-256+headerlen$1$]
 	mov	r8, rbx
 	xor	edx, edx
 	call	crc32c_tab
-; Line 569
+; Line 588
 	mov	r8, QWORD PTR [rbp-256+destination$]
 	lea	rcx, QWORD PTR [rbp-256+ctab$]
 	mov	edx, eax
 	mov	r9, rdi
 	call	crc32c_tab
-; Line 20
-	mov	r8, QWORD PTR [rbp-256+tv1261]
+; Line 24
+	mov	r8, QWORD PTR [rbp-256+tv1256]
 	movzx	ecx, BYTE PTR [r8+rbx-2]
 	movzx	edx, BYTE PTR [r8+rbx-1]
 	shl	edx, 8
@@ -1704,36 +1704,36 @@ $LN18@fic_decode:
 	movzx	ecx, BYTE PTR [r8+rbx-4]
 	shl	edx, 8
 	or	edx, ecx
-; Line 570
+; Line 589
 	cmp	eax, edx
 	jne	SHORT $LN316@fic_decode
-; Line 571
+; Line 590
 	mov	rcx, QWORD PTR [rbp-256+info$]
-	mov	r13, QWORD PTR [rbp-256+tv1411]
+	mov	r13, QWORD PTR [rbp-256+tv1404]
 	mov	DWORD PTR [rcx+4], r12d
 $LN318@fic_decode:
 	mov	eax, DWORD PTR [rsp+ch$1$]
 	mov	DWORD PTR [rcx+8], eax
-; Line 572
+; Line 591
 	mov	rax, QWORD PTR [rbp-256+exif$1$]
 	mov	QWORD PTR [rcx+16], rax
 	mov	eax, DWORD PTR [rbp-256+exiflen$1$]
 	mov	DWORD PTR [rcx+24], eax
-; Line 573
+; Line 592
 	mov	DWORD PTR [rsp+ok$1$], 1
 	mov	DWORD PTR [rcx+12], esi
 	mov	DWORD PTR [rcx], r13d
 $LN316@fic_decode:
 	mov	r13, QWORD PTR [rsp+1280]
 $done$321:
-; Line 575
+; Line 594
 	mov	rcx, QWORD PTR [rbp-256+pixels$1$]
 	call	free
 	mov	rcx, QWORD PTR [rbp-256+strips$1$]
 	call	free
 	mov	rcx, QWORD PTR [rbp-256+owned$1$]
 	call	free
-; Line 576
+; Line 595
 	mov	eax, DWORD PTR [rsp+ok$1$]
 	jmp	$LN1@fic_decode
 fic_decode ENDP
@@ -1744,7 +1744,7 @@ _TEXT	SEGMENT
 p$ = 8
 u32	PROC						; COMDAT
 ; File fic_native.c
-; Line 20
+; Line 24
 	movzx	edx, BYTE PTR [rcx+2]
 	movzx	eax, BYTE PTR [rcx+3]
 	shl	eax, 8
@@ -1755,7 +1755,7 @@ u32	PROC						; COMDAT
 	or	eax, edx
 	shl	eax, 8
 	or	eax, ecx
-; Line 21
+; Line 25
 	ret	0
 u32	ENDP
 _TEXT	ENDS
@@ -1766,7 +1766,7 @@ p$ = 8
 v$ = 16
 put32	PROC						; COMDAT
 ; File fic_native.c
-; Line 23
+; Line 27
 	mov	eax, edx
 	mov	BYTE PTR [rcx], dl
 	shr	eax, 8
@@ -1776,7 +1776,7 @@ put32	PROC						; COMDAT
 	shr	edx, 24
 	mov	BYTE PTR [rcx+2], al
 	mov	BYTE PTR [rcx+3], dl
-; Line 24
+; Line 28
 	ret	0
 put32	ENDP
 _TEXT	ENDS
@@ -1786,23 +1786,23 @@ _TEXT	SEGMENT
 r$ = 8
 readbyte PROC						; COMDAT
 ; File fic_native.c
-; Line 25
+; Line 29
 	mov	rax, QWORD PTR [rcx]
 	mov	rdx, rcx
-; Line 26
+; Line 30
 	cmp	rax, QWORD PTR [rcx+8]
 	jne	SHORT $LN2@readbyte
 	mov	DWORD PTR [rcx+16], 1
-; Line 28
+; Line 32
 	xor	eax, eax
 	ret	0
 $LN2@readbyte:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [rax]
 	inc	rax
 	mov	QWORD PTR [rdx], rax
 	mov	eax, ecx
-; Line 28
+; Line 32
 	ret	0
 readbyte ENDP
 _TEXT	ENDS
@@ -1812,80 +1812,80 @@ _TEXT	SEGMENT
 r$ = 8
 read24	PROC						; COMDAT
 ; File fic_native.c
-; Line 29
+; Line 33
 	mov	rdx, rcx
-; Line 26
+; Line 30
 	mov	rcx, QWORD PTR [rcx+8]
 	mov	r8, QWORD PTR [rdx]
 	cmp	r8, rcx
 	jne	SHORT $LN4@read24
 	xor	eax, eax
 	mov	DWORD PTR [rdx+16], 1
-; Line 31
+; Line 35
 	shl	eax, 8
-; Line 26
+; Line 30
 	xor	r9d, r9d
-; Line 31
+; Line 35
 	or	eax, r9d
-; Line 26
+; Line 30
 	mov	DWORD PTR [rdx+16], 1
-; Line 31
+; Line 35
 	shl	eax, 8
-; Line 26
+; Line 30
 	xor	r10d, r10d
-; Line 31
+; Line 35
 	or	eax, r10d
-; Line 32
+; Line 36
 	ret	0
 $LN4@read24:
-; Line 27
+; Line 31
 	movzx	r10d, BYTE PTR [r8]
 	lea	r9, QWORD PTR [r8+1]
 	mov	QWORD PTR [rdx], r9
-; Line 26
+; Line 30
 	cmp	r9, rcx
 	jne	SHORT $LN7@read24
 	xor	eax, eax
 	mov	DWORD PTR [rdx+16], 1
-; Line 31
+; Line 35
 	shl	eax, 8
-; Line 26
+; Line 30
 	xor	r9d, r9d
-; Line 31
+; Line 35
 	or	eax, r9d
 	shl	eax, 8
 	or	eax, r10d
-; Line 32
+; Line 36
 	ret	0
 $LN7@read24:
-; Line 27
+; Line 31
 	movzx	r9d, BYTE PTR [r9]
 	lea	r11, QWORD PTR [r8+2]
 	mov	QWORD PTR [rdx], r11
-; Line 26
+; Line 30
 	cmp	r11, rcx
 	jne	SHORT $LN10@read24
 	xor	eax, eax
 	mov	DWORD PTR [rdx+16], 1
-; Line 31
+; Line 35
 	shl	eax, 8
 	or	eax, r9d
 	shl	eax, 8
 	or	eax, r10d
-; Line 32
+; Line 36
 	ret	0
 $LN10@read24:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [r11]
 	lea	rax, QWORD PTR [r8+3]
 	mov	QWORD PTR [rdx], rax
 	mov	eax, ecx
-; Line 31
+; Line 35
 	shl	eax, 8
 	or	eax, r9d
 	shl	eax, 8
 	or	eax, r10d
-; Line 32
+; Line 36
 	ret	0
 read24	ENDP
 _TEXT	ENDS
@@ -1895,10 +1895,10 @@ _TEXT	SEGMENT
 r$ = 8
 read32	PROC						; COMDAT
 ; File fic_native.c
-; Line 33
+; Line 37
 	mov	QWORD PTR [rsp+8], rbx
 	mov	rdx, rcx
-; Line 26
+; Line 30
 	mov	rcx, QWORD PTR [rcx+8]
 	mov	r8, QWORD PTR [rdx]
 	cmp	r8, rcx
@@ -1911,11 +1911,11 @@ read32	PROC						; COMDAT
 	xor	eax, eax
 	jmp	SHORT $LN12@read32
 $LN4@read32:
-; Line 27
+; Line 31
 	movzx	r10d, BYTE PTR [r8]
 	lea	r9, QWORD PTR [r8+1]
 	mov	QWORD PTR [rdx], r9
-; Line 26
+; Line 30
 	cmp	r9, rcx
 	jne	SHORT $LN7@read32
 	xor	r11d, r11d
@@ -1924,11 +1924,11 @@ $LN4@read32:
 	xor	eax, eax
 	jmp	SHORT $LN12@read32
 $LN7@read32:
-; Line 27
+; Line 31
 	movzx	r11d, BYTE PTR [r9]
 	lea	r9, QWORD PTR [r8+2]
 	mov	QWORD PTR [rdx], r9
-; Line 26
+; Line 30
 	cmp	r9, rcx
 	jne	SHORT $LN10@read32
 	xor	ebx, ebx
@@ -1936,34 +1936,34 @@ $LN7@read32:
 	xor	eax, eax
 	jmp	SHORT $LN12@read32
 $LN10@read32:
-; Line 27
+; Line 31
 	movzx	ebx, BYTE PTR [r9]
 	lea	r9, QWORD PTR [r8+3]
 	mov	QWORD PTR [rdx], r9
-; Line 26
+; Line 30
 	cmp	r9, rcx
 	jne	SHORT $LN13@read32
 	mov	DWORD PTR [rdx+16], 1
 	xor	eax, eax
 	jmp	SHORT $LN12@read32
 $LN13@read32:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [r9]
 	lea	rax, QWORD PTR [r8+4]
 	mov	QWORD PTR [rdx], rax
 	mov	eax, ecx
 $LN12@read32:
-; Line 35
+; Line 39
 	shl	eax, 8
 	or	eax, ebx
-; Line 36
+; Line 40
 	mov	rbx, QWORD PTR [rsp+8]
-; Line 35
+; Line 39
 	shl	eax, 8
 	or	eax, r11d
 	shl	eax, 8
 	or	eax, r10d
-; Line 36
+; Line 40
 	ret	0
 read32	ENDP
 _TEXT	ENDS
@@ -1973,47 +1973,47 @@ _TEXT	SEGMENT
 r$ = 8
 varint	PROC						; COMDAT
 ; File fic_native.c
-; Line 37
+; Line 41
 	mov	QWORD PTR [rsp+8], rbx
 	mov	r11, QWORD PTR [rcx+8]
-; Line 38
+; Line 42
 	xor	r8d, r8d
 	mov	ebx, DWORD PTR [rcx+16]
-; Line 39
+; Line 43
 	xor	edx, edx
 	mov	r9, rcx
 $LL4@varint:
-; Line 26
+; Line 30
 	mov	rax, QWORD PTR [r9]
 	cmp	rax, r11
 	je	SHORT $LN19@varint
-; Line 27
+; Line 31
 	movzx	r10d, BYTE PTR [rax]
 	inc	rax
 	mov	QWORD PTR [r9], rax
-; Line 41
+; Line 45
 	test	ebx, ebx
 	jne	SHORT $LN3@varint
-; Line 42
+; Line 46
 	imul	ecx, edx, 7
 	movzx	eax, r10b
 	and	eax, 127				; 0000007fH
 	shl	rax, cl
 	or	r8, rax
-; Line 43
+; Line 47
 	test	r10b, r10b
 	jns	SHORT $LN15@varint
-; Line 39
+; Line 43
 	inc	edx
 	cmp	edx, 5
 	jb	SHORT $LL4@varint
-; Line 45
+; Line 49
 	mov	rax, -1
-; Line 46
+; Line 50
 	mov	rbx, QWORD PTR [rsp+8]
 	ret	0
 $LN15@varint:
-; Line 43
+; Line 47
 	test	edx, edx
 	je	SHORT $LN8@varint
 	test	r10b, r10b
@@ -2021,17 +2021,17 @@ $LN15@varint:
 	mov	r8, -1
 $LN8@varint:
 	mov	rax, r8
-; Line 46
+; Line 50
 	mov	rbx, QWORD PTR [rsp+8]
 	ret	0
 $LN19@varint:
-; Line 26
+; Line 30
 	mov	DWORD PTR [r9+16], 1
 $LN3@varint:
-; Line 45
+; Line 49
 	mov	rbx, QWORD PTR [rsp+8]
 	mov	rax, -1
-; Line 46
+; Line 50
 	ret	0
 varint	ENDP
 _TEXT	ENDS
@@ -2041,9 +2041,9 @@ _TEXT	SEGMENT
 v$ = 8
 varsize	PROC						; COMDAT
 ; File fic_native.c
-; Line 48
+; Line 52
 	mov	eax, 1
-; Line 49
+; Line 53
 	cmp	rcx, 128				; 00000080H
 	jb	SHORT $LN12@varsize
 $LL2@varsize:
@@ -2052,7 +2052,7 @@ $LL2@varsize:
 	cmp	rcx, 128				; 00000080H
 	jae	SHORT $LL2@varsize
 $LN12@varsize:
-; Line 51
+; Line 55
 	ret	0
 varsize	ENDP
 _TEXT	ENDS
@@ -2063,7 +2063,7 @@ p$ = 8
 v$ = 16
 putvar	PROC						; COMDAT
 ; File fic_native.c
-; Line 53
+; Line 57
 	cmp	rdx, 128				; 00000080H
 	jb	SHORT $LN3@putvar
 $LL2@putvar:
@@ -2075,10 +2075,10 @@ $LL2@putvar:
 	cmp	rdx, 128				; 00000080H
 	jae	SHORT $LL2@putvar
 $LN3@putvar:
-; Line 54
+; Line 58
 	mov	BYTE PTR [rcx], dl
 	lea	rax, QWORD PTR [rcx+1]
-; Line 56
+; Line 60
 	ret	0
 putvar	ENDP
 _TEXT	ENDS
@@ -2089,20 +2089,20 @@ b$ = 16
 n$ = 24
 bitread	PROC						; COMDAT
 ; File fic_native.c
-; Line 57
+; Line 61
 	sub	rsp, 8
 	mov	r11d, edx
 	mov	r10, rcx
-; Line 58
+; Line 62
 	test	edx, edx
 	jne	SHORT $LN5@bitread
 	xor	eax, eax
-; Line 70
+; Line 74
 	add	rsp, 8
 	ret	0
 $LN5@bitread:
 	mov	QWORD PTR [rsp+16], rbx
-; Line 59
+; Line 63
 	cmp	r11d, 24
 	ja	$LN7@bitread
 	mov	rcx, QWORD PTR [rcx+16]
@@ -2113,18 +2113,18 @@ $LN5@bitread:
 	sub	rax, rdx
 	cmp	r11, rax
 	ja	$LN7@bitread
-; Line 60
+; Line 64
 	mov	r9, rdx
 	shr	rcx, 3
 	shr	r9, 3
-; Line 62
+; Line 66
 	lea	rax, QWORD PTR [r9+4]
 	cmp	rax, rcx
 	ja	SHORT $LN8@bitread
-; Line 63
+; Line 67
 	mov	rcx, QWORD PTR [r10]
 	mov	rbx, QWORD PTR [rsp+16]
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r9+rcx+2]
 	movzx	r8d, BYTE PTR [r9+rcx+3]
 	shl	r8d, 8
@@ -2133,32 +2133,32 @@ $LN5@bitread:
 	shl	r8d, 8
 	or	r8d, eax
 	movzx	eax, BYTE PTR [r9+rcx]
-; Line 64
+; Line 68
 	lea	rcx, QWORD PTR [rdx+r11]
-; Line 20
+; Line 24
 	shl	r8d, 8
-; Line 61
+; Line 65
 	and	edx, 7
-; Line 64
+; Line 68
 	mov	QWORD PTR [r10+8], rcx
-; Line 65
+; Line 69
 	movzx	ecx, dl
-; Line 20
+; Line 24
 	or	eax, r8d
-; Line 65
+; Line 69
 	shr	eax, cl
 	mov	edx, 1
 	mov	ecx, r11d
 	shl	edx, cl
 	dec	edx
 	and	eax, edx
-; Line 70
+; Line 74
 	add	rsp, 8
 	ret	0
 $LN8@bitread:
-; Line 67
+; Line 71
 	xor	ebx, ebx
-; Line 68
+; Line 72
 	xor	r9d, r9d
 	cmp	r9d, r11d
 	jae	SHORT $LN3@bitread
@@ -2182,18 +2182,18 @@ $LL4@bitread:
 	jb	SHORT $LL4@bitread
 	mov	rdi, QWORD PTR [rsp]
 $LN3@bitread:
-; Line 69
+; Line 73
 	mov	eax, ebx
 	mov	rbx, QWORD PTR [rsp+16]
-; Line 70
+; Line 74
 	add	rsp, 8
 	ret	0
 $LN7@bitread:
-; Line 59
+; Line 63
 	mov	rbx, QWORD PTR [rsp+16]
 	xor	eax, eax
 	mov	DWORD PTR [r10+24], 1
-; Line 70
+; Line 74
 	add	rsp, 8
 	ret	0
 bitread	ENDP
@@ -2204,19 +2204,19 @@ _TEXT	SEGMENT
 b$ = 48
 eg0	PROC						; COMDAT
 ; File fic_native.c
-; Line 71
+; Line 75
 	mov	QWORD PTR [rsp+16], rbx
 	push	rdi
 	sub	rsp, 32					; 00000020H
 	mov	r11, QWORD PTR [rcx+16]
 	mov	r9, rcx
-; Line 72
+; Line 76
 	xor	ebx, ebx
-; Line 68
+; Line 72
 	mov	QWORD PTR [rsp+48], rsi
 	mov	edi, 1
 $LL2@eg0:
-; Line 59
+; Line 63
 	mov	rax, QWORD PTR [r9+8]
 	cmp	rax, r11
 	ja	SHORT $LN12@eg0
@@ -2224,7 +2224,7 @@ $LL2@eg0:
 	sub	rcx, rax
 	cmp	rcx, rdi
 	jb	SHORT $LN12@eg0
-; Line 62
+; Line 66
 	mov	rcx, QWORD PTR [r9]
 	lea	rsi, QWORD PTR [rax+1]
 	mov	r8, rax
@@ -2235,16 +2235,16 @@ $LL2@eg0:
 	movzx	r10d, BYTE PTR [rcx+r8]
 	lea	rcx, QWORD PTR [r8+4]
 	cmp	rcx, rdx
-; Line 73
+; Line 77
 	mov	QWORD PTR [r9+8], rsi
-; Line 62
+; Line 66
 	movzx	ecx, al
-; Line 73
+; Line 77
 	shr	r10d, cl
 	test	r10b, dil
 	je	SHORT $LN25@eg0
 $LN3@eg0:
-; Line 74
+; Line 78
 	mov	edx, ebx
 	mov	rcx, r9
 	call	bitread
@@ -2253,16 +2253,16 @@ $LN3@eg0:
 	shl	edi, cl
 	add	eax, edi
 	mov	rsi, QWORD PTR [rsp+48]
-; Line 75
+; Line 79
 	mov	rbx, QWORD PTR [rsp+56]
 	add	rsp, 32					; 00000020H
 	pop	rdi
 	ret	0
 $LN12@eg0:
-; Line 59
+; Line 63
 	mov	DWORD PTR [r9+24], edi
 $LN25@eg0:
-; Line 73
+; Line 77
 	cmp	DWORD PTR [r9+24], 0
 	jne	SHORT $LN3@eg0
 	inc	ebx
@@ -2272,7 +2272,7 @@ $LN25@eg0:
 	xor	eax, eax
 	mov	rbx, QWORD PTR [rsp+56]
 	mov	DWORD PTR [r9+24], edi
-; Line 75
+; Line 79
 	add	rsp, 32					; 00000020H
 	pop	rdi
 	ret	0
@@ -2284,11 +2284,11 @@ _TEXT	SEGMENT
 b$ = 8
 bitsdone PROC						; COMDAT
 ; File fic_native.c
-; Line 76
+; Line 80
 	mov	QWORD PTR [rsp+8], rbx
 	cmp	DWORD PTR [rcx+24], 0
 	mov	r10, rcx
-; Line 77
+; Line 81
 	jne	SHORT $LN5@bitsdone
 	mov	r11, QWORD PTR [rcx+16]
 	mov	rax, QWORD PTR [rcx+8]
@@ -2296,16 +2296,16 @@ bitsdone PROC						; COMDAT
 	sub	rdx, rax
 	cmp	rdx, 8
 	jae	SHORT $LN5@bitsdone
-; Line 78
+; Line 82
 	cmp	rax, r11
 	jae	SHORT $LN3@bitsdone
 $LL2@bitsdone:
-; Line 59
+; Line 63
 	mov	rcx, r11
 	sub	rcx, rax
 	cmp	rcx, 1
 	jb	SHORT $LN14@bitsdone
-; Line 62
+; Line 66
 	mov	rcx, QWORD PTR [r10]
 	lea	rbx, QWORD PTR [rax+1]
 	mov	r8, rax
@@ -2316,35 +2316,35 @@ $LL2@bitsdone:
 	movzx	r9d, BYTE PTR [rcx+r8]
 	lea	rcx, QWORD PTR [r8+4]
 	cmp	rcx, rdx
-; Line 78
+; Line 82
 	mov	QWORD PTR [r10+8], rbx
-; Line 62
+; Line 66
 	movzx	ecx, al
-; Line 78
+; Line 82
 	mov	rax, rbx
 	shr	r9d, cl
 	test	r9b, 1
 	je	SHORT $LN27@bitsdone
 $LN5@bitsdone:
-; Line 77
+; Line 81
 	xor	eax, eax
-; Line 80
+; Line 84
 	mov	rbx, QWORD PTR [rsp+8]
 	ret	0
 $LN14@bitsdone:
-; Line 59
+; Line 63
 	mov	DWORD PTR [r10+24], 1
 $LN27@bitsdone:
-; Line 78
+; Line 82
 	cmp	rax, r11
 	jb	SHORT $LL2@bitsdone
 $LN3@bitsdone:
-; Line 79
+; Line 83
 	mov	rbx, QWORD PTR [rsp+8]
 	xor	eax, eax
 	cmp	DWORD PTR [r10+24], eax
 	sete	al
-; Line 80
+; Line 84
 	ret	0
 bitsdone ENDP
 _TEXT	ENDS
@@ -2354,12 +2354,12 @@ _TEXT	SEGMENT
 tab$ = 8
 crc32c_init PROC					; COMDAT
 ; File fic_native.c
-; Line 81
+; Line 85
 	mov	r9, rcx
-; Line 82
+; Line 86
 	xor	r8d, r8d
 $LL4@crc32c_ini:
-; Line 84
+; Line 88
 	mov	eax, r8d
 	and	al, 1
 	neg	al
@@ -2417,91 +2417,144 @@ $LL4@crc32c_ini:
 	shr	edx, 1
 	and	ecx, -2097792136			; 82f63b78H
 	xor	ecx, edx
-; Line 85
+; Line 89
 	mov	DWORD PTR [r9+r8*4], ecx
 	inc	r8d
 	cmp	r8d, 256				; 00000100H
 	jb	$LL4@crc32c_ini
-; Line 87
+; Line 91
 	ret	0
 crc32c_init ENDP
 _TEXT	ENDS
 ; Function compile flags: /Ogtpy
 ;	COMDAT crc32c_tab
 _TEXT	SEGMENT
-tab$ = 8
-seed$ = 16
-p$ = 24
-n$ = 32
+tab$ = 32
+seed$ = 40
+p$ = 48
+n$ = 56
 crc32c_tab PROC						; COMDAT
 ; File fic_native.c
-; Line 88
-	mov	QWORD PTR [rsp+8], rbx
-	mov	QWORD PTR [rsp+16], rdi
-	xor	r10d, r10d
-	mov	r11, r9
-	mov	rbx, r8
-	mov	rdi, rcx
-; Line 89
-	not	edx
-; Line 91
-	cmp	r9, 4
+; Line 92
+	push	rbx
+	sub	rsp, 16
+	mov	r11, rcx
+	mov	r10d, edx
+; Line 95
+	xor	ecx, ecx
+	mov	eax, 1
+	cpuid
+; Line 96
+	not	r10d
+	bt	ecx, 20
+	jae	$LN14@crc32c_tab
+; Line 97
+	xor	ecx, ecx
+	mov	edx, r10d
+; Line 99
+	cmp	r9, 8
 	jb	SHORT $LN3@crc32c_tab
 $LL4@crc32c_tab:
-; Line 92
-	movzx	r8d, BYTE PTR [r10+rbx]
-	mov	eax, edx
-	movzx	ecx, BYTE PTR [r10+rbx+1]
-	xor	r8, rax
-	shr	edx, 8
-	mov	r9, r10
-	movzx	eax, r8b
-	xor	edx, DWORD PTR [rdi+rax*4]
-; Line 93
-	mov	eax, edx
-	shr	edx, 8
-	xor	rcx, rax
-	movzx	eax, cl
-	movzx	ecx, BYTE PTR [r10+rbx+2]
-	xor	edx, DWORD PTR [rdi+rax*4]
-; Line 94
-	mov	eax, edx
-	shr	edx, 8
-	xor	rcx, rax
-	movzx	eax, cl
-; Line 95
-	movzx	ecx, BYTE PTR [r10+rbx+3]
-	add	r10, 4
-	xor	edx, DWORD PTR [rdi+rax*4]
-	mov	eax, edx
-	shr	edx, 8
-	xor	rcx, rax
-	movzx	eax, cl
-	xor	edx, DWORD PTR [rdi+rax*4]
-	lea	rax, QWORD PTR [r9+8]
-	cmp	rax, r11
+; Line 101
+	crc32	rdx, QWORD PTR [rcx+r8]
+	mov	rax, rcx
+	add	rcx, 8
+	add	rax, 16
+	cmp	rax, r9
 	jbe	SHORT $LL4@crc32c_tab
 $LN3@crc32c_tab:
-; Line 97
-	cmp	r10, r11
-	jae	SHORT $LN6@crc32c_tab
-$LL7@crc32c_tab:
-	movzx	ecx, BYTE PTR [r10+rbx]
-	mov	eax, edx
-	xor	rcx, rax
-	shr	edx, 8
-	movzx	eax, cl
-	inc	r10
-	xor	edx, DWORD PTR [rdi+rax*4]
-	cmp	r10, r11
-	jb	SHORT $LL7@crc32c_tab
-$LN6@crc32c_tab:
-; Line 98
-	mov	rbx, QWORD PTR [rsp+8]
+; Line 104
+	cmp	rcx, r9
+	jae	SHORT $LN32@crc32c_tab
+	mov	rax, r9
+	sub	rax, rcx
+	cmp	rax, 4
+	jb	SHORT $LC7@crc32c_tab
+	lea	rax, QWORD PTR [r9-3]
+$LL34@crc32c_tab:
+	crc32	edx, BYTE PTR [r8+rcx]
+	crc32	edx, BYTE PTR [r8+rcx+1]
+	crc32	edx, BYTE PTR [r8+rcx+2]
+	crc32	edx, BYTE PTR [r8+rcx+3]
+	add	rcx, 4
+	cmp	rcx, rax
+	jb	SHORT $LL34@crc32c_tab
+	cmp	rcx, r9
+	jae	SHORT $LN32@crc32c_tab
+$LC7@crc32c_tab:
+	crc32	edx, BYTE PTR [rcx+r8]
+	inc	rcx
+	cmp	rcx, r9
+	jb	SHORT $LC7@crc32c_tab
+$LN32@crc32c_tab:
+; Line 105
 	not	edx
-	mov	rdi, QWORD PTR [rsp+16]
 	mov	eax, edx
-; Line 99
+; Line 118
+	add	rsp, 16
+	pop	rbx
+	ret	0
+$LN14@crc32c_tab:
+; Line 109
+	xor	ecx, ecx
+; Line 110
+	cmp	r9, 4
+	jb	SHORT $LN9@crc32c_tab
+$LL10@crc32c_tab:
+; Line 111
+	movzx	edx, BYTE PTR [rcx+r8]
+	mov	eax, r10d
+	xor	rdx, rax
+	shr	r10d, 8
+	movzx	eax, dl
+	mov	rbx, rcx
+	movzx	edx, BYTE PTR [rcx+r8+1]
+	xor	r10d, DWORD PTR [r11+rax*4]
+; Line 112
+	mov	eax, r10d
+	shr	r10d, 8
+	xor	rdx, rax
+	movzx	eax, dl
+	movzx	edx, BYTE PTR [rcx+r8+2]
+	xor	r10d, DWORD PTR [r11+rax*4]
+; Line 113
+	mov	eax, r10d
+	shr	r10d, 8
+	xor	rdx, rax
+	movzx	eax, dl
+; Line 114
+	movzx	edx, BYTE PTR [rcx+r8+3]
+	add	rcx, 4
+	xor	r10d, DWORD PTR [r11+rax*4]
+	mov	eax, r10d
+	shr	r10d, 8
+	xor	rdx, rax
+	movzx	eax, dl
+	xor	r10d, DWORD PTR [r11+rax*4]
+	lea	rax, QWORD PTR [rbx+8]
+	cmp	rax, r9
+	jbe	SHORT $LL10@crc32c_tab
+$LN9@crc32c_tab:
+; Line 116
+	cmp	rcx, r9
+	jae	SHORT $LN12@crc32c_tab
+$LL13@crc32c_tab:
+	movzx	edx, BYTE PTR [rcx+r8]
+	mov	eax, r10d
+	xor	rdx, rax
+	shr	r10d, 8
+	movzx	eax, dl
+	inc	rcx
+	xor	r10d, DWORD PTR [r11+rax*4]
+	cmp	rcx, r9
+	jb	SHORT $LL13@crc32c_tab
+$LN12@crc32c_tab:
+; Line 117
+	not	r10d
+	mov	eax, r10d
+; Line 118
+	add	rsp, 16
+	pop	rbx
 	ret	0
 crc32c_tab ENDP
 _TEXT	ENDS
@@ -2511,7 +2564,7 @@ _TEXT	SEGMENT
 v$ = 8
 hash	PROC						; COMDAT
 ; File fic_native.c
-; Line 101
+; Line 120
 	mov	eax, ecx
 	mov	edx, ecx
 	shr	eax, 24
@@ -2526,7 +2579,7 @@ hash	PROC						; COMDAT
 	add	eax, edx
 	add	eax, ecx
 	and	eax, 63					; 0000003fH
-; Line 102
+; Line 121
 	ret	0
 hash	ENDP
 _TEXT	ENDS
@@ -2536,7 +2589,7 @@ _TEXT	SEGMENT
 v$ = 8
 l2slot	PROC						; COMDAT
 ; File fic_native.c
-; Line 103
+; Line 122
 	imul	eax, ecx, -1640531535			; 9e3779b1H
 	shr	eax, 22
 	ret	0
@@ -2551,7 +2604,7 @@ g$ = 24
 bl$ = 32
 add_colour PROC						; COMDAT
 ; File fic_native.c
-; Line 105
+; Line 124
 	shl	r9d, 16
 	lea	eax, DWORD PTR [rcx+rdx]
 	shl	r8d, 8
@@ -2565,7 +2618,7 @@ add_colour PROC						; COMDAT
 	or	eax, r9d
 	and	r10d, -16777216				; ff000000H
 	or	eax, r10d
-; Line 107
+; Line 126
 	ret	0
 add_colour ENDP
 _TEXT	ENDS
@@ -2577,23 +2630,23 @@ b$ = 16
 c$ = 24
 med	PROC						; COMDAT
 ; File fic_native.c
-; Line 109
+; Line 128
 	cmp	ecx, edx
 	mov	eax, edx
 	mov	r9d, edx
 	cmovb	eax, ecx
 	cmova	r9d, ecx
-; Line 110
+; Line 129
 	sub	ecx, r8d
 	add	ecx, edx
-; Line 111
+; Line 130
 	cmp	ecx, eax
 	jl	SHORT $LN4@med
 	cmp	ecx, r9d
 	cmovg	ecx, r9d
 	mov	eax, ecx
 $LN4@med:
-; Line 112
+; Line 131
 	ret	0
 med	ENDP
 _TEXT	ENDS
@@ -2605,30 +2658,30 @@ b$ = 40
 c$ = 48
 medpx	PROC						; COMDAT
 ; File fic_native.c
-; Line 113
+; Line 132
 	push	rbx
 	push	rsi
 	push	rdi
 	mov	r10d, ecx
-; Line 115
+; Line 134
 	movzx	r9d, dl
 	movzx	ecx, cl
-; Line 109
+; Line 128
 	mov	eax, edx
 	cmp	ecx, r9d
-; Line 113
+; Line 132
 	mov	r11d, edx
 	mov	esi, r8d
-; Line 109
+; Line 128
 	cmovb	eax, r10d
 	cmova	edx, r10d
 	movzx	ebx, al
-; Line 115
+; Line 134
 	movzx	eax, r8b
 	sub	ecx, eax
-; Line 110
+; Line 129
 	add	ecx, r9d
-; Line 111
+; Line 130
 	cmp	ecx, ebx
 	jl	SHORT $LN9@medpx
 	movzx	eax, dl
@@ -2636,29 +2689,29 @@ medpx	PROC						; COMDAT
 	cmp	ecx, eax
 	cmovg	ebx, eax
 $LN9@medpx:
-; Line 115
+; Line 134
 	mov	edi, r11d
 	mov	ecx, r10d
 	shr	ecx, 8
 	shr	edi, 8
 	movzx	edx, dil
-; Line 109
+; Line 128
 	mov	eax, edi
-; Line 115
+; Line 134
 	movzx	r8d, cl
-; Line 109
+; Line 128
 	cmp	r8d, edx
 	cmovb	eax, ecx
 	cmova	edi, ecx
 	movzx	r9d, al
-; Line 115
+; Line 134
 	mov	eax, esi
 	shr	eax, 8
 	movzx	ecx, al
 	sub	r8d, ecx
-; Line 110
+; Line 129
 	add	r8d, edx
-; Line 111
+; Line 130
 	cmp	r8d, r9d
 	jl	SHORT $LN19@medpx
 	movzx	eax, dil
@@ -2666,31 +2719,31 @@ $LN9@medpx:
 	cmp	r8d, eax
 	cmovg	r9d, eax
 $LN19@medpx:
-; Line 115
+; Line 134
 	shl	r9d, 8
 	mov	edi, r11d
 	shr	edi, 16
 	or	r9d, ebx
 	movzx	edx, dil
-; Line 109
+; Line 128
 	mov	eax, edi
-; Line 115
+; Line 134
 	mov	ecx, r10d
 	shr	ecx, 16
 	movzx	ebx, cl
-; Line 109
+; Line 128
 	cmp	ebx, edx
 	cmovb	eax, ecx
 	cmova	edi, ecx
 	movzx	r8d, al
-; Line 115
+; Line 134
 	mov	eax, esi
 	shr	eax, 16
 	movzx	ecx, al
 	sub	ebx, ecx
-; Line 110
+; Line 129
 	add	ebx, edx
-; Line 111
+; Line 130
 	cmp	ebx, r8d
 	jl	SHORT $LN22@medpx
 	movzx	eax, dil
@@ -2698,35 +2751,35 @@ $LN19@medpx:
 	cmp	ebx, eax
 	cmovg	r8d, eax
 $LN22@medpx:
-; Line 115
+; Line 134
 	shr	r10d, 24
 	shr	r11d, 24
 	shl	r8d, 16
-; Line 109
+; Line 128
 	mov	eax, r11d
-; Line 115
+; Line 134
 	or	r8d, r9d
-; Line 109
+; Line 128
 	mov	ecx, r11d
 	cmp	r10d, r11d
 	cmovb	eax, r10d
 	cmova	ecx, r10d
-; Line 115
+; Line 134
 	shr	esi, 24
 	sub	r10d, esi
-; Line 110
+; Line 129
 	add	r10d, r11d
-; Line 111
+; Line 130
 	cmp	r10d, eax
 	jl	SHORT $LN25@medpx
 	cmp	r10d, ecx
 	mov	eax, r10d
 	cmovg	eax, ecx
 $LN25@medpx:
-; Line 115
+; Line 134
 	shl	eax, 24
 	or	eax, r8d
-; Line 117
+; Line 136
 	pop	rdi
 	pop	rsi
 	pop	rbx
@@ -2739,7 +2792,7 @@ _TEXT	SEGMENT
 z$ = 8
 unzz	PROC						; COMDAT
 ; File fic_native.c
-; Line 118
+; Line 137
 	mov	eax, ecx
 	and	ecx, 1
 	neg	ecx
@@ -2758,7 +2811,7 @@ n$ = 384
 ch$ = 392
 literal	PROC						; COMDAT
 ; File fic_native.c
-; Line 120
+; Line 139
 	push	rbx
 	push	rbp
 	push	rsi
@@ -2771,27 +2824,27 @@ literal	PROC						; COMDAT
 	mov	r12, r8
 	mov	r15, rdx
 	mov	r14, rcx
-; Line 121
+; Line 140
 	xor	edx, edx
 	mov	r8d, 256				; 00000100H
 	lea	rcx, QWORD PTR [rsp+cache$]
 	mov	r13d, r9d
 	call	memset
-; Line 122
+; Line 141
 	xor	esi, esi
-; Line 123
+; Line 142
 	mov	ebp, 1
 	cmp	rsi, r12
 	jae	$LN3@literal
-; Line 121
+; Line 140
 	mov	edi, -16777216				; ff000000H
 	mov	r10d, -2
 	mov	r11d, -2621440				; ffffffffffd80000H
 $LL2@literal:
-; Line 123
+; Line 142
 	cmp	DWORD PTR [r14+16], 0
 	jne	$LN21@literal
-; Line 26
+; Line 30
 	mov	r9, QWORD PTR [r14+8]
 	mov	rdx, QWORD PTR [r14]
 	cmp	rdx, r9
@@ -2800,12 +2853,12 @@ $LL2@literal:
 	xor	r8d, r8d
 	jmp	SHORT $LN45@literal
 $LN24@literal:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rdx]
 	lea	rcx, QWORD PTR [rdx+1]
 	mov	QWORD PTR [r14], rcx
 	mov	r8d, eax
-; Line 125
+; Line 144
 	cmp	al, 64					; 00000040H
 	jae	SHORT $LN6@literal
 $LN45@literal:
@@ -2817,17 +2870,17 @@ $LN45@literal:
 	cmovne	edi, ecx
 	jmp	$LN16@literal
 $LN6@literal:
-; Line 124
+; Line 143
 	mov	ebx, ebp
-; Line 126
+; Line 145
 	cmp	al, 128					; 00000080H
 	jae	SHORT $LN9@literal
 	mov	ecx, r8d
-; Line 105
+; Line 124
 	mov	eax, edi
-; Line 126
+; Line 145
 	and	ecx, 3
-; Line 105
+; Line 124
 	shr	eax, 16
 	add	ecx, -2
 	add	eax, ecx
@@ -2835,18 +2888,18 @@ $LN6@literal:
 	movzx	edx, al
 	mov	eax, edi
 	shr	ecx, 2
-; Line 126
+; Line 145
 	and	ecx, 3
-; Line 105
+; Line 124
 	shr	eax, 8
 	add	ecx, -2
 	shl	edx, 8
 	add	eax, ecx
 	shr	r8d, 4
 	movzx	ecx, al
-; Line 126
+; Line 145
 	and	r8d, 3
-; Line 105
+; Line 124
 	or	edx, ecx
 	lea	rcx, QWORD PTR [rdi+r10]
 	add	ecx, r8d
@@ -2857,33 +2910,33 @@ $LN6@literal:
 	and	eax, -16777216				; ff000000H
 	mov	edi, edx
 	or	edi, eax
-; Line 126
+; Line 145
 	jmp	$LN16@literal
 $LN9@literal:
-; Line 127
+; Line 146
 	cmp	al, 192					; 000000c0H
 	jae	SHORT $LN11@literal
-; Line 128
+; Line 147
 	and	r8d, 63					; 0000003fH
-; Line 26
+; Line 30
 	cmp	rcx, r9
 	jne	SHORT $LN29@literal
 	mov	DWORD PTR [r14+16], ebp
 	xor	r9d, r9d
 	jmp	SHORT $LN28@literal
 $LN29@literal:
-; Line 27
+; Line 31
 	movzx	r9d, BYTE PTR [rcx]
 	lea	rax, QWORD PTR [rdx+2]
 	mov	QWORD PTR [r14], rax
 $LN28@literal:
-; Line 105
+; Line 124
 	lea	ecx, DWORD PTR [rdi+r8]
-; Line 129
+; Line 148
 	mov	edx, r9d
 	and	edx, 15
 	shr	r9d, 4
-; Line 105
+; Line 124
 	add	edx, r8d
 	mov	eax, -40				; ffffffffffffffd8H
 	shl	edx, 16
@@ -2904,10 +2957,10 @@ $LN28@literal:
 	and	eax, -16777216				; ff000000H
 	mov	edi, edx
 	or	edi, eax
-; Line 129
+; Line 148
 	jmp	SHORT $LN16@literal
 $LN11@literal:
-; Line 130
+; Line 149
 	cmp	al, 254					; 000000feH
 	jae	SHORT $LN13@literal
 	mov	ebx, r8d
@@ -2915,7 +2968,7 @@ $LN11@literal:
 	inc	ebx
 	jmp	SHORT $LN16@literal
 $LN13@literal:
-; Line 131
+; Line 150
 	jne	SHORT $LN15@literal
 	mov	rcx, r14
 	call	read24
@@ -2923,15 +2976,15 @@ $LN13@literal:
 	or	edi, eax
 	jmp	SHORT $LN64@literal
 $LN15@literal:
-; Line 133
+; Line 152
 	cmp	r13d, 3
 	je	$LN38@literal
-; Line 134
+; Line 153
 	mov	rcx, r14
 	call	read32
 	mov	edi, eax
 $LN64@literal:
-; Line 136
+; Line 155
 	mov	r11d, -2621440				; ffffffffffd80000H
 	mov	r10d, -2
 $LN16@literal:
@@ -2942,7 +2995,7 @@ $LN16@literal:
 	sub	rdx, rsi
 	cmp	rcx, rdx
 	ja	SHORT $LN38@literal
-; Line 101
+; Line 120
 	mov	ecx, edi
 	mov	eax, edi
 	shr	ecx, 24
@@ -2957,20 +3010,20 @@ $LN16@literal:
 	lea	eax, DWORD PTR [rdi+rdi*2]
 	add	ecx, eax
 	and	ecx, 63					; 0000003fH
-; Line 137
+; Line 156
 	mov	DWORD PTR [rsp+rcx*4+cache$], edi
 $LL4@literal:
-; Line 138
+; Line 157
 	mov	DWORD PTR [r15+rsi*4], edi
 	inc	rsi
 	mov	rax, rsi
 	add	ebx, -1					; ffffffffH
 	jne	SHORT $LL4@literal
-; Line 123
+; Line 142
 	cmp	rax, r12
 	jb	$LL2@literal
 $LN3@literal:
-; Line 140
+; Line 159
 	cmp	DWORD PTR [r14+16], 0
 	jne	SHORT $LN21@literal
 	mov	rax, QWORD PTR [r14+8]
@@ -2981,7 +3034,7 @@ $LN21@literal:
 $LN22@literal:
 	mov	eax, ebp
 $LN1@literal:
-; Line 141
+; Line 160
 	add	rsp, 296				; 00000128H
 	pop	r15
 	pop	r14
@@ -2993,7 +3046,7 @@ $LN1@literal:
 	pop	rbx
 	ret	0
 $LN38@literal:
-; Line 136
+; Line 155
 	xor	eax, eax
 	jmp	SHORT $LN1@literal
 literal	ENDP
@@ -3007,7 +3060,7 @@ cls$ = 24
 count$ = 32
 groupadd_colour PROC					; COMDAT
 ; File fic_native.c
-; Line 147
+; Line 166
 	mov	r10d, 1
 	cmp	r10d, r9d
 	ja	SHORT $LN14@groupadd_c
@@ -3017,7 +3070,7 @@ $LL4@groupadd_c:
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4+1], r10b
 	inc	r10d
-; Line 148
+; Line 167
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4+2], r9b
 	mov	eax, DWORD PTR [rdx]
@@ -3026,18 +3079,18 @@ $LL4@groupadd_c:
 	cmp	r10d, r9d
 	jbe	SHORT $LL4@groupadd_c
 $LN14@groupadd_c:
-; Line 149
+; Line 168
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4], r8b
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4+1], 0
-; Line 150
+; Line 169
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4+2], r9b
 	mov	eax, DWORD PTR [rdx]
 	mov	BYTE PTR [rcx+rax*4+3], 1
 	inc	DWORD PTR [rdx]
-; Line 151
+; Line 170
 	ret	0
 groupadd_colour ENDP
 _TEXT	ENDS
@@ -3056,7 +3109,7 @@ ch$ = 5520
 gm$ = 5528
 qpmode	PROC						; COMDAT
 ; File fic_native.c
-; Line 152
+; Line 171
 	mov	DWORD PTR [rsp+32], r9d
 	mov	QWORD PTR [rsp+24], r8
 	mov	QWORD PTR [rsp+8], rcx
@@ -3074,7 +3127,7 @@ qpmode	PROC						; COMDAT
 	mov	rbx, r8
 	mov	r14, rdx
 	mov	r13, rcx
-; Line 153
+; Line 172
 	xor	edx, edx
 	mov	r8d, 1024				; 00000400H
 	lea	rcx, QWORD PTR [rsp+groups$]
@@ -3087,18 +3140,18 @@ qpmode	PROC						; COMDAT
 	lea	rcx, QWORD PTR [rbp-256+l2$]
 	mov	r8d, 4096				; 00001000H
 	call	memset
-; Line 155
+; Line 174
 	mov	r12d, DWORD PTR [rbp-256+gm$]
 	mov	r9d, 18
 	test	r12d, r12d
 	mov	r10d, r9d
 	mov	eax, 5
-; Line 147
+; Line 166
 	mov	esi, 1
-; Line 155
+; Line 174
 	cmovne	r10d, eax
 	mov	ecx, 200				; 000000c8H
-; Line 147
+; Line 166
 	mov	edx, esi
 	cmovne	r9d, eax
 $LL106@qpmode:
@@ -3108,33 +3161,33 @@ $LL106@qpmode:
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
 	mov	BYTE PTR [rsp+rax*4+groups$], 0
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r9b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], sil
 	cmp	edx, r10d
 	jbe	SHORT $LL106@qpmode
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rcx*4+groups$], 0
-; Line 150
+; Line 169
 	lea	edx, DWORD PTR [r8+2]
 	mov	BYTE PTR [rsp+rcx*4+2+groups$], r9b
 	mov	BYTE PTR [rsp+rcx*4+3+groups$], sil
-; Line 156
+; Line 175
 	test	r12d, r12d
 	je	SHORT $LN234@qpmode
-; Line 147
+; Line 166
 	lea	eax, DWORD PTR [r8+3]
 	mov	DWORD PTR [rsp+rdx*4+groups$], 16974081	; 01030101H
 	mov	DWORD PTR [rsp+rax*4+groups$], 16974337	; 01030201H
 	lea	edx, DWORD PTR [r8+6]
 	lea	eax, DWORD PTR [r8+4]
 	mov	DWORD PTR [rsp+rax*4+groups$], 16974593	; 01030301H
-; Line 148
+; Line 167
 	lea	eax, DWORD PTR [r8+5]
-; Line 149
+; Line 168
 	mov	DWORD PTR [rsp+rax*4+groups$], 16973825	; 01030001H
 $LN234@qpmode:
-; Line 157
+; Line 176
 	test	r12d, r12d
 	lea	rcx, [rip+gmshorts]
 	mov	r11d, esi
@@ -3146,21 +3199,21 @@ $LL4@qpmode:
 	test	r12d, r12d
 	je	SHORT $LN56@qpmode
 	mov	r8d, DWORD PTR [rcx+r10*4]
-; Line 147
+; Line 166
 	cmp	r8d, esi
 	jb	SHORT $LN231@qpmode
 	jmp	SHORT $LN207@qpmode
 $LN56@qpmode:
-; Line 157
+; Line 176
 	mov	r8d, 26
 $LN207@qpmode:
 	mov	ecx, esi
 $LL93@qpmode:
-; Line 147
+; Line 166
 	mov	BYTE PTR [rsp+rdx*4+1+groups$], cl
 	inc	ecx
 	mov	BYTE PTR [rsp+rdx*4+groups$], r9b
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rdx*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rdx*4+3+groups$], sil
 	inc	edx
@@ -3168,38 +3221,38 @@ $LL93@qpmode:
 	jbe	SHORT $LL93@qpmode
 	lea	rcx, [rip+gmshorts]
 $LN231@qpmode:
-; Line 149
+; Line 168
 	mov	BYTE PTR [rsp+rdx*4+groups$], r9b
-; Line 157
+; Line 176
 	inc	r10d
-; Line 149
+; Line 168
 	mov	BYTE PTR [rsp+rdx*4+1+groups$], 0
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rdx*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rdx*4+3+groups$], sil
 	inc	edx
-; Line 157
+; Line 176
 	cmp	r10d, r11d
 	jb	SHORT $LL4@qpmode
-; Line 159
+; Line 178
 	xor	edi, edi
 	mov	QWORD PTR [rsp+5496], r15
-; Line 160
+; Line 179
 	cmp	rdi, rbx
 	jae	$LN6@qpmode
-; Line 179
+; Line 198
 	mov	edx, DWORD PTR [rbp-256+w$]
 	mov	ebx, -16777216				; ff000000H
 	lea	eax, DWORD PTR [rdx+1]
 	mov	DWORD PTR [rsp+tv2190], eax
 $LN313@qpmode:
-; Line 160
+; Line 179
 	cmp	DWORD PTR [r13+16], 0
 	mov	r11d, -2621440				; ffffffffffd80000H
 	mov	r8d, DWORD PTR [rbp-256+ch$]
 	mov	r10d, -2
 	jne	$LN74@qpmode
-; Line 26
+; Line 30
 	mov	rcx, QWORD PTR [r13+8]
 	mov	r15, QWORD PTR [r13]
 	cmp	r15, rcx
@@ -3208,13 +3261,13 @@ $LN313@qpmode:
 	xor	esi, esi
 	jmp	SHORT $LN76@qpmode
 $LN77@qpmode:
-; Line 27
+; Line 31
 	movzx	esi, BYTE PTR [r15]
 	lea	eax, DWORD PTR [rdx+1]
 	inc	r15
 	mov	QWORD PTR [r13], r15
 $LN76@qpmode:
-; Line 162
+; Line 181
 	test	r12d, r12d
 	je	SHORT $LN166@qpmode
 	cmp	rdi, rax
@@ -3237,44 +3290,44 @@ $LN76@qpmode:
 $LN166@qpmode:
 	mov	eax, ebx
 $LN59@qpmode:
-; Line 164
+; Line 183
 	mov	r12d, eax
 	or	r12d, -16777216				; ff000000H
 	cmp	r8d, 3
 	cmovne	r12d, eax
 	xor	r9d, r9d
-; Line 165
+; Line 184
 	cmp	esi, 64					; 00000040H
 	jae	SHORT $LN15@qpmode
 	mov	r8d, DWORD PTR [rbp+rsi*4-256+cache$]
 	jmp	$LN51@qpmode
 $LN15@qpmode:
-; Line 166
+; Line 185
 	cmp	esi, 128				; 00000080H
 	jae	SHORT $LN17@qpmode
 	mov	ecx, esi
-; Line 105
+; Line 124
 	mov	eax, r12d
-; Line 166
+; Line 185
 	and	ecx, 3
-; Line 105
+; Line 124
 	shr	eax, 16
 	add	ecx, -2
 	add	eax, ecx
 	mov	ecx, esi
 	shr	ecx, 2
 	movzx	r8d, al
-; Line 166
+; Line 185
 	and	ecx, 3
-; Line 105
+; Line 124
 	add	ecx, -2
 	shl	r8d, 8
 	mov	eax, r12d
 	shr	esi, 4
 	shr	eax, 8
-; Line 166
+; Line 185
 	and	esi, 3
-; Line 105
+; Line 124
 	add	eax, ecx
 	movzx	ecx, al
 	or	r8d, ecx
@@ -3285,32 +3338,32 @@ $LN15@qpmode:
 	and	r12d, -16777216				; ff000000H
 	or	r8d, eax
 	or	r8d, r12d
-; Line 166
+; Line 185
 	jmp	$LN51@qpmode
 $LN17@qpmode:
-; Line 167
+; Line 186
 	cmp	esi, 192				; 000000c0H
 	jae	SHORT $LN19@qpmode
 	and	esi, 63					; 0000003fH
-; Line 26
+; Line 30
 	cmp	r15, rcx
 	jne	SHORT $LN86@qpmode
 	mov	DWORD PTR [r13+16], 1
 	xor	edx, edx
 	jmp	SHORT $LN85@qpmode
 $LN86@qpmode:
-; Line 27
+; Line 31
 	movzx	edx, BYTE PTR [r15]
 	lea	rax, QWORD PTR [r15+1]
 	mov	QWORD PTR [r13], rax
 $LN85@qpmode:
-; Line 105
+; Line 124
 	lea	ecx, DWORD PTR [r12+rsi]
-; Line 168
+; Line 187
 	mov	r8d, edx
 	and	r8d, 15
 	shr	edx, 4
-; Line 105
+; Line 124
 	add	r8d, esi
 	mov	eax, -40				; ffffffffffffffd8H
 	shl	r8d, 16
@@ -3329,13 +3382,13 @@ $LN85@qpmode:
 	or	r8d, eax
 	or	r8d, ecx
 	or	r8d, r12d
-; Line 168
+; Line 187
 	jmp	$LN51@qpmode
 $LN19@qpmode:
-; Line 169
+; Line 188
 	cmp	esi, 200				; 000000c8H
 	jae	$LN21@qpmode
-; Line 26
+; Line 30
 	cmp	r15, rcx
 	jne	SHORT $LN96@qpmode
 	xor	r8d, r8d
@@ -3343,47 +3396,47 @@ $LN19@qpmode:
 	xor	eax, eax
 	jmp	SHORT $LN98@qpmode
 $LN96@qpmode:
-; Line 27
+; Line 31
 	movzx	r8d, BYTE PTR [r15]
 	lea	rdx, QWORD PTR [r15+1]
 	mov	QWORD PTR [r13], rdx
-; Line 26
+; Line 30
 	cmp	rdx, rcx
 	jne	SHORT $LN99@qpmode
 	mov	DWORD PTR [r13+16], 1
 	xor	eax, eax
 	jmp	SHORT $LN98@qpmode
 $LN99@qpmode:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [rdx]
 	lea	rax, QWORD PTR [r15+2]
 	mov	QWORD PTR [r13], rax
 	mov	eax, ecx
 $LN98@qpmode:
-; Line 169
+; Line 188
 	and	esi, 7
-; Line 105
+; Line 124
 	mov	ecx, -6291456				; ffffffffffa00000H
-; Line 169
+; Line 188
 	shl	esi, 8
 	or	esi, r8d
 	shl	esi, 8
 	or	esi, eax
-; Line 105
+; Line 124
 	mov	eax, -96				; ffffffffffffffa0H
-; Line 169
+; Line 188
 	mov	edx, esi
-; Line 170
+; Line 189
 	mov	r8d, esi
 	and	r8d, 63					; 0000003fH
 	shr	edx, 12
-; Line 105
+; Line 124
 	add	r8d, edx
 	shr	esi, 6
 	shl	r8d, 16
-; Line 170
+; Line 189
 	and	esi, 63					; 0000003fH
-; Line 105
+; Line 124
 	add	rax, rsi
 	lea	r8, QWORD PTR [r8+rcx]
 	add	r8d, r12d
@@ -3400,13 +3453,13 @@ $LN98@qpmode:
 	and	ecx, 65280				; 0000ff00H
 	or	r8d, ecx
 	or	r8d, r12d
-; Line 170
+; Line 189
 	jmp	$LN311@qpmode
 $LN21@qpmode:
-; Line 171
+; Line 190
 	cmp	esi, 246				; 000000f6H
 	jae	$LN23@qpmode
-; Line 172
+; Line 191
 	mov	r15d, DWORD PTR [rsp+rsi*4+groups$]
 	mov	eax, r15d
 	shr	eax, 24
@@ -3414,16 +3467,16 @@ $LN21@qpmode:
 	je	$LN154@qpmode
 	mov	eax, r15d
 	shr	eax, 8
-; Line 173
+; Line 192
 	test	al, al
 	jne	SHORT $LN208@qpmode
 	mov	rcx, r13
 	call	varint
 	mov	rcx, rax
-; Line 174
+; Line 193
 	cmp	rax, -1
 	je	$LN154@qpmode
-; Line 175
+; Line 194
 	mov	r8d, DWORD PTR [rbp-256+ch$]
 	mov	eax, r15d
 	shr	eax, 16
@@ -3434,7 +3487,7 @@ $LN21@qpmode:
 $LN208@qpmode:
 	movzx	esi, al
 $LN63@qpmode:
-; Line 176
+; Line 195
 	cmp	DWORD PTR [r13+16], 0
 	jne	$LN154@qpmode
 	cmp	rsi, 1024				; 00000400H
@@ -3443,7 +3496,7 @@ $LN63@qpmode:
 	sub	rax, rdi
 	cmp	rsi, rax
 	ja	$LN154@qpmode
-; Line 177
+; Line 196
 	test	r15b, r15b
 	jne	SHORT $LN29@qpmode
 	test	rsi, rsi
@@ -3455,18 +3508,18 @@ $LL7@qpmode:
 	jne	SHORT $LL7@qpmode
 	jmp	$LN163@qpmode
 $LN29@qpmode:
-; Line 178
+; Line 197
 	cmp	r15b, 1
 	jne	$LN31@qpmode
 	test	rsi, rsi
 	je	$LN163@qpmode
-; Line 180
+; Line 199
 	mov	r12d, DWORD PTR [rbp-256+gm$]
 	mov	r13d, DWORD PTR [rbp-256+w$]
 	cmp	r8d, 3
 	jne	SHORT $LL243@qpmode
 $LL9@qpmode:
-; Line 179
+; Line 198
 	lea	r15, QWORD PTR [rdi*4]
 	test	r12d, r12d
 	je	SHORT $LN64@qpmode
@@ -3483,9 +3536,9 @@ $LL9@qpmode:
 	call	medpx
 	mov	ebx, eax
 $LN64@qpmode:
-; Line 180
+; Line 199
 	or	ebx, -16777216				; ff000000H
-; Line 181
+; Line 200
 	inc	rdi
 	mov	DWORD PTR [r14+r15], ebx
 	sub	rsi, 1
@@ -3493,7 +3546,7 @@ $LN64@qpmode:
 	mov	r13, QWORD PTR [rbp-256+r$]
 	jmp	$LN163@qpmode
 $LL243@qpmode:
-; Line 179
+; Line 198
 	lea	r15, QWORD PTR [rdi*4]
 	test	r12d, r12d
 	je	SHORT $LN177@qpmode
@@ -3510,35 +3563,35 @@ $LL243@qpmode:
 	call	medpx
 	mov	ebx, eax
 $LN177@qpmode:
-; Line 181
+; Line 200
 	inc	rdi
 	mov	DWORD PTR [r14+r15], ebx
 	sub	rsi, 1
 	jne	SHORT $LL243@qpmode
-; Line 182
+; Line 201
 	mov	r13, QWORD PTR [rbp-256+r$]
 	jmp	SHORT $LN163@qpmode
 $LN31@qpmode:
-; Line 183
+; Line 202
 	mov	eax, DWORD PTR [rbp-256+w$]
 	lea	rdx, [rip+copies]
 	movzx	ecx, r15b
 	sub	ecx, 2
 	imul	eax, DWORD PTR [rdx+rcx*8]
 	sub	eax, DWORD PTR [rdx+rcx*8+4]
-; Line 184
+; Line 203
 	cmp	eax, 1
 	jl	$LN154@qpmode
 	movsxd	rdx, eax
 	cmp	rdi, rdx
 	jb	$LN154@qpmode
-; Line 185
+; Line 204
 	test	rsi, rsi
 	je	SHORT $LN163@qpmode
-; Line 179
+; Line 198
 	lea	rdx, QWORD PTR [rdx*4]
 $LL11@qpmode:
-; Line 185
+; Line 204
 	lea	rcx, QWORD PTR [rdi*4]
 	inc	rdi
 	mov	rax, rcx
@@ -3548,9 +3601,9 @@ $LL11@qpmode:
 	sub	rsi, 1
 	jne	SHORT $LL11@qpmode
 $LN163@qpmode:
-; Line 187
+; Line 206
 	mov	ebx, DWORD PTR [r14+rdi*4-4]
-; Line 101
+; Line 120
 	mov	eax, ebx
 	shr	eax, 24
 	imul	ecx, eax, 11
@@ -3565,39 +3618,39 @@ $LN163@qpmode:
 	lea	eax, DWORD PTR [rbx+rbx*2]
 	add	ecx, eax
 	and	ecx, 63					; 0000003fH
-; Line 187
+; Line 206
 	mov	DWORD PTR [rbp+rcx*4-256+cache$], ebx
 	jmp	$LN54@qpmode
 $LN23@qpmode:
-; Line 188
+; Line 207
 	cmp	esi, 250				; 000000faH
 	jae	SHORT $LN36@qpmode
-; Line 26
+; Line 30
 	cmp	r15, rcx
 	jne	SHORT $LN109@qpmode
 	mov	DWORD PTR [r13+16], 1
 	xor	edx, edx
 	jmp	SHORT $LN108@qpmode
 $LN109@qpmode:
-; Line 27
+; Line 31
 	movzx	edx, BYTE PTR [r15]
 	lea	rax, QWORD PTR [r15+1]
 	mov	QWORD PTR [r13], rax
 $LN108@qpmode:
-; Line 188
+; Line 207
 	lea	ecx, DWORD PTR [rsi-246]
 	shl	ecx, 8
 	or	rcx, rdx
 	mov	r8d, DWORD PTR [rbp+rcx*4-256+l2$]
 	jmp	$LN51@qpmode
 $LN36@qpmode:
-; Line 189
+; Line 208
 	cmp	esi, 254				; 000000feH
 	jae	$LN38@qpmode
-; Line 190
+; Line 209
 	cmp	r8d, 3
 	je	$LN154@qpmode
-; Line 191
+; Line 210
 	cmp	esi, 250				; 000000faH
 	jne	SHORT $LN72@qpmode
 	xor	ebx, ebx
@@ -3629,7 +3682,7 @@ $LN66@qpmode:
 	mov	rdx, r15
 	jmp	SHORT $LN118@qpmode
 $LN68@qpmode:
-; Line 26
+; Line 30
 	cmp	r15, rcx
 	jne	SHORT $LN119@qpmode
 	mov	DWORD PTR [r13+16], 1
@@ -3637,41 +3690,41 @@ $LN68@qpmode:
 	mov	rdx, r15
 	jmp	SHORT $LN118@qpmode
 $LN119@qpmode:
-; Line 27
+; Line 31
 	movzx	ebx, BYTE PTR [r15]
 	lea	rdx, QWORD PTR [r15+1]
 	mov	QWORD PTR [r13], rdx
 $LN118@qpmode:
-; Line 192
+; Line 211
 	cmp	ebx, 255				; 000000ffH
 	ja	$LN154@qpmode
 $LN204@qpmode:
-; Line 26
+; Line 30
 	cmp	rdx, rcx
 	je	$LN213@qpmode
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rdx]
 	lea	r8, QWORD PTR [rdx+1]
 	mov	QWORD PTR [r13], r8
-; Line 194
+; Line 213
 	cmp	al, 64					; 00000040H
 	jb	$LN154@qpmode
-; Line 193
+; Line 212
 	shl	ebx, 24
 	and	r12d, 16777215				; 00ffffffH
 	or	ebx, r12d
-; Line 27
+; Line 31
 	mov	r9d, eax
-; Line 194
+; Line 213
 	cmp	al, 128					; 00000080H
 	jae	SHORT $LN203@qpmode
-; Line 105
+; Line 124
 	mov	ecx, eax
 	mov	eax, ebx
 	shr	ecx, 2
-; Line 194
+; Line 213
 	and	ecx, 3
-; Line 105
+; Line 124
 	shr	eax, 8
 	add	ecx, -2
 	add	eax, ecx
@@ -3679,14 +3732,14 @@ $LN204@qpmode:
 	shr	ecx, 16
 	add	ecx, -2
 	movzx	r8d, al
-; Line 194
+; Line 213
 	mov	eax, r9d
-; Line 105
+; Line 124
 	shr	r9d, 4
-; Line 194
+; Line 213
 	and	eax, 3
 	and	r9d, 3
-; Line 105
+; Line 124
 	add	eax, ecx
 	movzx	ecx, al
 	shl	ecx, 8
@@ -3696,34 +3749,34 @@ $LN204@qpmode:
 	shl	r8d, 8
 	movzx	eax, cl
 	or	r8d, eax
-; Line 194
+; Line 213
 	jmp	$LN312@qpmode
 $LN203@qpmode:
-; Line 195
+; Line 214
 	cmp	al, 192					; 000000c0H
 	jae	SHORT $LN202@qpmode
 	and	r9d, 63					; 0000003fH
-; Line 26
+; Line 30
 	cmp	r8, rcx
 	jne	SHORT $LN127@qpmode
 	mov	DWORD PTR [r13+16], 1
 	xor	edx, edx
 	jmp	SHORT $LN126@qpmode
 $LN127@qpmode:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [r8]
 	lea	rax, QWORD PTR [rdx+2]
 	mov	QWORD PTR [r13], rax
 	mov	edx, ecx
 $LN126@qpmode:
-; Line 196
+; Line 215
 	mov	r8d, edx
-; Line 105
+; Line 124
 	lea	ecx, DWORD PTR [r9+rbx]
-; Line 196
+; Line 215
 	and	r8d, 15
 	shr	edx, 4
-; Line 105
+; Line 124
 	add	r8d, r9d
 	mov	eax, -40				; ffffffffffffffd8H
 	shl	r8d, 16
@@ -3740,13 +3793,13 @@ $LN126@qpmode:
 	and	r8d, 16711680				; 00ff0000H
 	or	r8d, eax
 	or	r8d, ecx
-; Line 196
+; Line 215
 	jmp	$LN312@qpmode
 $LN202@qpmode:
-; Line 197
+; Line 216
 	cmp	al, 200					; 000000c8H
 	jae	$LN46@qpmode
-; Line 26
+; Line 30
 	cmp	r8, rcx
 	jne	SHORT $LN132@qpmode
 	xor	r10d, r10d
@@ -3754,46 +3807,46 @@ $LN202@qpmode:
 	xor	eax, eax
 	jmp	SHORT $LN134@qpmode
 $LN132@qpmode:
-; Line 27
+; Line 31
 	movzx	r10d, BYTE PTR [r8]
 	lea	r8, QWORD PTR [rdx+2]
 	mov	QWORD PTR [r13], r8
-; Line 26
+; Line 30
 	cmp	r8, rcx
 	jne	SHORT $LN135@qpmode
 	mov	DWORD PTR [r13+16], 1
 	xor	eax, eax
 	jmp	SHORT $LN134@qpmode
 $LN135@qpmode:
-; Line 27
+; Line 31
 	movzx	ecx, BYTE PTR [r8]
 	lea	rax, QWORD PTR [rdx+3]
 	mov	QWORD PTR [r13], rax
 	mov	eax, ecx
 $LN134@qpmode:
-; Line 197
+; Line 216
 	and	r9d, 7
-; Line 105
+; Line 124
 	mov	ecx, -6291456				; ffffffffffa00000H
-; Line 197
+; Line 216
 	shl	r9d, 8
 	or	r9d, r10d
 	shl	r9d, 8
 	or	r9d, eax
-; Line 105
+; Line 124
 	mov	eax, -96				; ffffffffffffffa0H
-; Line 198
+; Line 217
 	mov	edx, r9d
 	mov	r8d, r9d
 	and	r8d, 63					; 0000003fH
 	shr	edx, 12
-; Line 105
+; Line 124
 	add	r8d, edx
 	shr	r9d, 6
 	shl	r8d, 16
-; Line 198
+; Line 217
 	and	r9d, 63					; 0000003fH
-; Line 105
+; Line 124
 	add	rax, r9
 	lea	r8, QWORD PTR [r8+rcx]
 	lea	ecx, DWORD PTR [rdx+rbx]
@@ -3808,17 +3861,17 @@ $LN134@qpmode:
 	add	ecx, ebx
 	and	ecx, 65280				; 0000ff00H
 	or	r8d, ecx
-; Line 198
+; Line 217
 	jmp	SHORT $LN312@qpmode
 $LN46@qpmode:
-; Line 199
+; Line 218
 	cmp	al, 254					; 000000feH
 	jne	$LN154@qpmode
 	mov	rcx, r13
 	call	read24
 	mov	r8d, eax
 $LN312@qpmode:
-; Line 201
+; Line 220
 	mov	rcx, QWORD PTR [r13]
 	lea	rax, QWORD PTR [r15-1]
 	and	ebx, -16777216				; ff000000H
@@ -3829,7 +3882,7 @@ $LN312@qpmode:
 	setae	r9b
 	jmp	SHORT $LN51@qpmode
 $LN38@qpmode:
-; Line 202
+; Line 221
 	mov	rcx, r13
 	jne	SHORT $LN50@qpmode
 	call	read24
@@ -3838,29 +3891,29 @@ $LN38@qpmode:
 	or	r8d, r12d
 	jmp	SHORT $LN311@qpmode
 $LN50@qpmode:
-; Line 203
+; Line 222
 	call	read32
 	mov	r8d, eax
 $LN311@qpmode:
-; Line 204
+; Line 223
 	mov	r9d, 1
 $LN51@qpmode:
 	cmp	DWORD PTR [r13+16], 0
 	jne	$LN154@qpmode
-; Line 206
+; Line 225
 	mov	ebx, r8d
 	or	ebx, -16777216				; ff000000H
 	cmp	DWORD PTR [rbp-256+ch$], 3
 	cmovne	ebx, r8d
-; Line 101
+; Line 120
 	mov	eax, ebx
-; Line 206
+; Line 225
 	mov	DWORD PTR [r14+rdi*4], ebx
-; Line 101
+; Line 120
 	shr	eax, 24
-; Line 206
+; Line 225
 	inc	rdi
-; Line 101
+; Line 120
 	imul	ecx, eax, 11
 	mov	eax, ebx
 	shr	eax, 16
@@ -3873,18 +3926,18 @@ $LN51@qpmode:
 	lea	eax, DWORD PTR [rbx+rbx*2]
 	add	ecx, eax
 	and	ecx, 63					; 0000003fH
-; Line 206
+; Line 225
 	mov	DWORD PTR [rbp+rcx*4-256+cache$], ebx
-; Line 207
+; Line 226
 	test	r9d, r9d
 	je	SHORT $LN54@qpmode
-; Line 103
+; Line 122
 	imul	ecx, ebx, -1640531535			; 9e3779b1H
 	shr	rcx, 22
-; Line 207
+; Line 226
 	mov	DWORD PTR [rbp+rcx*4-256+l2$], ebx
 $LN54@qpmode:
-; Line 160
+; Line 179
 	mov	esi, 1
 	cmp	rdi, QWORD PTR [rbp-256+n$]
 	jae	SHORT $LN6@qpmode
@@ -3893,14 +3946,14 @@ $LN54@qpmode:
 	mov	eax, DWORD PTR [rsp+tv2190]
 	jmp	$LN313@qpmode
 $LN213@qpmode:
-; Line 26
+; Line 30
 	mov	DWORD PTR [r13+16], 1
 $LN154@qpmode:
-; Line 204
+; Line 223
 	xor	eax, eax
 	jmp	SHORT $LN1@qpmode
 $LN6@qpmode:
-; Line 209
+; Line 228
 	cmp	DWORD PTR [r13+16], 0
 	jne	SHORT $LN74@qpmode
 	mov	rax, QWORD PTR [r13+8]
@@ -3912,7 +3965,7 @@ $LN75@qpmode:
 	mov	eax, esi
 $LN1@qpmode:
 	mov	r15, QWORD PTR [rsp+5496]
-; Line 210
+; Line 229
 	add	rsp, 5424				; 00001530H
 	pop	r14
 	pop	r13
@@ -3937,7 +3990,7 @@ k$ = 1160
 shorts$ = 1168
 palette	PROC						; COMDAT
 ; File fic_native.c
-; Line 213
+; Line 232
 	mov	DWORD PTR [rsp+32], r9d
 	mov	QWORD PTR [rsp+24], r8
 	push	rbp
@@ -3948,21 +4001,21 @@ palette	PROC						; COMDAT
 	sub	rsp, 1080				; 00000438H
 	mov	rbx, rdx
 	mov	r12, rcx
-; Line 214
+; Line 233
 	xor	edx, edx
 	lea	rcx, QWORD PTR [rsp+groups$]
 	mov	r8d, 1024				; 00000400H
 	call	memset
-; Line 215
+; Line 234
 	mov	r10, QWORD PTR [rbp-256+shorts$]
-; Line 147
+; Line 166
 	mov	r13d, 1
-; Line 214
+; Line 233
 	mov	r11d, DWORD PTR [rbp-256+k$]
 	mov	eax, r11d
-; Line 215
+; Line 234
 	movzx	r9d, BYTE PTR [r10]
-; Line 147
+; Line 166
 	cmp	r9b, r13b
 	jb	SHORT $LN67@palette
 	mov	edx, r13d
@@ -3972,254 +4025,254 @@ $LL30@palette:
 	mov	BYTE PTR [rsp+rcx*4+1+groups$], dl
 	inc	edx
 	mov	BYTE PTR [rsp+rcx*4+groups$], 0
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rcx*4+2+groups$], r9b
 	mov	BYTE PTR [rsp+rcx*4+3+groups$], r13b
 	cmp	edx, r9d
 	jbe	SHORT $LL30@palette
 $LN67@palette:
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+1]
-; Line 149
+; Line 168
 	mov	ecx, eax
 	inc	eax
 	mov	WORD PTR [rsp+rcx*4+groups$], 0
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rcx*4+2+groups$], r9b
 	mov	BYTE PTR [rsp+rcx*4+3+groups$], r13b
 	cmp	r8b, r13b
 	jb	SHORT $LN85@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL84@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], r13b
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL84@palette
 $LN85@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], r13w
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+2]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN88@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL87@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 2
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL87@palette
 $LN88@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 2
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+3]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN91@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL90@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 3
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL90@palette
 $LN91@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 3
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+4]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN94@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL93@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 4
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL93@palette
 $LN94@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 4
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+5]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN97@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL96@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 5
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL96@palette
 $LN97@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 5
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+6]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN100@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL99@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 6
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL99@palette
 $LN100@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 6
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+7]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN103@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL102@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 7
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL102@palette
 $LN103@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 7
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+8]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN106@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL105@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 8
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL105@palette
 $LN106@palette:
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 8
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 215
+; Line 234
 	movzx	r8d, BYTE PTR [r10+9]
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	r8b, r13b
 	jb	SHORT $LN109@palette
-; Line 147
+; Line 166
 	mov	edx, r13d
 $LL108@palette:
 	mov	BYTE PTR [rsp+rax*4+groups$], 9
 	mov	BYTE PTR [rsp+rax*4+1+groups$], dl
 	inc	edx
-; Line 148
+; Line 167
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
 	inc	eax
 	cmp	edx, r8d
 	jbe	SHORT $LL108@palette
 $LN109@palette:
-; Line 217
+; Line 236
 	mov	r10, QWORD PTR [rbp-256+n$]
 	mov	QWORD PTR [rsp+1120], rsi
-; Line 149
+; Line 168
 	mov	WORD PTR [rsp+rax*4+groups$], 9
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+2+groups$], r8b
-; Line 216
+; Line 235
 	xor	r8d, r8d
 	mov	QWORD PTR [rsp+1072], rdi
 	mov	QWORD PTR [rsp+1064], r14
 	mov	QWORD PTR [rsp+1056], r15
-; Line 150
+; Line 169
 	mov	BYTE PTR [rsp+rax*4+3+groups$], r13b
-; Line 217
+; Line 236
 	cmp	r8, r10
 	jae	$LN6@palette
-; Line 216
+; Line 235
 	mov	r9, QWORD PTR [rbp-256+colours$]
 	mov	r14d, DWORD PTR [r9]
 $LL5@palette:
-; Line 217
+; Line 236
 	mov	edi, DWORD PTR [r12+16]
 	test	edi, edi
 	jne	$LN6@palette
-; Line 26
+; Line 30
 	mov	rsi, QWORD PTR [r12+8]
 	mov	rdx, QWORD PTR [r12]
 	cmp	rdx, rsi
@@ -4229,12 +4282,12 @@ $LL5@palette:
 	mov	edi, r13d
 	jmp	SHORT $LN32@palette
 $LN33@palette:
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [rdx]
 	inc	rdx
 	mov	QWORD PTR [r12], rdx
 $LN32@palette:
-; Line 219
+; Line 238
 	cmp	eax, r11d
 	jae	SHORT $LN11@palette
 	mov	r14d, DWORD PTR [r9+rax*4]
@@ -4242,7 +4295,7 @@ $LN32@palette:
 	inc	r8
 	jmp	$LN17@palette
 $LN11@palette:
-; Line 220
+; Line 239
 	mov	r15d, DWORD PTR [rsp+rax*4+groups$]
 	mov	eax, r15d
 	shr	eax, 24
@@ -4250,65 +4303,65 @@ $LN11@palette:
 	je	$LN15@palette
 	mov	eax, r15d
 	shr	eax, 8
-; Line 221
+; Line 240
 	test	al, al
 	je	SHORT $LN21@palette
-; Line 223
+; Line 242
 	movzx	edx, al
 	jmp	SHORT $LN24@palette
 $LN21@palette:
-; Line 38
+; Line 42
 	xor	r11d, r11d
-; Line 39
+; Line 43
 	xor	r9d, r9d
 $LL38@palette:
-; Line 26
+; Line 30
 	cmp	rdx, rsi
 	je	$LN125@palette
-; Line 27
+; Line 31
 	movzx	r10d, BYTE PTR [rdx]
 	inc	rdx
 	mov	QWORD PTR [r12], rdx
-; Line 41
+; Line 45
 	test	edi, edi
 	jne	$LN15@palette
-; Line 42
+; Line 46
 	imul	ecx, r9d, 7
 	movzx	eax, r10b
 	and	eax, 127				; 0000007fH
 	shl	rax, cl
 	or	r11, rax
-; Line 43
+; Line 47
 	test	r10b, r10b
 	jns	SHORT $LN55@palette
-; Line 39
+; Line 43
 	inc	r9d
 	cmp	r9d, 5
 	jb	SHORT $LL38@palette
-; Line 224
+; Line 243
 	xor	eax, eax
 	jmp	$LN1@palette
 $LN55@palette:
-; Line 43
+; Line 47
 	test	r9d, r9d
 	je	SHORT $LN35@palette
 	test	r10b, r10b
 	je	$LN15@palette
 $LN35@palette:
-; Line 220
+; Line 239
 	mov	eax, r15d
 	shr	eax, 16
-; Line 222
+; Line 241
 	cmp	r11, -1
 	je	$LN15@palette
-; Line 223
+; Line 242
 	mov	r10, QWORD PTR [rbp-256+n$]
 	movzx	edx, al
 	inc	rdx
 	add	rdx, r11
 	mov	r11d, DWORD PTR [rbp-256+k$]
 $LN24@palette:
-; Line 224
+; Line 243
 	cmp	DWORD PTR [r12+16], 0
 	jne	$LN15@palette
 	cmp	rdx, 1024				; 00000400H
@@ -4317,7 +4370,7 @@ $LN24@palette:
 	sub	rax, r8
 	cmp	rdx, rax
 	ja	$LN15@palette
-; Line 225
+; Line 244
 	test	r15b, r15b
 	jne	SHORT $LN16@palette
 	test	rdx, rdx
@@ -4329,26 +4382,26 @@ $LL7@palette:
 	jne	SHORT $LL7@palette
 	jmp	SHORT $LN17@palette
 $LN16@palette:
-; Line 227
+; Line 246
 	mov	eax, DWORD PTR [rbp-256+w$]
 	lea	rsi, [rip+copies]
 	movzx	ecx, r15b
 	dec	ecx
 	imul	eax, DWORD PTR [rsi+rcx*8]
 	sub	eax, DWORD PTR [rsi+rcx*8+4]
-; Line 228
+; Line 247
 	cmp	eax, r13d
 	jl	SHORT $LN15@palette
 	movsxd	r9, eax
 	cmp	r8, r9
 	jb	SHORT $LN15@palette
-; Line 229
+; Line 248
 	test	rdx, rdx
 	je	SHORT $LN65@palette
-; Line 222
+; Line 241
 	lea	r9, QWORD PTR [r9*4]
 $LL9@palette:
-; Line 229
+; Line 248
 	lea	rcx, QWORD PTR [r8*4]
 	inc	r8
 	mov	rax, rcx
@@ -4358,23 +4411,23 @@ $LL9@palette:
 	sub	rdx, r13
 	jne	SHORT $LL9@palette
 $LN65@palette:
-; Line 230
+; Line 249
 	mov	r14d, DWORD PTR [rbx+r8*4-4]
 $LN17@palette:
-; Line 217
+; Line 236
 	cmp	r8, r10
 	jae	SHORT $LN6@palette
 	mov	r9, QWORD PTR [rbp-256+colours$]
 	jmp	$LL5@palette
 $LN125@palette:
-; Line 26
+; Line 30
 	mov	DWORD PTR [r12+16], r13d
 $LN15@palette:
-; Line 224
+; Line 243
 	xor	eax, eax
 	jmp	SHORT $LN1@palette
 $LN6@palette:
-; Line 233
+; Line 252
 	cmp	DWORD PTR [r12+16], 0
 	jne	SHORT $LN25@palette
 	mov	rax, QWORD PTR [r12+8]
@@ -4386,7 +4439,7 @@ $LN26@palette:
 	mov	eax, r13d
 $LN1@palette:
 	mov	r15, QWORD PTR [rsp+1056]
-; Line 234
+; Line 253
 	mov	r14, QWORD PTR [rsp+1064]
 	mov	rdi, QWORD PTR [rsp+1072]
 	mov	rsi, QWORD PTR [rsp+1120]
@@ -4409,7 +4462,7 @@ out$ = 80
 bias$ = 88
 colour8	PROC						; COMDAT
 ; File fic_native.c
-; Line 237
+; Line 256
 	push	rbx
 	push	rbp
 	push	rsi
@@ -4417,19 +4470,19 @@ colour8	PROC						; COMDAT
 	mov	r11d, DWORD PTR [rsp+bias$]
 	mov	esi, edx
 	mov	rbx, rcx
-; Line 240
+; Line 259
 	movd	xmm5, r11d
 	pshufd	xmm5, xmm5, 0
 	cmp	r8d, 4
 	jne	SHORT $LN6@colour8
-; Line 239
+; Line 258
 	lea	rbp, QWORD PTR [rcx+r9*2]
 	add	rbp, r9
 	jmp	SHORT $LN7@colour8
 $LN6@colour8:
 	xor	ebp, ebp
 $LN7@colour8:
-; Line 240
+; Line 259
 	test	esi, esi
 	je	$LN21@colour8
 	mov	QWORD PTR [rsp+48], rdi
@@ -4441,10 +4494,10 @@ $LN7@colour8:
 	lea	r15, QWORD PTR [rcx+r9*2]
 	cmp	esi, 4
 	jb	$LN28@colour8
-; Line 243
+; Line 262
 	test	rbp, rbp
 	je	$LN8@colour8
-; Line 240
+; Line 259
 	lea	ecx, DWORD PTR [rdx-1]
 	mov	edx, ecx
 	lea	r8, QWORD PTR [rdi+rcx*4]
@@ -4472,20 +4525,20 @@ $LN18@colour8:
 	cmp	r8, rbx
 	jae	$LL46@colour8
 $LN19@colour8:
-; Line 244
+; Line 263
 	mov	edx, esi
 	movaps	XMMWORD PTR [rsp], xmm6
 	and	edx, -4					; fffffffcH
-; Line 240
+; Line 259
 	movdqa	xmm6, XMMWORD PTR [rip+__xmm@000000ff000000ff000000ff000000ff]
 $LL4@colour8:
-; Line 241
+; Line 260
 	movd	xmm4, DWORD PTR [rbx+rax]
 	xorps	xmm0, xmm0
 	movd	xmm3, DWORD PTR [r14+rax]
-; Line 242
+; Line 261
 	movd	xmm2, DWORD PTR [r15+rax]
-; Line 243
+; Line 262
 	movd	xmm1, DWORD PTR [rax+rbp]
 	punpcklbw xmm3, xmm0
 	punpcklwd xmm3, xmm0
@@ -4507,7 +4560,7 @@ $LL4@colour8:
 	punpcklbw xmm1, xmm0
 	andps	xmm2, xmm6
 	punpcklwd xmm1, xmm0
-; Line 244
+; Line 263
 	pslld	xmm1, 8
 	orps	xmm1, xmm2
 	pslld	xmm1, 8
@@ -4518,24 +4571,24 @@ $LL4@colour8:
 	add	eax, 4
 	cmp	eax, edx
 	jb	$LL4@colour8
-; Line 240
+; Line 259
 	movaps	xmm6, XMMWORD PTR [rsp]
 	cmp	eax, esi
 	jae	$LN61@colour8
 $LN28@colour8:
-; Line 243
+; Line 262
 	test	rbp, rbp
 	je	SHORT $LN8@colour8
 $LL46@colour8:
-; Line 241
+; Line 260
 	movzx	r8d, BYTE PTR [rbx+rax]
 	movzx	ecx, BYTE PTR [r14+rax]
 	lea	edx, DWORD PTR [r11+r8]
 	add	edx, ecx
 	movzx	r9d, dl
-; Line 242
+; Line 261
 	movzx	edx, BYTE PTR [r15+rax]
-; Line 243
+; Line 262
 	add	edx, r11d
 	shl	edx, 16
 	lea	ecx, DWORD PTR [r8+r9]
@@ -4544,7 +4597,7 @@ $LL46@colour8:
 	movzx	ecx, BYTE PTR [rax+rbp]
 	shl	ecx, 16
 	and	edx, 16711680				; 00ff0000H
-; Line 244
+; Line 263
 	or	ecx, r8d
 	shl	ecx, 8
 	or	edx, ecx
@@ -4553,21 +4606,21 @@ $LL46@colour8:
 	inc	eax
 	cmp	eax, esi
 	jb	SHORT $LL46@colour8
-; Line 243
+; Line 262
 	jmp	SHORT $LN61@colour8
 $LN8@colour8:
-; Line 240
+; Line 259
 	xor	r10d, r10d
 $LL13@colour8:
-; Line 241
+; Line 260
 	movzx	r8d, BYTE PTR [rbx+r10]
 	movzx	eax, BYTE PTR [r14+r10]
 	lea	ecx, DWORD PTR [r11+r8]
 	add	ecx, eax
 	movzx	edx, cl
-; Line 242
+; Line 261
 	movzx	ecx, BYTE PTR [r15+r10]
-; Line 244
+; Line 263
 	add	ecx, r11d
 	shl	ecx, 16
 	lea	eax, DWORD PTR [r8+rdx]
@@ -4587,7 +4640,7 @@ $LN61@colour8:
 	mov	rdi, QWORD PTR [rsp+48]
 	mov	r15, QWORD PTR [rsp+64]
 $LN21@colour8:
-; Line 246
+; Line 265
 	add	rsp, 16
 	pop	rsi
 	pop	rbp
@@ -4620,7 +4673,7 @@ count$ = 288
 out$ = 296
 nfor	PROC						; COMDAT
 ; File fic_native.c
-; Line 248
+; Line 267
 	mov	DWORD PTR [rsp+32], r9d
 	mov	DWORD PTR [rsp+24], r8d
 	mov	QWORD PTR [rsp+8], rcx
@@ -4635,9 +4688,9 @@ nfor	PROC						; COMDAT
 	mov	r15d, r8d
 	mov	rsi, rcx
 	mov	r12, rdx
-; Line 249
+; Line 268
 	mov	QWORD PTR [rbp-169+tv1591], r15
-; Line 250
+; Line 269
 	mov	edx, 1
 	mov	ebx, r9d
 	lea	rcx, QWORD PTR [r15+r15*2]
@@ -4645,10 +4698,10 @@ nfor	PROC						; COMDAT
 	call	calloc
 	mov	QWORD PTR [rbp-169+cur$1$], rax
 	mov	r10, rax
-; Line 251
+; Line 270
 	test	rax, rax
 	jne	SHORT $LN34@nfor
-; Line 306
+; Line 325
 	add	rsp, 200				; 000000c8H
 	pop	r15
 	pop	r12
@@ -4659,19 +4712,19 @@ nfor	PROC						; COMDAT
 	ret	0
 $LN34@nfor:
 	mov	QWORD PTR [rsp+264], r13
-; Line 249
+; Line 268
 	lea	rax, QWORD PTR [r15*4]
 	lea	r13, QWORD PTR [r10+rax]
 	mov	QWORD PTR [rbp-169+tv1547], rax
-; Line 252
+; Line 271
 	add	rax, r13
 	mov	QWORD PTR [rsp+192], r14
 	xor	edi, edi
 	mov	QWORD PTR [rbp-169+z$1$], rax
-; Line 253
+; Line 272
 	xor	r11d, r11d
 	movaps	XMMWORD PTR [rsp+176], xmm6
-; Line 255
+; Line 274
 	xor	ecx, ecx
 	movaps	XMMWORD PTR [rsp+160], xmm7
 	mov	eax, r15d
@@ -4697,44 +4750,44 @@ $LN34@nfor:
 $LL4@nfor:
 	test	r11d, r11d
 	jne	$LN103@nfor
-; Line 256
+; Line 275
 	xor	ecx, ecx
 	mov	DWORD PTR [rbp-169+g$1$], ecx
-; Line 257
+; Line 276
 	cmp	ecx, eax
 	jae	$LN266@nfor
 $LL5@nfor:
 	test	r11d, r11d
 	jne	$LN280@nfor
-; Line 59
+; Line 63
 	cmp	rdi, r12
 	ja	$LN57@nfor
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 4
 	jb	$LN57@nfor
-; Line 60
+; Line 64
 	mov	rdx, rdi
 	mov	rbx, r12
 	shr	rdx, 3
-; Line 62
+; Line 66
 	shr	rbx, 3
 	lea	rax, QWORD PTR [rdx+4]
 	cmp	rax, rbx
 	ja	SHORT $LN58@nfor
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [rdx+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	r15d, BYTE PTR [rdx+rsi+3]
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	shl	r15d, 8
-; Line 64
+; Line 68
 	add	rdi, 4
-; Line 20
+; Line 24
 	or	r15d, eax
 	movzx	eax, BYTE PTR [rdx+rsi+1]
 	shl	r15d, 8
@@ -4742,12 +4795,12 @@ $LL5@nfor:
 	movzx	eax, BYTE PTR [rdx+rsi]
 	shl	r15d, 8
 	or	r15d, eax
-; Line 65
+; Line 69
 	shr	r15d, cl
 	and	r15d, 15
 	jmp	SHORT $LN338@nfor
 $LN58@nfor:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [rdx+rsi]
 	lea	r11, QWORD PTR [rdi+1]
 	and	edi, 7
@@ -4783,67 +4836,67 @@ $LN58@nfor:
 	shl	r15d, 3
 	or	r15d, eax
 $LN338@nfor:
-; Line 259
+; Line 278
 	mov	QWORD PTR [rbp-161+b$], rdi
 	mov	QWORD PTR [rbp-169+b$2$], rdi
 	cmp	r15d, 9
 	je	$LN230@nfor
 	cmp	r15d, 10
 	je	SHORT $LN47@nfor
-; Line 266
+; Line 285
 	cmp	r15d, 8
 	ja	$LN137@nfor
 	mov	ecx, DWORD PTR [rbp-169+g$1$]
 	jmp	$LN234@nfor
 $LN47@nfor:
-; Line 59
+; Line 63
 	cmp	rdi, r12
 	ja	$LN68@nfor
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 4
 	jb	$LN68@nfor
-; Line 60
+; Line 64
 	mov	r8, rdi
 	shr	r8, 3
-; Line 62
+; Line 66
 	lea	rax, QWORD PTR [r8+4]
 	cmp	rax, rbx
 	ja	SHORT $LN69@nfor
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	edx, BYTE PTR [r8+rsi+3]
-; Line 64
+; Line 68
 	add	rdi, 4
-; Line 20
+; Line 24
 	shl	edx, 8
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	or	edx, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rbp-169+b$2$], rdi
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rsi+1]
 	shl	edx, 8
 	or	edx, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rbp-161+b$], rdi
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rsi]
 	shl	edx, 8
 	or	edx, eax
-; Line 65
+; Line 69
 	shr	edx, cl
 	and	edx, 15
-; Line 260
+; Line 279
 	lea	r13d, DWORD PTR [rdx+2]
 	jmp	$LN339@nfor
 $LN69@nfor:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rsi]
 	lea	rax, QWORD PTR [rdi+1]
 	lea	r9, QWORD PTR [rdi+2]
@@ -4879,28 +4932,28 @@ $LN69@nfor:
 	add	rdi, 4
 	mov	QWORD PTR [rbp-169+b$2$], rdi
 	mov	QWORD PTR [rbp-161+b$], rdi
-; Line 260
+; Line 279
 	lea	r13d, DWORD PTR [rdx+2]
 	jmp	SHORT $LN339@nfor
 $LN68@nfor:
-; Line 59
+; Line 63
 	mov	eax, 1
 	xor	edx, edx
 	mov	DWORD PTR [rbp-169+b$4$], eax
 	mov	DWORD PTR [rbp-145+b$], eax
-; Line 260
+; Line 279
 	lea	r13d, DWORD PTR [rdx+2]
 	jmp	SHORT $LN339@nfor
 $LN230@nfor:
 	mov	r13d, 1
 $LN339@nfor:
-; Line 261
+; Line 280
 	mov	ecx, DWORD PTR [rbp-169+g$1$]
 	mov	DWORD PTR [rbp-169+$T1], r13d
 	lea	eax, DWORD PTR [rcx+r13]
 	cmp	eax, DWORD PTR [rbp-169+full$1$]
 	ja	$LN137@nfor
-; Line 262
+; Line 281
 	xor	ebx, ebx
 	cmp	ebx, r14d
 	jae	$LN146@nfor
@@ -4911,7 +4964,7 @@ $LN339@nfor:
 	shl	r15, 3
 	lea	r13, QWORD PTR [rcx+rax*8]
 $LL9@nfor:
-; Line 263
+; Line 282
 	mov	ecx, ebx
 	mov	r8, r15
 	imul	rcx, r12
@@ -4921,78 +4974,78 @@ $LL9@nfor:
 	inc	ebx
 	cmp	ebx, r14d
 	jb	SHORT $LL9@nfor
-; Line 264
+; Line 283
 	mov	r12, QWORD PTR [rbp-153+b$]
 	mov	r13d, DWORD PTR [rbp-169+$T1]
 	jmp	$LN146@nfor
 $LN57@nfor:
-; Line 59
+; Line 63
 	mov	eax, 1
 	xor	r15d, r15d
 	mov	DWORD PTR [rbp-169+b$4$], eax
 	mov	DWORD PTR [rbp-145+b$], eax
 $LN234@nfor:
-; Line 267
+; Line 286
 	xor	r13d, r13d
 	cmp	r13d, r14d
 	jae	$LN265@nfor
 	mov	edx, ecx
 	mov	QWORD PTR [rbp-169+tv1752], rdx
 $LL12@nfor:
-; Line 269
+; Line 288
 	test	r13d, r13d
 	je	$LN49@nfor
-; Line 59
+; Line 63
 	cmp	rdi, r12
 	ja	$LN79@nfor
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 4
 	jb	$LN79@nfor
-; Line 60
+; Line 64
 	mov	rdx, rdi
 	mov	rax, r12
 	shr	rdx, 3
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rcx, QWORD PTR [rdx+4]
 	cmp	rcx, rax
 	ja	SHORT $LN80@nfor
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [rdx+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	ebx, BYTE PTR [rdx+rsi+3]
-; Line 64
+; Line 68
 	add	rdi, 4
-; Line 20
+; Line 24
 	shl	ebx, 8
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	or	ebx, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rbp-169+b$2$], rdi
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [rdx+rsi+1]
 	shl	ebx, 8
 	or	ebx, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rbp-161+b$], rdi
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [rdx+rsi]
-; Line 65
+; Line 69
 	mov	rdx, QWORD PTR [rbp-169+tv1752]
-; Line 20
+; Line 24
 	shl	ebx, 8
 	or	ebx, eax
-; Line 65
+; Line 69
 	shr	ebx, cl
 	and	ebx, 15
 	jmp	$LN73@nfor
 $LN80@nfor:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [rdx+rsi]
 	lea	r11, QWORD PTR [rdi+1]
 	and	edi, 7
@@ -5030,26 +5083,26 @@ $LN80@nfor:
 	and	ebx, 1
 	shl	ebx, 3
 	or	ebx, eax
-; Line 69
+; Line 73
 	jmp	SHORT $LN73@nfor
 $LN79@nfor:
-; Line 59
+; Line 63
 	mov	r11d, 1
 	xor	ebx, ebx
 	mov	DWORD PTR [rbp-169+b$4$], r11d
 	mov	DWORD PTR [rbp-145+b$], r11d
 $LN73@nfor:
-; Line 270
+; Line 289
 	cmp	ebx, 8
 	jbe	SHORT $LN231@nfor
 	mov	eax, 1
 	mov	DWORD PTR [rbp-169+b$4$], eax
 	mov	DWORD PTR [rbp-145+b$], eax
 $LN265@nfor:
-; Line 274
+; Line 293
 	mov	r13d, 1
 $LN146@nfor:
-; Line 257
+; Line 276
 	mov	ecx, DWORD PTR [rbp-169+g$1$]
 	mov	r11d, DWORD PTR [rbp-169+b$4$]
 	add	ecx, r13d
@@ -5058,23 +5111,23 @@ $LN146@nfor:
 	jae	$LN280@nfor
 	jmp	$LL5@nfor
 $LN49@nfor:
-; Line 269
+; Line 288
 	mov	ebx, r15d
 $LN231@nfor:
-; Line 268
+; Line 287
 	mov	rax, QWORD PTR [rbp-169+z$1$]
 	mov	r14d, r13d
 	imul	r14, QWORD PTR [rbp-169+tv1591]
 	lea	rax, QWORD PTR [rax+rdx*8]
 	add	r14, rax
-; Line 271
+; Line 290
 	test	ebx, ebx
 	jne	SHORT $LN40@nfor
 	xor	eax, eax
 	mov	QWORD PTR [r14], rax
 	jmp	$LN10@nfor
 $LN40@nfor:
-; Line 272
+; Line 291
 	mov	edx, ebx
 	lea	rcx, QWORD PTR [rbp-169+b$]
 	call	bitread
@@ -5116,19 +5169,19 @@ $LN40@nfor:
 	mov	QWORD PTR [rbp-169+b$2$], rdi
 	mov	QWORD PTR [rbp-169+data$], rsi
 $LN10@nfor:
-; Line 267
+; Line 286
 	mov	r14d, DWORD PTR [rbp-169+count$]
 	inc	r13d
 	cmp	r13d, r14d
 	jb	$LL12@nfor
 	jmp	$LN265@nfor
 $LN137@nfor:
-; Line 261
+; Line 280
 	mov	r11d, 1
 	mov	DWORD PTR [rbp-169+b$4$], r11d
 	mov	DWORD PTR [rbp-145+b$], r11d
 $LN280@nfor:
-; Line 276
+; Line 295
 	mov	r15d, DWORD PTR [rbp-169+w$]
 	mov	r8d, DWORD PTR [rbp-169+tail$1$]
 $LN266@nfor:
@@ -5140,35 +5193,35 @@ $LN266@nfor:
 $LL18@nfor:
 	test	r11d, r11d
 	jne	$LN267@nfor
-; Line 59
+; Line 63
 	cmp	rdi, r12
 	ja	$LN90@nfor
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 4
 	jb	$LN90@nfor
-; Line 60
+; Line 64
 	mov	rdx, rdi
 	mov	rax, r12
 	shr	rdx, 3
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rcx, QWORD PTR [rdx+4]
 	cmp	rcx, rax
 	ja	SHORT $LN91@nfor
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [rdx+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	ebx, BYTE PTR [rdx+rsi+3]
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	shl	ebx, 8
-; Line 64
+; Line 68
 	add	rdi, 4
-; Line 20
+; Line 24
 	or	ebx, eax
 	movzx	eax, BYTE PTR [rdx+rsi+1]
 	shl	ebx, 8
@@ -5176,12 +5229,12 @@ $LL18@nfor:
 	movzx	eax, BYTE PTR [rdx+rsi]
 	shl	ebx, 8
 	or	ebx, eax
-; Line 65
+; Line 69
 	shr	ebx, cl
 	and	ebx, 15
 	jmp	SHORT $LN340@nfor
 $LN91@nfor:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [rdx+rsi]
 	lea	r11, QWORD PTR [rdi+1]
 	and	edi, 7
@@ -5219,7 +5272,7 @@ $LN91@nfor:
 	shl	ebx, 3
 	or	ebx, eax
 $LN340@nfor:
-; Line 278
+; Line 297
 	mov	QWORD PTR [rbp-161+b$], rdi
 	mov	QWORD PTR [rbp-169+b$2$], rdi
 	cmp	ebx, 8
@@ -5228,41 +5281,41 @@ $LN340@nfor:
 	mov	DWORD PTR [rbp-169+b$4$], eax
 	mov	DWORD PTR [rbp-145+b$], eax
 $LN267@nfor:
-; Line 281
+; Line 300
 	xor	r13d, r13d
 	cmp	DWORD PTR [rbp-169+y$1$], r13d
 	jne	$LN44@nfor
-; Line 282
+; Line 301
 	cmp	r13d, r14d
 	jae	$LN29@nfor
 	mov	rcx, QWORD PTR [rbp-169+z$1$]
 	mov	rdx, QWORD PTR [rbp-169+cur$1$]
 	mov	ebx, r15d
 $LL24@nfor:
-; Line 283
+; Line 302
 	mov	eax, r13d
 	xor	r9d, r9d
 	imul	rax, rbx
 	xor	r8d, r8d
 	lea	r10, QWORD PTR [rax+rdx]
-; Line 284
+; Line 303
 	lea	r11, QWORD PTR [rax+rcx]
-; Line 286
+; Line 305
 	cmp	r8d, r15d
 	jae	SHORT $LN22@nfor
 $LL175@nfor:
-; Line 287
+; Line 306
 	movzx	eax, BYTE PTR [r11+r8]
-; Line 118
+; Line 137
 	mov	ecx, eax
 	shr	eax, 1
 	and	ecx, 1
 	neg	ecx
 	xor	ecx, eax
-; Line 287
+; Line 306
 	add	ecx, r9d
 	movzx	r9d, cl
-; Line 288
+; Line 307
 	mov	BYTE PTR [r10+r8], r9b
 	inc	r8d
 	cmp	r8d, r15d
@@ -5270,20 +5323,20 @@ $LL175@nfor:
 	mov	rcx, QWORD PTR [rbp-169+z$1$]
 	mov	rdx, QWORD PTR [rbp-169+cur$1$]
 $LN22@nfor:
-; Line 282
+; Line 301
 	inc	r13d
 	cmp	r13d, r14d
 	jb	SHORT $LL24@nfor
-; Line 291
+; Line 310
 	jmp	$LN29@nfor
 $LN90@nfor:
-; Line 59
+; Line 63
 	mov	r11d, 1
 	xor	ebx, ebx
 	mov	DWORD PTR [rbp-169+b$4$], r11d
 	mov	DWORD PTR [rbp-145+b$], r11d
 $LN229@nfor:
-; Line 279
+; Line 298
 	xor	r14d, r14d
 	cmp	r14d, r8d
 	jae	SHORT $LN16@nfor
@@ -5312,14 +5365,14 @@ $LL21@nfor:
 	mov	QWORD PTR [rbp-169+data$], rsi
 	mov	DWORD PTR [rbp-169+b$4$], r11d
 $LN16@nfor:
-; Line 276
+; Line 295
 	mov	r14d, DWORD PTR [rbp-169+count$]
 	inc	r13d
 	cmp	r13d, r14d
 	jb	$LL18@nfor
 	jmp	$LN267@nfor
 $LN44@nfor:
-; Line 292
+; Line 311
 	cmp	r13d, r14d
 	jae	$LN29@nfor
 	mov	r12, QWORD PTR [rbp-169+z$1$]
@@ -5327,22 +5380,22 @@ $LN44@nfor:
 	mov	rdi, QWORD PTR [rbp-169+prev$1$]
 	mov	ebx, r15d
 $LL30@nfor:
-; Line 296
+; Line 315
 	test	r15d, r15d
 	je	$LN28@nfor
-; Line 293
+; Line 312
 	mov	eax, r13d
 	xor	r8d, r8d
 	imul	rax, rbx
 	lea	r9, QWORD PTR [rax+rsi]
-; Line 294
+; Line 313
 	lea	r11, QWORD PTR [rax+rdi]
-; Line 295
+; Line 314
 	lea	r10, QWORD PTR [rax+r12]
-; Line 296
+; Line 315
 	cmp	r15d, 16
 	jb	$LL277@nfor
-; Line 293
+; Line 312
 	lea	eax, DWORD PTR [r15-1]
 	mov	ecx, eax
 	lea	rdx, QWORD PTR [rax+r9]
@@ -5358,7 +5411,7 @@ $LN179@nfor:
 	cmp	rdx, r10
 	jae	$LL277@nfor
 $LN180@nfor:
-; Line 297
+; Line 316
 	mov	edx, r15d
 	and	edx, -16				; fffffff0H
 $LL33@nfor:
@@ -5368,16 +5421,16 @@ $LL33@nfor:
 	xorps	xmm0, xmm0
 	punpcklbw xmm1, xmm0
 	punpcklwd xmm1, xmm0
-; Line 118
+; Line 137
 	movdqa	xmm0, xmm7
 	andps	xmm0, xmm1
 	psrld	xmm1, 1
 	psubd	xmm2, xmm0
-; Line 297
+; Line 316
 	movd	xmm0, DWORD PTR [r11+r8]
-; Line 118
+; Line 137
 	xorps	xmm2, xmm1
-; Line 297
+; Line 316
 	movd	xmm1, DWORD PTR [r10+rax]
 	andps	xmm2, xmm6
 	packuswb xmm2, xmm2
@@ -5388,16 +5441,16 @@ $LL33@nfor:
 	xorps	xmm2, xmm2
 	punpcklbw xmm1, xmm0
 	punpcklwd xmm1, xmm0
-; Line 118
+; Line 137
 	movdqa	xmm0, xmm7
 	andps	xmm0, xmm1
 	psrld	xmm1, 1
 	psubd	xmm2, xmm0
-; Line 297
+; Line 316
 	movd	xmm0, DWORD PTR [r11+rax]
-; Line 118
+; Line 137
 	xorps	xmm2, xmm1
-; Line 297
+; Line 316
 	andps	xmm2, xmm6
 	packuswb xmm2, xmm2
 	packuswb xmm2, xmm2
@@ -5409,16 +5462,16 @@ $LL33@nfor:
 	movd	xmm1, DWORD PTR [r10+rax]
 	punpcklbw xmm1, xmm0
 	punpcklwd xmm1, xmm0
-; Line 118
+; Line 137
 	movdqa	xmm0, xmm7
 	andps	xmm0, xmm1
 	psrld	xmm1, 1
 	psubd	xmm2, xmm0
-; Line 297
+; Line 316
 	movd	xmm0, DWORD PTR [r11+rax]
-; Line 118
+; Line 137
 	xorps	xmm2, xmm1
-; Line 297
+; Line 316
 	andps	xmm2, xmm6
 	packuswb xmm2, xmm2
 	packuswb xmm2, xmm2
@@ -5431,16 +5484,16 @@ $LL33@nfor:
 	movd	xmm1, DWORD PTR [r10+rax]
 	punpcklbw xmm1, xmm0
 	punpcklwd xmm1, xmm0
-; Line 118
+; Line 137
 	movdqa	xmm0, xmm7
 	andps	xmm0, xmm1
 	psrld	xmm1, 1
 	psubd	xmm2, xmm0
-; Line 297
+; Line 316
 	movd	xmm0, DWORD PTR [r11+rax]
-; Line 118
+; Line 137
 	xorps	xmm2, xmm1
-; Line 297
+; Line 316
 	andps	xmm2, xmm6
 	packuswb xmm2, xmm2
 	packuswb xmm2, xmm2
@@ -5448,26 +5501,26 @@ $LL33@nfor:
 	movd	DWORD PTR [r9+rax], xmm2
 	cmp	r8d, edx
 	jb	$LL33@nfor
-; Line 296
+; Line 315
 	cmp	r8d, r15d
 	jae	SHORT $LN28@nfor
 $LL277@nfor:
-; Line 297
+; Line 316
 	movzx	eax, BYTE PTR [r10+r8]
-; Line 118
+; Line 137
 	movzx	ecx, al
 	shr	al, 1
 	and	cl, 1
 	neg	cl
 	xor	cl, al
-; Line 297
+; Line 316
 	add	cl, BYTE PTR [r11+r8]
 	mov	BYTE PTR [r9+r8], cl
 	inc	r8d
 	cmp	r8d, r15d
 	jb	SHORT $LL277@nfor
 $LN28@nfor:
-; Line 292
+; Line 311
 	inc	r13d
 	cmp	r13d, r14d
 	jb	$LL30@nfor
@@ -5475,7 +5528,7 @@ $LN28@nfor:
 	mov	rsi, QWORD PTR [rbp-169+data$]
 	mov	r12, QWORD PTR [rbp-153+b$]
 $LN29@nfor:
-; Line 300
+; Line 319
 	mov	eax, DWORD PTR [rbp-169+y$1$]
 	mov	r8d, r14d
 	imul	rax, QWORD PTR [rbp-169+tv1547]
@@ -5488,7 +5541,7 @@ $LN29@nfor:
 	mov	QWORD PTR [rsp+32], rax
 	call	colour8
 	mov	ecx, DWORD PTR [rbp-169+y$1$]
-; Line 301
+; Line 320
 	mov	r13, rbx
 	mov	r10, QWORD PTR [rbp-169+prev$1$]
 	inc	ecx
@@ -5501,47 +5554,47 @@ $LN29@nfor:
 	cmp	ecx, DWORD PTR [rbp-169+rows$]
 	jb	$LL4@nfor
 $LN3@nfor:
-; Line 77
+; Line 81
 	test	r11d, r11d
 	jne	$LN103@nfor
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 8
 	jae	$LN103@nfor
-; Line 78
+; Line 82
 	cmp	rdi, r12
 	jae	$LN268@nfor
-; Line 62
+; Line 66
 	mov	r9, r12
 	shr	r9, 3
 	cmp	rdi, r12
 	ja	$LN112@nfor
 $LN342@nfor:
-; Line 59
+; Line 63
 	mov	rax, r12
 	sub	rax, rdi
 	cmp	rax, 1
 	jb	$LN112@nfor
-; Line 60
+; Line 64
 	mov	r8, rdi
 	shr	r8, 3
-; Line 62
+; Line 66
 	lea	rax, QWORD PTR [r8+4]
 	cmp	rax, r9
 	ja	SHORT $LN113@nfor
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	edx, BYTE PTR [r8+rsi+3]
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	shl	edx, 8
-; Line 64
+; Line 68
 	inc	rdi
-; Line 20
+; Line 24
 	or	edx, eax
 	movzx	eax, BYTE PTR [r8+rsi+1]
 	shl	edx, 8
@@ -5549,35 +5602,35 @@ $LN342@nfor:
 	movzx	eax, BYTE PTR [r8+rsi]
 	shl	edx, 8
 	or	edx, eax
-; Line 65
+; Line 69
 	shr	edx, cl
 	jmp	SHORT $LN106@nfor
 $LN113@nfor:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rsi]
 	movzx	ecx, dil
 	and	ecx, 7
 	shr	edx, cl
 	inc	rdi
 $LN106@nfor:
-; Line 78
+; Line 82
 	test	dl, 1
 	je	SHORT $LN227@nfor
 $LN103@nfor:
-; Line 304
+; Line 323
 	xor	ebx, ebx
 $LN99@nfor:
 	cmp	r10, r13
 	cmovb	r13, r10
 	mov	rcx, r13
 	call	free
-; Line 305
+; Line 324
 	movaps	xmm7, XMMWORD PTR [rsp+160]
 	mov	eax, ebx
 	movaps	xmm6, XMMWORD PTR [rsp+176]
 	mov	r14, QWORD PTR [rsp+192]
 	mov	r13, QWORD PTR [rsp+264]
-; Line 306
+; Line 325
 	add	rsp, 200				; 000000c8H
 	pop	r15
 	pop	r12
@@ -5587,14 +5640,14 @@ $LN99@nfor:
 	pop	rbp
 	ret	0
 $LN112@nfor:
-; Line 59
+; Line 63
 	mov	r11d, 1
 $LN227@nfor:
-; Line 78
+; Line 82
 	cmp	rdi, r12
 	jb	$LN342@nfor
 $LN268@nfor:
-; Line 79
+; Line 83
 	xor	ebx, ebx
 	test	r11d, r11d
 	sete	bl
@@ -5637,7 +5690,7 @@ count$ = 336
 out$ = 344
 f0c	PROC						; COMDAT
 ; File fic_native.c
-; Line 309
+; Line 328
 	mov	DWORD PTR [rsp+32], r9d
 	mov	DWORD PTR [rsp+24], r8d
 	mov	QWORD PTR [rsp+8], rcx
@@ -5650,7 +5703,7 @@ f0c	PROC						; COMDAT
 	sub	rsp, 256				; 00000100H
 	mov	rdi, rcx
 	mov	r14d, r9d
-; Line 310
+; Line 329
 	mov	ecx, r8d
 	mov	rax, 4611686018427387903		; 3fffffffffffffffH
 	imul	rcx, r14
@@ -5658,21 +5711,21 @@ f0c	PROC						; COMDAT
 	mov	r15, rdx
 	mov	QWORD PTR [rsp+$T1], rsi
 	mov	QWORD PTR [rbp-217+per$1$], rcx
-; Line 311
+; Line 330
 	cmp	rcx, rax
 	ja	$LN209@f0c
-; Line 312
+; Line 331
 	lea	rcx, QWORD PTR [rcx*4]
 	mov	edx, 1
 	call	calloc
 	mov	QWORD PTR [rbp-217+v$1$], rax
-; Line 313
+; Line 332
 	test	rax, rax
 	je	$LN209@f0c
-; Line 314
+; Line 333
 	mov	r10d, DWORD PTR [rbp-217+w$]
 	lea	r15, QWORD PTR [r15*8]
-; Line 317
+; Line 336
 	mov	edx, DWORD PTR [rbp-217+count$]
 	xor	ecx, ecx
 	mov	QWORD PTR [rsp+312], rbx
@@ -5705,7 +5758,7 @@ $LL4@f0c:
 	jne	$LN119@f0c
 	lea	eax, DWORD PTR [rcx*4]
 	mov	DWORD PTR [rbp-217+tv650], ecx
-; Line 318
+; Line 337
 	mov	ecx, r14d
 	mov	DWORD PTR [rbp-217+y0$1$], eax
 	sub	ecx, eax
@@ -5714,17 +5767,17 @@ $LL4@f0c:
 	xor	eax, eax
 	mov	DWORD PTR [rbp-217+tv636], ecx
 	mov	DWORD PTR [rsp+bx$1$], eax
-; Line 319
+; Line 338
 	cmp	eax, r8d
 	jae	$LN2@f0c
 $LL5@f0c:
 	test	r13d, r13d
 	jne	$LN241@f0c
-; Line 320
+; Line 339
 	lea	r14d, DWORD PTR [rax*4]
 	mov	r12d, r10d
 	sub	r12d, r14d
-; Line 321
+; Line 340
 	cmp	r12d, 4
 	cmovae	r12d, r9d
 	cmp	ecx, 4
@@ -5736,45 +5789,45 @@ $LL5@f0c:
 $LN46@f0c:
 	xor	r11d, r11d
 $LN47@f0c:
-; Line 59
+; Line 63
 	cmp	rbx, r15
 	ja	$LN70@f0c
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 4
 	jb	$LN70@f0c
-; Line 60
+; Line 64
 	mov	r8, rbx
 	mov	ecx, ebx
 	shr	r8, 3
-; Line 61
+; Line 65
 	mov	rax, r15
 	and	ecx, 7
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rdx, QWORD PTR [r8+4]
 	cmp	rdx, rax
 	ja	SHORT $LN71@f0c
-; Line 20
+; Line 24
 	movzx	r9d, BYTE PTR [r8+rdi+1]
-; Line 64
+; Line 68
 	add	rbx, 4
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rdi]
-; Line 65
+; Line 69
 	mov	edx, DWORD PTR [rbp-217+count$]
-; Line 20
+; Line 24
 	shl	r9d, 8
 	or	r9d, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rsp+b$2$], rbx
-; Line 65
+; Line 69
 	shr	r9d, cl
 	and	r9d, 15
 	mov	QWORD PTR [rbp-209+b$], rbx
 	jmp	$LN311@f0c
 $LN71@f0c:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rdi]
 	lea	rax, QWORD PTR [rbx+1]
 	shr	edx, cl
@@ -5809,66 +5862,66 @@ $LN71@f0c:
 	and	r9d, 1
 	shl	r9d, 3
 	or	r9d, eax
-; Line 69
+; Line 73
 	jmp	SHORT $LN311@f0c
 $LN70@f0c:
-; Line 59
+; Line 63
 	mov	r13d, 1
 	xor	r9d, r9d
 	mov	DWORD PTR [rsp+b$4$], r13d
 	mov	DWORD PTR [rbp-193+b$], r13d
 $LN311@f0c:
-; Line 323
+; Line 342
 	mov	DWORD PTR [rsp+n0$1$], r9d
 	test	r11d, r11d
 	je	$LN27@f0c
 	cmp	r9d, 9
 	jb	$LN27@f0c
-; Line 324
+; Line 343
 	cmp	r9d, 12
 	ja	$LN31@f0c
-; Line 325
+; Line 344
 	cmp	r9d, 11
 	jb	$LN48@f0c
-; Line 59
+; Line 63
 	cmp	rbx, r15
 	ja	$LN81@f0c
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 4
 	jb	$LN81@f0c
-; Line 60
+; Line 64
 	mov	r8, rbx
 	mov	ecx, ebx
 	shr	r8, 3
-; Line 61
+; Line 65
 	mov	rax, r15
 	and	ecx, 7
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rdx, QWORD PTR [r8+4]
 	cmp	rdx, rax
 	ja	SHORT $LN82@f0c
-; Line 20
+; Line 24
 	movzx	edx, BYTE PTR [r8+rdi+1]
-; Line 64
+; Line 68
 	add	rbx, 4
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rdi]
 	shl	edx, 8
 	or	edx, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rsp+b$2$], rbx
-; Line 65
+; Line 69
 	shr	edx, cl
 	and	edx, 15
 	mov	QWORD PTR [rbp-209+b$], rbx
-; Line 325
+; Line 344
 	lea	ecx, DWORD PTR [rdx+2]
 	lea	edx, DWORD PTR [rdx*4+4]
 	jmp	$LN312@f0c
 $LN82@f0c:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rdi]
 	lea	rax, QWORD PTR [rbx+1]
 	shr	edx, cl
@@ -5903,17 +5956,17 @@ $LN82@f0c:
 	and	edx, 1
 	shl	edx, 3
 	or	edx, eax
-; Line 325
+; Line 344
 	lea	ecx, DWORD PTR [rdx+2]
 	lea	edx, DWORD PTR [rdx*4+4]
 	jmp	SHORT $LN312@f0c
 $LN81@f0c:
-; Line 59
+; Line 63
 	xor	edx, edx
 	mov	r13d, 1
 	mov	DWORD PTR [rsp+b$4$], r13d
 	mov	DWORD PTR [rbp-193+b$], r13d
-; Line 325
+; Line 344
 	lea	ecx, DWORD PTR [rdx+2]
 	lea	edx, DWORD PTR [rdx*4+4]
 	jmp	SHORT $LN312@f0c
@@ -5921,18 +5974,18 @@ $LN48@f0c:
 	mov	ecx, 1
 	xor	edx, edx
 $LN312@f0c:
-; Line 326
+; Line 345
 	mov	r11d, DWORD PTR [rsp+bx$1$]
 	mov	DWORD PTR [rbp-217+$T2], ecx
 	lea	eax, DWORD PTR [rcx+r11]
 	cmp	eax, DWORD PTR [rbp-217+nfull$1$]
 	ja	SHORT $LN31@f0c
-; Line 327
+; Line 346
 	mov	eax, -9
 	add	eax, r9d
 	test	eax, -3					; fffffffdH
 	je	$LN208@f0c
-; Line 328
+; Line 347
 	xor	eax, eax
 	mov	DWORD PTR [rsp+tv727], eax
 	test	r11d, r11d
@@ -5941,17 +5994,17 @@ $LN312@f0c:
 	cmp	DWORD PTR [rsp+by$1$], eax
 	jne	$LN30@f0c
 $LN31@f0c:
-; Line 319
+; Line 338
 	mov	edx, DWORD PTR [rbp-217+count$]
 	mov	r13d, 1
 	mov	r10d, DWORD PTR [rbp-217+w$]
 	mov	r9d, 4
 	mov	r8d, DWORD PTR [rbp-217+nbx$1$]
-; Line 328
+; Line 347
 	mov	DWORD PTR [rsp+b$4$], r13d
 	mov	DWORD PTR [rbp-193+b$], r13d
 $LN241@f0c:
-; Line 317
+; Line 336
 	mov	r14d, DWORD PTR [rbp-217+rows$]
 $LN2@f0c:
 	mov	ecx, DWORD PTR [rsp+by$1$]
@@ -5964,13 +6017,13 @@ $LN2@f0c:
 	mov	esi, r10d
 	mov	QWORD PTR [rsp+$T1], rsi
 $LN234@f0c:
-; Line 360
+; Line 379
 	test	r13d, r13d
 	jne	$LN119@f0c
 	xor	edi, edi
 	cmp	edi, r14d
 	jae	SHORT $LN23@f0c
-; Line 317
+; Line 336
 	mov	r14, QWORD PTR [rbp-217+out$]
 	lea	rsi, QWORD PTR [rsi*4]
 	mov	r12, QWORD PTR [rsp+$T1]
@@ -5978,7 +6031,7 @@ $LN234@f0c:
 	mov	r15, QWORD PTR [rbp-217+per$1$]
 	mov	r13d, DWORD PTR [rbp-217+rows$]
 $LL24@f0c:
-; Line 361
+; Line 380
 	mov	r8d, edx
 	mov	eax, edi
 	imul	rax, rsi
@@ -6000,55 +6053,55 @@ $LL24@f0c:
 	mov	r13d, DWORD PTR [rsp+b$4$]
 	mov	r15, QWORD PTR [rbp-201+b$]
 $LN23@f0c:
-; Line 77
+; Line 81
 	test	r13d, r13d
 	jne	SHORT $LN119@f0c
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 8
 	jae	SHORT $LN119@f0c
-; Line 78
+; Line 82
 	cmp	rbx, r15
 	jae	$LN236@f0c
 	mov	r10, QWORD PTR [rbp-217+data$]
-; Line 62
+; Line 66
 	mov	r8, r15
 	shr	r8, 3
 	cmp	rbx, r15
 	ja	$LN128@f0c
 $LN315@f0c:
-; Line 59
+; Line 63
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 1
 	jb	$LN128@f0c
-; Line 60
+; Line 64
 	mov	rdx, rbx
 	mov	ecx, ebx
 	shr	rdx, 3
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 62
+; Line 66
 	inc	rbx
 	lea	rax, QWORD PTR [rdx+4]
 	cmp	rax, r8
 	movzx	eax, BYTE PTR [rdx+r10]
-; Line 78
+; Line 82
 	shr	eax, cl
 	test	al, 1
 	je	$LN204@f0c
 $LN119@f0c:
-; Line 364
+; Line 383
 	xor	ebx, ebx
 $LN115@f0c:
 	mov	rcx, QWORD PTR [rbp-217+v$1$]
 	call	free
-; Line 365
+; Line 384
 	mov	r13, QWORD PTR [rsp+240]
 	mov	eax, ebx
 	mov	rbx, QWORD PTR [rsp+312]
 	mov	r12, QWORD PTR [rsp+248]
-; Line 366
+; Line 385
 	add	rsp, 256				; 00000100H
 	pop	r15
 	pop	r14
@@ -6057,17 +6110,17 @@ $LN115@f0c:
 	pop	rbp
 	ret	0
 $LN208@f0c:
-; Line 328
+; Line 347
 	cmp	DWORD PTR [rsp+by$1$], 0
 	je	$LN31@f0c
 	mov	DWORD PTR [rsp+tv727], 1
 $LN30@f0c:
-; Line 329
+; Line 348
 	xor	eax, eax
 	mov	DWORD PTR [rsp+p$1$], eax
 	cmp	eax, DWORD PTR [rbp-217+count$]
 	jae	$LN164@f0c
-; Line 317
+; Line 336
 	mov	r9d, DWORD PTR [rbp-217+y0$1$]
 	mov	r13d, DWORD PTR [rsp+tv727]
 	mov	r10d, r9d
@@ -6080,13 +6133,13 @@ $LN30@f0c:
 	shl	r12, 2
 	mov	QWORD PTR [rbp-217+tv598], rcx
 $LL9@f0c:
-; Line 330
+; Line 349
 	mov	rbx, QWORD PTR [rsp+$T1]
 	mov	QWORD PTR [rbp-217+tv668], rax
 	imul	rax, QWORD PTR [rbp-217+per$1$]
 	mov	QWORD PTR [rsp+tv759], rax
 	lea	rdx, QWORD PTR [rax+rdi]
-; Line 331
+; Line 350
 	test	r13d, r13d
 	je	SHORT $LN54@f0c
 	xor	r15d, r15d
@@ -6103,12 +6156,12 @@ $LN52@f0c:
 	add	rcx, r8
 	movzx	r15d, BYTE PTR [rdx+rcx]
 $LN53@f0c:
-; Line 332
+; Line 351
 	lea	r14, QWORD PTR [r8+rdx]
 	mov	edi, r9d
 	mov	esi, 4
 $LL12@f0c:
-; Line 333
+; Line 352
 	mov	ecx, edi
 	mov	r8, r12
 	imul	rcx, rbx
@@ -6121,15 +6174,15 @@ $LL12@f0c:
 	call	memcpy
 	jmp	SHORT $LN10@f0c
 $LN33@f0c:
-; Line 334
+; Line 353
 	mov	edx, r15d
 	call	memset
 $LN10@f0c:
-; Line 332
+; Line 351
 	inc	edi
 	add	esi, -1					; ffffffffH
 	jne	SHORT $LL12@f0c
-; Line 336
+; Line 355
 	mov	r11d, DWORD PTR [rsp+bx$1$]
 	mov	r10, QWORD PTR [rbp-217+tv347]
 	mov	rax, QWORD PTR [rbp-217+tv598]
@@ -6142,21 +6195,21 @@ $LN10@f0c:
 	lea	rcx, QWORD PTR [rdx+rdi]
 	movzx	eax, BYTE PTR [rcx+rax]
 	mov	DWORD PTR [rbp+r9*4-217+lb$], eax
-; Line 337
+; Line 356
 	test	r11d, r11d
 	jne	SHORT $LN7@f0c
 	lea	rax, QWORD PTR [r10+rdi]
 	movzx	ecx, BYTE PTR [rax+rdx]
 	mov	DWORD PTR [rbp+r9*4-217+up1$], ecx
 $LN7@f0c:
-; Line 329
+; Line 348
 	mov	eax, DWORD PTR [rsp+p$1$]
 	mov	r9d, DWORD PTR [rbp-217+y0$1$]
 	inc	eax
 	mov	DWORD PTR [rsp+p$1$], eax
 	cmp	eax, DWORD PTR [rbp-217+count$]
 	jb	$LL9@f0c
-; Line 339
+; Line 358
 	mov	rbx, QWORD PTR [rsp+b$2$]
 	mov	r13d, DWORD PTR [rsp+b$4$]
 	mov	rdi, QWORD PTR [rbp-217+data$]
@@ -6164,51 +6217,51 @@ $LN7@f0c:
 	mov	rsi, QWORD PTR [rsp+$T1]
 	jmp	$LN164@f0c
 $LN27@f0c:
-; Line 341
+; Line 360
 	xor	r11d, r11d
 	mov	DWORD PTR [rsp+p$1$], r11d
 	cmp	r11d, edx
 	jae	$LN14@f0c
 $LL15@f0c:
-; Line 342
+; Line 361
 	test	r11d, r11d
 	je	$LN56@f0c
-; Line 59
+; Line 63
 	cmp	rbx, r15
 	ja	$LN92@f0c
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 4
 	jb	$LN92@f0c
-; Line 60
+; Line 64
 	mov	r8, rbx
 	mov	ecx, ebx
 	shr	r8, 3
-; Line 61
+; Line 65
 	mov	rax, r15
 	and	ecx, 7
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rdx, QWORD PTR [r8+4]
 	cmp	rdx, rax
 	ja	SHORT $LN93@f0c
-; Line 20
+; Line 24
 	movzx	esi, BYTE PTR [r8+rdi+1]
-; Line 64
+; Line 68
 	add	rbx, 4
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rdi]
 	shl	esi, 8
 	or	esi, eax
-; Line 64
+; Line 68
 	mov	QWORD PTR [rsp+b$2$], rbx
-; Line 65
+; Line 69
 	shr	esi, cl
 	and	esi, 15
 	mov	QWORD PTR [rbp-209+b$], rbx
 	jmp	$LN57@f0c
 $LN93@f0c:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rdi]
 	lea	rax, QWORD PTR [rbx+1]
 	shr	edx, cl
@@ -6242,28 +6295,28 @@ $LN93@f0c:
 	and	esi, 1
 	shl	esi, 3
 	or	esi, eax
-; Line 69
+; Line 73
 	jmp	SHORT $LN57@f0c
 $LN92@f0c:
-; Line 59
+; Line 63
 	mov	r13d, 1
 	xor	esi, esi
 	mov	DWORD PTR [rsp+b$4$], r13d
 	mov	DWORD PTR [rbp-193+b$], r13d
-; Line 342
+; Line 361
 	jmp	SHORT $LN57@f0c
 $LN56@f0c:
 	mov	esi, r9d
 $LN57@f0c:
-; Line 343
+; Line 362
 	cmp	esi, 8
 	ja	$LN151@f0c
-; Line 344
+; Line 363
 	xor	r14d, r14d
-; Line 345
+; Line 364
 	cmp	esi, 8
 	jae	$LN37@f0c
-; Line 346
+; Line 365
 	cmp	DWORD PTR [rsp+bx$1$], r14d
 	je	SHORT $LN60@f0c
 	mov	r14d, DWORD PTR [rbp+r11*4-217+lb$]
@@ -6274,51 +6327,51 @@ $LN60@f0c:
 	mov	r14d, DWORD PTR [rbp+r11*4-217+up1$]
 $LN59@f0c:
 	mov	r10, QWORD PTR [rbp-217+data$]
-; Line 72
+; Line 76
 	xor	r8d, r8d
-; Line 62
+; Line 66
 	mov	r9, r15
-; Line 72
+; Line 76
 	mov	edi, 1
-; Line 62
+; Line 66
 	shr	r9, 3
 $LL98@f0c:
-; Line 59
+; Line 63
 	cmp	rbx, r15
 	ja	$LN108@f0c
 	mov	rax, r15
 	sub	rax, rbx
 	cmp	rax, 1
 	jb	$LN108@f0c
-; Line 60
+; Line 64
 	mov	rdx, rbx
 	mov	ecx, ebx
 	shr	rdx, 3
-; Line 61
+; Line 65
 	inc	rbx
 	and	ecx, 7
-; Line 62
+; Line 66
 	mov	QWORD PTR [rsp+b$2$], rbx
 	mov	QWORD PTR [rbp-209+b$], rbx
 	lea	rax, QWORD PTR [rdx+4]
 	cmp	rax, r9
 	movzx	eax, BYTE PTR [rdx+r10]
-; Line 73
+; Line 77
 	shr	eax, cl
 	test	al, 1
 	je	$LN206@f0c
 $LN99@f0c:
-; Line 74
+; Line 78
 	mov	edx, r8d
 	lea	rcx, QWORD PTR [rbp-217+b$]
 	call	bitread
-; Line 347
+; Line 366
 	mov	rbx, QWORD PTR [rbp-209+b$]
 	mov	QWORD PTR [rsp+b$2$], rbx
-; Line 74
+; Line 78
 	lea	ecx, DWORD PTR [rax-1]
 	add	ecx, edi
-; Line 347
+; Line 366
 	mov	rdi, QWORD PTR [rbp-217+b$]
 	mov	QWORD PTR [rbp-217+data$], rdi
 	cmp	ecx, 255				; 000000ffH
@@ -6326,25 +6379,25 @@ $LN99@f0c:
 	mov	r13d, DWORD PTR [rbp-193+b$]
 	mov	r11d, DWORD PTR [rsp+p$1$]
 $LN313@f0c:
-; Line 118
+; Line 137
 	mov	eax, ecx
 	mov	DWORD PTR [rsp+b$4$], r13d
 	and	ecx, 1
 	shr	eax, 1
 	neg	ecx
 	xor	eax, ecx
-; Line 348
+; Line 367
 	add	eax, r14d
 	movzx	r14d, al
 $LN37@f0c:
-; Line 350
+; Line 369
 	mov	ecx, DWORD PTR [rbp-217+tv636]
 	xor	r15d, r15d
 	mov	edx, r11d
 	imul	rdx, QWORD PTR [rbp-217+per$1$]
 	add	rdx, QWORD PTR [rbp-217+v$1$]
 	mov	QWORD PTR [rbp-217+plane$1$], rdx
-; Line 351
+; Line 370
 	cmp	r15d, ecx
 	jae	SHORT $LN233@f0c
 	mov	r13d, DWORD PTR [rsp+bx$1$]
@@ -6352,7 +6405,7 @@ $LL18@f0c:
 	xor	ebx, ebx
 	cmp	ebx, r12d
 	jae	SHORT $LN16@f0c
-; Line 352
+; Line 371
 	mov	ecx, DWORD PTR [rbp-217+y0$1$]
 	lea	edi, DWORD PTR [r13*4]
 	add	ecx, r15d
@@ -6371,7 +6424,7 @@ $LL21@f0c:
 	mov	rdx, QWORD PTR [rbp-217+plane$1$]
 	mov	ecx, DWORD PTR [rbp-217+tv636]
 $LN16@f0c:
-; Line 351
+; Line 370
 	inc	r15d
 	cmp	r15d, ecx
 	jb	SHORT $LL18@f0c
@@ -6383,7 +6436,7 @@ $LN16@f0c:
 	mov	QWORD PTR [rbp-217+data$], rdi
 	mov	DWORD PTR [rsp+b$4$], r13d
 $LN233@f0c:
-; Line 353
+; Line 372
 	cmp	esi, 8
 	mov	rsi, QWORD PTR [rsp+$T1]
 	jb	SHORT $LN63@f0c
@@ -6394,15 +6447,15 @@ $LN233@f0c:
 	add	rax, rdx
 	movzx	r14d, BYTE PTR [rax+rcx]
 $LN63@f0c:
-; Line 354
+; Line 373
 	cmp	DWORD PTR [rsp+bx$1$], 0
 	mov	eax, r11d
 	mov	DWORD PTR [rbp+rax*4-217+lb$], r14d
-; Line 355
+; Line 374
 	jne	SHORT $LN13@f0c
 	mov	DWORD PTR [rbp+rax*4-217+up1$], r14d
 $LN13@f0c:
-; Line 341
+; Line 360
 	inc	r11d
 	mov	DWORD PTR [rsp+p$1$], r11d
 	cmp	r11d, DWORD PTR [rbp-217+count$]
@@ -6411,11 +6464,11 @@ $LN13@f0c:
 	mov	r9d, DWORD PTR [rsp+n0$1$]
 	jmp	$LL15@f0c
 $LN108@f0c:
-; Line 59
+; Line 63
 	mov	r13d, 1
 	mov	DWORD PTR [rbp-193+b$], r13d
 $LN206@f0c:
-; Line 73
+; Line 77
 	test	r13d, r13d
 	jne	$LN99@f0c
 	inc	r8d
@@ -6429,15 +6482,15 @@ $LN206@f0c:
 	jmp	$LN313@f0c
 $LN151@f0c:
 	mov	rsi, QWORD PTR [rsp+$T1]
-; Line 347
+; Line 366
 	mov	r13d, 1
 	mov	DWORD PTR [rsp+b$4$], r13d
 	mov	DWORD PTR [rbp-193+b$], r13d
 $LN14@f0c:
-; Line 357
+; Line 376
 	mov	ecx, 1
 $LN164@f0c:
-; Line 319
+; Line 338
 	mov	eax, DWORD PTR [rsp+bx$1$]
 	mov	r9d, 4
 	mov	r8d, DWORD PTR [rbp-217+nbx$1$]
@@ -6451,22 +6504,22 @@ $LN164@f0c:
 	mov	ecx, DWORD PTR [rbp-217+tv636]
 	jmp	$LL5@f0c
 $LN128@f0c:
-; Line 59
+; Line 63
 	mov	r13d, 1
 $LN204@f0c:
-; Line 78
+; Line 82
 	cmp	rbx, r15
 	jb	$LN315@f0c
 $LN236@f0c:
-; Line 79
+; Line 83
 	xor	ebx, ebx
 	test	r13d, r13d
 	sete	bl
 	jmp	$LN115@f0c
 $LN209@f0c:
-; Line 313
+; Line 332
 	xor	eax, eax
-; Line 366
+; Line 385
 	add	rsp, 256				; 00000100H
 	pop	r15
 	pop	r14
@@ -6521,7 +6574,7 @@ count$ = 464
 out$ = 472
 r0	PROC						; COMDAT
 ; File fic_native.c
-; Line 371
+; Line 390
 	mov	DWORD PTR [rsp+32], r9d
 	mov	DWORD PTR [rsp+24], r8d
 	push	rbp
@@ -6535,19 +6588,19 @@ r0	PROC						; COMDAT
 	lea	rbp, QWORD PTR [rsp-104]
 	sub	rsp, 360				; 00000168H
 	mov	r10, rdx
-; Line 372
+; Line 391
 	test	rdx, rdx
-; Line 26
+; Line 30
 	je	$LN26@r0
-; Line 27
+; Line 31
 	movzx	esi, BYTE PTR [rcx]
-; Line 372
+; Line 391
 	lea	r12, QWORD PTR [rcx+rdx]
-; Line 373
+; Line 392
 	mov	r13d, DWORD PTR [rbp-256+count$]
-; Line 27
+; Line 31
 	lea	r15, QWORD PTR [rcx+1]
-; Line 373
+; Line 392
 	mov	r14d, 1
 	mov	edi, esi
 	and	edi, 1
@@ -6560,21 +6613,21 @@ r0	PROC						; COMDAT
 	xor	r9d, r9d
 	lea	r11d, DWORD PTR [rbx+9]
 	shr	r11d, 3
-; Line 375
+; Line 394
 	cmp	r14d, r11d
 	jae	SHORT $LN340@r0
 $LL4@r0:
-; Line 26
+; Line 30
 	cmp	r15, r12
 	jne	SHORT $LN72@r0
 	mov	r9d, r14d
 	xor	edx, edx
 	jmp	SHORT $LN71@r0
 $LN72@r0:
-; Line 27
+; Line 31
 	movzx	edx, BYTE PTR [r15]
 $LN71@r0:
-; Line 375
+; Line 394
 	cmp	r15, r12
 	lea	ecx, DWORD PTR [r8*8]
 	lea	rax, QWORD PTR [r15+1]
@@ -6585,7 +6638,7 @@ $LN71@r0:
 	cmp	r8d, r11d
 	jb	SHORT $LL4@r0
 $LN340@r0:
-; Line 377
+; Line 396
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
 	test	r9d, r9d
 	jne	$LN26@r0
@@ -6595,95 +6648,95 @@ $LN340@r0:
 	shr	eax, cl
 	test	eax, eax
 	jne	$LN26@r0
-; Line 378
+; Line 397
 	xorps	xmm0, xmm0
 	movups	XMMWORD PTR [rbp-256+kplain$], xmm0
-; Line 379
+; Line 398
 	test	edi, edi
 	je	SHORT $LN6@r0
 	xor	r8d, r8d
 	cmp	r8d, r13d
 	jae	SHORT $LN6@r0
 $LL7@r0:
-; Line 380
+; Line 399
 	lea	ecx, DWORD PTR [r8*4]
 	mov	edx, esi
 	or	ecx, r14d
 	shr	edx, cl
 	and	edx, 15
 	mov	DWORD PTR [rbp+r8*4-256+kplain$], edx
-; Line 381
+; Line 400
 	cmp	edx, 8
 	ja	$LN26@r0
-; Line 379
+; Line 398
 	inc	r8d
 	cmp	r8d, r13d
 	jb	SHORT $LL7@r0
 $LN6@r0:
-; Line 373
+; Line 392
 	or	ebx, r14d
-; Line 26
+; Line 30
 	mov	r8, -1
-; Line 376
+; Line 395
 	movzx	ecx, bl
 	shr	esi, cl
 	and	esi, r14d
 	mov	DWORD PTR [rsp+masks$1$], esi
-; Line 26
+; Line 30
 	cmp	r15, r12
 	je	$LN465@r0
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [r15]
 	lea	r11, QWORD PTR [r15+1]
-; Line 42
+; Line 46
 	mov	ecx, eax
-; Line 27
+; Line 31
 	mov	edx, edi
-; Line 42
+; Line 46
 	and	ecx, 127				; 0000007fH
-; Line 43
+; Line 47
 	mov	DWORD PTR [rbp-256+plain$1$], edx
 	test	al, al
 	jns	$LN300@r0
-; Line 26
+; Line 30
 	cmp	r11, r12
 	jne	SHORT $LN245@r0
 	mov	r15, r11
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r11
-; Line 41
+; Line 45
 	mov	ecx, r14d
 	mov	QWORD PTR [rsp+le$1$], r8
 	mov	r13, r8
 	mov	esi, edi
 	jmp	$LN81@r0
 $LN245@r0:
-; Line 27
+; Line 31
 	lea	r15, QWORD PTR [r11+1]
-; Line 43
+; Line 47
 	mov	esi, edx
-; Line 27
+; Line 31
 	movzx	r11d, BYTE PTR [r11]
-; Line 42
+; Line 46
 	mov	ebx, r11d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	and	ebx, 127				; 0000007fH
 	shl	rbx, 7
 	or	rbx, rcx
 	mov	ecx, r9d
 	mov	QWORD PTR [rsp+le$1$], rbx
-; Line 43
+; Line 47
 	test	r11b, r11b
 	jns	$LN341@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], edx
 	cmp	r15, r12
 	je	$LN466@r0
-; Line 27
+; Line 31
 	movzx	ebx, BYTE PTR [r15]
 	lea	r11, QWORD PTR [r15+1]
-; Line 42
+; Line 46
 	mov	r13, QWORD PTR [rsp+le$1$]
 	mov	eax, ebx
 	and	eax, 127				; 0000007fH
@@ -6692,43 +6745,43 @@ $LN245@r0:
 	mov	r15, r11
 	or	r13, rax
 	mov	QWORD PTR [rsp+le$1$], r13
-; Line 43
+; Line 47
 	test	bl, bl
 	jns	$LN342@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], edx
 	cmp	r11, r12
 	jne	SHORT $LN251@r0
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r11
-; Line 41
+; Line 45
 	mov	ecx, r14d
 	mov	r13, r8
 	mov	QWORD PTR [rsp+le$1$], r8
 	jmp	$LN81@r0
 $LN251@r0:
-; Line 42
+; Line 46
 	mov	rbx, QWORD PTR [rsp+le$1$]
-; Line 27
+; Line 31
 	lea	r15, QWORD PTR [r11+1]
 	movzx	r11d, BYTE PTR [r11]
-; Line 42
+; Line 46
 	mov	eax, r11d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	and	eax, 127				; 0000007fH
 	shl	rax, 21
 	or	rbx, rax
 	mov	QWORD PTR [rsp+le$1$], rbx
-; Line 43
+; Line 47
 	test	r11b, r11b
 	jns	SHORT $LN341@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], edx
 	cmp	r15, r12
 	jne	SHORT $LN254@r0
 $LN466@r0:
-; Line 41
+; Line 45
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
 $LN465@r0:
 	mov	esi, DWORD PTR [rbp-256+plain$1$]
@@ -6737,28 +6790,28 @@ $LN465@r0:
 	mov	QWORD PTR [rsp+le$1$], r8
 	jmp	SHORT $LN81@r0
 $LN254@r0:
-; Line 27
+; Line 31
 	movzx	r11d, BYTE PTR [r15]
 	lea	rcx, QWORD PTR [r15+1]
-; Line 43
+; Line 47
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], rcx
 	mov	r15, rcx
 	mov	ecx, r9d
 	test	r11b, r11b
 	jns	SHORT $LN299@r0
-; Line 45
+; Line 49
 	mov	r13, r8
 	mov	QWORD PTR [rsp+le$1$], r8
 	jmp	SHORT $LN81@r0
 $LN299@r0:
-; Line 42
+; Line 46
 	mov	rax, r11
 	and	eax, 127				; 0000007fH
 	shl	rax, 28
 	or	rbx, rax
 	mov	QWORD PTR [rsp+le$1$], rbx
 $LN341@r0:
-; Line 43
+; Line 47
 	mov	r13, QWORD PTR [rsp+le$1$]
 $LN298@r0:
 	test	r11d, r11d
@@ -6770,7 +6823,7 @@ $LN342@r0:
 	mov	r11d, ebx
 	jmp	SHORT $LN298@r0
 $LN300@r0:
-; Line 42
+; Line 46
 	mov	r13, rcx
 	mov	QWORD PTR [rsp+le$1$], rcx
 	mov	ecx, r9d
@@ -6778,66 +6831,66 @@ $LN300@r0:
 	mov	r15, r11
 	mov	esi, edx
 $LN81@r0:
-; Line 26
+; Line 30
 	cmp	r15, r12
 	jne	SHORT $LN96@r0
 	mov	eax, r14d
 	jmp	SHORT $LN182@r0
 $LN96@r0:
-; Line 27
+; Line 31
 	lea	r9, QWORD PTR [r15+1]
 	mov	eax, ecx
-; Line 41
+; Line 45
 	test	ecx, ecx
 	jne	SHORT $LN344@r0
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [r15]
-; Line 42
+; Line 46
 	mov	ebx, eax
 	and	ebx, 127				; 0000007fH
-; Line 43
+; Line 47
 	test	al, al
 	jns	$LN302@r0
-; Line 26
+; Line 30
 	cmp	r9, r12
 	jne	SHORT $LN257@r0
 	mov	eax, r14d
 $LN344@r0:
-; Line 41
+; Line 45
 	mov	r15, r9
 $LN467@r0:
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r9
 $LN182@r0:
 	mov	ecx, DWORD PTR [rbp-256+plain$1$]
 $LN468@r0:
-; Line 383
+; Line 402
 	mov	rdx, r8
 $LN86@r0:
 	cmp	DWORD PTR [rsp+masks$1$], 0
 	je	$LN49@r0
-; Line 26
+; Line 30
 	cmp	r15, r12
 	jne	$LN110@r0
 	mov	eax, r14d
 	jmp	$LN50@r0
 $LN257@r0:
-; Line 27
+; Line 31
 	movzx	r9d, BYTE PTR [r9]
 	add	r15, 2
-; Line 42
+; Line 46
 	mov	edx, r9d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	and	edx, 127				; 0000007fH
 	mov	DWORD PTR [rbp-256+plain$1$], esi
 	shl	rdx, 7
 	mov	eax, ecx
 	or	rdx, rbx
-; Line 43
+; Line 47
 	test	r9b, r9b
 	jns	$LN345@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], esi
 	cmp	r15, r12
 	jne	SHORT $LN260@r0
@@ -6845,43 +6898,43 @@ $LN257@r0:
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
 	jmp	SHORT $LN182@r0
 $LN260@r0:
-; Line 27
+; Line 31
 	movzx	ebx, BYTE PTR [r15]
 	lea	r9, QWORD PTR [r15+1]
-; Line 42
+; Line 46
 	mov	eax, ebx
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r9
 	and	eax, 127				; 0000007fH
 	mov	r15, r9
 	shl	rax, 14
 	or	rdx, rax
-; Line 43
+; Line 47
 	mov	eax, ecx
 	test	bl, bl
 	jns	$LN346@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], esi
 	cmp	r9, r12
 	jne	SHORT $LN263@r0
 	mov	eax, r14d
 	jmp	$LN467@r0
 $LN263@r0:
-; Line 27
+; Line 31
 	lea	r15, QWORD PTR [r9+1]
 	movzx	r9d, BYTE PTR [r9]
-; Line 42
+; Line 46
 	mov	eax, r9d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	and	eax, 127				; 0000007fH
 	shl	rax, 21
 	or	rdx, rax
-; Line 43
+; Line 47
 	mov	eax, ecx
 	test	r9b, r9b
 	jns	SHORT $LN345@r0
-; Line 26
+; Line 30
 	cmp	r15, r12
 	jne	SHORT $LN266@r0
 	mov	eax, r14d
@@ -6889,20 +6942,20 @@ $LN263@r0:
 	mov	DWORD PTR [rbp-256+plain$1$], esi
 	jmp	$LN182@r0
 $LN266@r0:
-; Line 27
+; Line 31
 	movzx	r9d, BYTE PTR [r15]
 	lea	rbx, QWORD PTR [r15+1]
-; Line 43
+; Line 47
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], rbx
 	mov	r15, rbx
 	test	r9b, r9b
 	jns	SHORT $LN301@r0
-; Line 45
+; Line 49
 	mov	ecx, esi
 	mov	DWORD PTR [rbp-256+plain$1$], ecx
 	jmp	$LN468@r0
 $LN301@r0:
-; Line 42
+; Line 46
 	mov	rax, r9
 	and	eax, 127				; 0000007fH
 	shl	rax, 28
@@ -6910,7 +6963,7 @@ $LN301@r0:
 	mov	eax, ecx
 	mov	ecx, esi
 	mov	DWORD PTR [rbp-256+plain$1$], ecx
-; Line 43
+; Line 47
 	jmp	SHORT $LN297@r0
 $LN346@r0:
 	mov	r9d, ebx
@@ -6921,57 +6974,57 @@ $LN297@r0:
 	jne	SHORT $LN93@r0
 	jmp	$LN468@r0
 $LN302@r0:
-; Line 42
+; Line 46
 	mov	rdx, rbx
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r9
 	mov	r15, r9
 	mov	eax, ecx
 $LN93@r0:
-; Line 43
+; Line 47
 	mov	ecx, DWORD PTR [rbp-256+plain$1$]
 	jmp	$LN86@r0
 $LN110@r0:
-; Line 27
+; Line 31
 	lea	r11, QWORD PTR [r15+1]
-; Line 383
+; Line 402
 	mov	r9d, eax
-; Line 41
+; Line 45
 	test	eax, eax
 	jne	$LN348@r0
-; Line 27
+; Line 31
 	movzx	eax, BYTE PTR [r15]
-; Line 42
+; Line 46
 	mov	edi, eax
 	and	edi, 127				; 0000007fH
-; Line 43
+; Line 47
 	test	al, al
 	jns	$LN304@r0
-; Line 26
+; Line 30
 	cmp	r11, r12
 	je	$LN470@r0
-; Line 27
+; Line 31
 	movzx	r11d, BYTE PTR [r11]
-; Line 42
+; Line 46
 	mov	ebx, ecx
-; Line 383
+; Line 402
 	mov	esi, ecx
-; Line 42
+; Line 46
 	mov	DWORD PTR [rbp-256+plain$1$], ebx
 	mov	ecx, r11d
-; Line 27
+; Line 31
 	add	r15, 2
-; Line 42
+; Line 46
 	and	ecx, 127				; 0000007fH
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	shl	rcx, 7
 	mov	eax, r9d
 	or	rcx, rdi
-; Line 43
+; Line 47
 	test	r11b, r11b
 	jns	$LN349@r0
-; Line 26
+; Line 30
 	cmp	r15, r12
 	jne	SHORT $LN272@r0
 	mov	eax, r14d
@@ -6979,40 +7032,40 @@ $LN110@r0:
 	mov	DWORD PTR [rbp-256+plain$1$], ebx
 	jmp	$LN50@r0
 $LN272@r0:
-; Line 27
+; Line 31
 	movzx	edi, BYTE PTR [r15]
 	lea	r11, QWORD PTR [r15+1]
-; Line 42
+; Line 46
 	mov	eax, edi
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r11
 	and	eax, 127				; 0000007fH
 	mov	DWORD PTR [rbp-256+plain$1$], ebx
 	shl	rax, 14
 	or	rcx, rax
-; Line 43
+; Line 47
 	mov	eax, r9d
 	test	dil, dil
 	jns	SHORT $LN350@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], ebx
 	cmp	r11, r12
 	je	SHORT $LN470@r0
-; Line 27
+; Line 31
 	lea	r15, QWORD PTR [r11+1]
 	movzx	r11d, BYTE PTR [r11]
-; Line 42
+; Line 46
 	mov	eax, r11d
-; Line 27
+; Line 31
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
-; Line 42
+; Line 46
 	and	eax, 127				; 0000007fH
 	shl	rax, 21
 	or	rcx, rax
-; Line 43
+; Line 47
 	mov	eax, r9d
 	test	r11b, r11b
 	jns	SHORT $LN349@r0
-; Line 26
+; Line 30
 	mov	DWORD PTR [rbp-256+plain$1$], ebx
 	cmp	r15, r12
 	jne	SHORT $LN278@r0
@@ -7020,14 +7073,14 @@ $LN272@r0:
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r15
 	jmp	SHORT $LN50@r0
 $LN278@r0:
-; Line 27
+; Line 31
 	movzx	r11d, BYTE PTR [r15]
 	lea	rdi, QWORD PTR [r15+1]
-; Line 43
+; Line 47
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], rdi
 	test	r11b, r11b
 	js	SHORT $LN50@r0
-; Line 42
+; Line 46
 	mov	eax, r11d
 	and	eax, 127				; 0000007fH
 	shl	rax, 28
@@ -7035,23 +7088,23 @@ $LN278@r0:
 	mov	eax, r9d
 	jmp	SHORT $LN349@r0
 $LN350@r0:
-; Line 43
+; Line 47
 	mov	r11d, edi
 $LN349@r0:
 	test	r11d, r11d
 	jne	SHORT $LN107@r0
 	jmp	SHORT $LN50@r0
 $LN304@r0:
-; Line 42
+; Line 46
 	mov	rcx, rdi
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r11
 	mov	eax, r9d
 $LN107@r0:
-; Line 43
+; Line 47
 	mov	r8, rcx
 	jmp	SHORT $LN50@r0
 $LN470@r0:
-; Line 383
+; Line 402
 	mov	eax, r14d
 $LN348@r0:
 	mov	QWORD PTR [rsp+rd$$sroa$1834$3$], r11
@@ -7059,7 +7112,7 @@ $LN348@r0:
 $LN49@r0:
 	xor	r8d, r8d
 $LN50@r0:
-; Line 384
+; Line 403
 	test	eax, eax
 	jne	$LN26@r0
 	cmp	r13, r10
@@ -7079,14 +7132,14 @@ $LN50@r0:
 	sub	rax, r9
 	cmp	rcx, rax
 	ja	$LN26@r0
-; Line 386
+; Line 405
 	lea	rsi, QWORD PTR [r9+r13]
 	xor	edi, edi
 	lea	rax, QWORD PTR [rsi+rdx]
 	mov	QWORD PTR [rbp-256+R$], rsi
 	lea	rcx, QWORD PTR [rax+r8]
 	mov	QWORD PTR [rsp+M$1$], rax
-; Line 387
+; Line 406
 	sub	r12, rcx
 	mov	QWORD PTR [rbp-256+M$], rax
 	xor	eax, eax
@@ -7102,7 +7155,7 @@ $LN50@r0:
 	mov	DWORD PTR [rsp+M$4$], eax
 	xor	r13d, r13d
 	mov	DWORD PTR [rbp-232+M$], eax
-; Line 388
+; Line 407
 	mov	edx, 1
 	mov	eax, DWORD PTR [rbp-256+count$]
 	imul	r12, rax
@@ -7110,7 +7163,7 @@ $LN50@r0:
 	mov	QWORD PTR [rbp-256+Q$], rcx
 	mov	QWORD PTR [rbp-248+R$], rdi
 	mov	QWORD PTR [rbp-240+R$], r14
-; Line 389
+; Line 408
 	lea	rcx, QWORD PTR [r12+r12*4]
 	mov	DWORD PTR [rbp-232+R$], r15d
 	mov	QWORD PTR [rbp-240+M$], r8
@@ -7118,7 +7171,7 @@ $LN50@r0:
 	mov	DWORD PTR [rbp-232+Q$], r13d
 	call	calloc
 	mov	QWORD PTR [rsp+z$1$], rax
-; Line 390
+; Line 409
 	mov	eax, DWORD PTR [rbp-256+w$]
 	add	eax, 7
 	mov	ecx, eax
@@ -7127,19 +7180,19 @@ $LN50@r0:
 	call	malloc
 	mov	r8, QWORD PTR [rsp+z$1$]
 	mov	QWORD PTR [rsp+skip$1$], rax
-; Line 391
+; Line 410
 	test	r8, r8
 	je	$LN32@r0
 	test	rax, rax
 	je	$LN32@r0
-; Line 393
+; Line 412
 	xor	r11d, r11d
 	xor	eax, eax
 	mov	QWORD PTR [rsp+ei$1$], r11
 	mov	DWORD PTR [rbp-256+y$1$], eax
 	cmp	eax, DWORD PTR [rbp-256+rows$]
 	jae	$LN9@r0
-; Line 409
+; Line 428
 	mov	r15d, DWORD PTR [rbp-256+w$]
 	lea	rcx, QWORD PTR [r8+r12*2]
 	add	rcx, r12
@@ -7151,12 +7204,12 @@ $LN50@r0:
 	mov	QWORD PTR [rbp-256+cur$1$], rdi
 	jmp	SHORT $LN10@r0
 $LL360@r0:
-; Line 393
+; Line 412
 	mov	r8, QWORD PTR [rsp+z$1$]
 $LN10@r0:
 	test	r13d, r13d
 	jne	$LN353@r0
-; Line 394
+; Line 413
 	mov	edx, DWORD PTR [rbp-256+count$]
 	xor	eax, eax
 	mov	DWORD PTR [rsp+p$1$], eax
@@ -7169,10 +7222,10 @@ $LL359@r0:
 $LN13@r0:
 	test	r13d, r13d
 	jne	$LN354@r0
-; Line 395
+; Line 414
 	mov	edi, eax
 	mov	QWORD PTR [rbp-256+tv1074], rdi
-; Line 396
+; Line 415
 	test	esi, esi
 	je	SHORT $LN51@r0
 	mov	r9d, DWORD PTR [rbp-256+count$]
@@ -7187,7 +7240,7 @@ $LN13@r0:
 	imul	r10, r14
 	add	r10, r8
 	mov	QWORD PTR [rbp-256+zn$1$], r10
-; Line 397
+; Line 416
 	cmp	esi, 2
 	jb	SHORT $LN53@r0
 	mov	eax, -1431655765			; aaaaaaabH
@@ -7204,17 +7257,17 @@ $LN13@r0:
 	mov	QWORD PTR [rbp-256+znn$1$], rax
 	jmp	SHORT $LN54@r0
 $LN51@r0:
-; Line 396
+; Line 415
 	xor	r10d, r10d
 	mov	QWORD PTR [rbp-256+zn$1$], r10
 $LN53@r0:
-; Line 397
+; Line 416
 	mov	QWORD PTR [rbp-256+znn$1$], r10
 $LN54@r0:
-; Line 402
+; Line 421
 	cmp	DWORD PTR [rsp+masks$1$], 0
 	je	$LN356@r0
-; Line 59
+; Line 63
 	mov	r9, QWORD PTR [rsp+M$2$]
 	mov	rdx, QWORD PTR [rbp-240+M$]
 	cmp	r9, rdx
@@ -7223,22 +7276,22 @@ $LN54@r0:
 	sub	rax, r9
 	cmp	rax, 1
 	jb	$LN139@r0
-; Line 60
+; Line 64
 	mov	r8, r9
 	mov	rax, rdx
 	shr	r8, 3
-; Line 62
+; Line 66
 	shr	rax, 3
 	lea	rcx, QWORD PTR [r8+4]
 	cmp	rcx, rax
 	ja	SHORT $LN140@r0
-; Line 64
+; Line 68
 	mov	ecx, r9d
 	inc	r9
 	mov	QWORD PTR [rsp+M$2$], r9
 	and	ecx, 7
 	mov	QWORD PTR [rbp-248+M$], r9
-; Line 20
+; Line 24
 	mov	r9, QWORD PTR [rsp+M$1$]
 	movzx	eax, BYTE PTR [r8+r9+2]
 	movzx	edx, BYTE PTR [r8+r9+3]
@@ -7250,11 +7303,11 @@ $LN54@r0:
 	movzx	eax, BYTE PTR [r8+r9]
 	shl	edx, 8
 	or	edx, eax
-; Line 65
+; Line 69
 	shr	edx, cl
 	jmp	SHORT $LN133@r0
 $LN140@r0:
-; Line 68
+; Line 72
 	mov	rax, QWORD PTR [rsp+M$1$]
 	movzx	ecx, r9b
 	and	ecx, 7
@@ -7264,11 +7317,11 @@ $LN140@r0:
 	mov	QWORD PTR [rsp+M$2$], r9
 	mov	QWORD PTR [rbp-248+M$], r9
 $LN133@r0:
-; Line 402
+; Line 421
 	mov	r15d, 1
 	test	dl, r15b
 	je	$LN55@r0
-; Line 403
+; Line 422
 	mov	esi, DWORD PTR [rsp+tv383]
 	xor	edi, edi
 	shr	esi, 3
@@ -7301,12 +7354,12 @@ $LN305@r0:
 	mov	esi, DWORD PTR [rbp-256+y$1$]
 	jmp	SHORT $LN15@r0
 $LN139@r0:
-; Line 59
+; Line 63
 	mov	r15d, 1
 	mov	ecx, r15d
 	mov	DWORD PTR [rsp+M$4$], ecx
 	mov	DWORD PTR [rbp-232+M$], ecx
-; Line 402
+; Line 421
 	jmp	SHORT $LN55@r0
 $LN356@r0:
 	mov	r15d, 1
@@ -7314,12 +7367,12 @@ $LN55@r0:
 	xor	r8d, r8d
 	mov	DWORD PTR [rsp+tv1148], r8d
 $LN15@r0:
-; Line 404
+; Line 423
 	mov	r9d, DWORD PTR [rbp-256+w$]
 	xor	r14d, r14d
 	cmp	r14d, r9d
 	jae	$LN357@r0
-; Line 395
+; Line 414
 	lea	r12, [rip+thresholds]
 	mov	eax, -1431655765			; aaaaaaabH
 	mul	esi
@@ -7335,7 +7388,7 @@ $LN15@r0:
 	imul	rax, rdx
 	add	rax, QWORD PTR [rsp+z$1$]
 	mov	QWORD PTR [rbp-256+zc$1$], rax
-; Line 398
+; Line 417
 	lea	rax, QWORD PTR [rdi+rdi*4]
 	mov	ecx, DWORD PTR [r12+rax*4]
 	mov	DWORD PTR [rbp-256+t0$1$], ecx
@@ -7343,27 +7396,27 @@ $LN15@r0:
 	mov	DWORD PTR [rbp-256+t1$1$], ecx
 	mov	ecx, DWORD PTR [r12+rax*4+8]
 	mov	DWORD PTR [rbp-256+t2$1$], ecx
-; Line 399
+; Line 418
 	mov	ecx, DWORD PTR [r12+rax*4+12]
 	mov	eax, DWORD PTR [r12+rax*4+16]
 	mov	DWORD PTR [rbp-256+t3$1$], ecx
 	mov	rcx, QWORD PTR [rbp-256+cur$1$]
 	mov	DWORD PTR [rsp+t4$1$], eax
-; Line 400
+; Line 419
 	mov	eax, edx
 	imul	rax, rdi
 	add	rcx, rax
 	mov	QWORD PTR [rbp-256+cp$1$], rcx
-; Line 401
+; Line 420
 	mov	rcx, QWORD PTR [rbp-256+prev$1$]
 	add	rcx, rax
 	mov	QWORD PTR [rbp-256+pp$1$], rcx
 	mov	rcx, QWORD PTR [rbp-256+zc$1$]
 $LL19@r0:
-; Line 404
+; Line 423
 	test	r13d, r13d
 	jne	$LN189@r0
-; Line 405
+; Line 424
 	mov	r12d, r14d
 	test	r8d, r8d
 	je	SHORT $LN326@r0
@@ -7375,7 +7428,7 @@ $LL19@r0:
 	xor	al, al
 	jmp	$LN17@r0
 $LN326@r0:
-; Line 407
+; Line 426
 	test	esi, esi
 	jne	SHORT $LN60@r0
 	cmp	DWORD PTR [rbp-256+plain$1$], esi
@@ -7386,13 +7439,13 @@ $LN57@r0:
 	xor	esi, esi
 	jmp	SHORT $LN36@r0
 $LN60@r0:
-; Line 409
+; Line 428
 	xor	eax, eax
 	lea	edx, DWORD PTR [r14+1]
 	test	r14d, r14d
 	lea	ecx, DWORD PTR [r14-1]
 	cmove	ecx, eax
-; Line 410
+; Line 429
 	cmp	edx, r9d
 	lea	eax, DWORD PTR [r9-1]
 	cmovae	edx, eax
@@ -7405,7 +7458,7 @@ $LN60@r0:
 	lea	r9d, DWORD PTR [rcx+rax*2]
 	add	r9d, edx
 	add	r9d, r8d
-; Line 411
+; Line 430
 	cmp	r9d, DWORD PTR [rsp+t4$1$]
 	setae	sil
 	xor	eax, eax
@@ -7425,15 +7478,15 @@ $LN60@r0:
 	setae	al
 	add	esi, eax
 $LN36@r0:
-; Line 414
+; Line 433
 	mov	rdx, QWORD PTR [rbp-256+Q$3$]
 	xor	edi, edi
-; Line 416
+; Line 435
 	cmp	rbx, rdx
 	jae	SHORT $LN186@r0
 	mov	r8, QWORD PTR [rbp-256+Q$1$]
 $LL20@r0:
-; Line 417
+; Line 436
 	mov	rax, rbx
 	movzx	ecx, bl
 	shr	rax, 3
@@ -7444,21 +7497,21 @@ $LL20@r0:
 	shr	al, cl
 	test	al, 1
 	jne	SHORT $LN21@r0
-; Line 419
+; Line 438
 	inc	edi
 	cmp	edi, 16
 	ja	SHORT $LN186@r0
-; Line 416
+; Line 435
 	cmp	rbx, rdx
 	jb	SHORT $LL20@r0
 $LN186@r0:
-; Line 421
+; Line 440
 	mov	DWORD PTR [rbp-232+Q$], r15d
 	mov	r13d, r15d
 $LN21@r0:
 	test	r13d, r13d
 	jne	SHORT $LN189@r0
-; Line 422
+; Line 441
 	cmp	edi, 16
 	jne	SHORT $LN43@r0
 	cmp	r11, QWORD PTR [rsp+le$1$]
@@ -7471,14 +7524,14 @@ $LN21@r0:
 	jb	SHORT $LN192@r0
 	mov	edi, eax
 $LN43@r0:
-; Line 423
+; Line 442
 	mov	edx, esi
 	lea	rcx, QWORD PTR [rbp-256+R$]
 	call	bitread
 	mov	ecx, esi
 	shl	edi, cl
 	add	eax, edi
-; Line 424
+; Line 443
 	cmp	eax, 255				; 000000ffH
 	ja	SHORT $LN192@r0
 	mov	r8d, DWORD PTR [rsp+tv1148]
@@ -7487,7 +7540,7 @@ $LN43@r0:
 	mov	r9d, DWORD PTR [rbp-256+w$]
 	mov	esi, DWORD PTR [rbp-256+y$1$]
 $LN17@r0:
-; Line 404
+; Line 423
 	mov	BYTE PTR [r14+rcx], al
 	inc	r14d
 	cmp	r14d, r9d
@@ -7496,7 +7549,7 @@ $LN17@r0:
 	mov	r11, QWORD PTR [rsp+ei$1$]
 	jmp	$LL19@r0
 $LN192@r0:
-; Line 429
+; Line 448
 	mov	r13d, r15d
 	mov	DWORD PTR [rbp-232+Q$], r15d
 $LN189@r0:
@@ -7506,60 +7559,60 @@ $LN189@r0:
 	mov	rsi, QWORD PTR [rbp-256+cp$1$]
 	mov	r15d, DWORD PTR [rbp-256+w$]
 	movzx	eax, BYTE PTR [r14]
-; Line 118
+; Line 137
 	movzx	ecx, al
 	shr	al, 1
 	and	cl, 1
 	neg	cl
 	xor	cl, al
-; Line 429
+; Line 448
 	add	cl, BYTE PTR [r12]
 	mov	BYTE PTR [rsi], cl
-; Line 430
+; Line 449
 	cmp	r10d, r15d
 	jae	SHORT $LN358@r0
 $LL223@r0:
-; Line 431
+; Line 450
 	lea	ecx, DWORD PTR [r10-1]
 	mov	edi, r10d
 	movzx	r8d, BYTE PTR [rsi+rcx]
-; Line 110
+; Line 129
 	movzx	ecx, BYTE PTR [r12+rcx]
-; Line 431
+; Line 450
 	movzx	eax, BYTE PTR [r12+rdi]
 	cmp	r8b, al
-; Line 109
+; Line 128
 	mov	r9d, eax
 	mov	r11d, eax
 	cmovb	r9d, r8d
 	cmova	r11d, r8d
-; Line 431
+; Line 450
 	sub	eax, ecx
-; Line 110
+; Line 129
 	add	eax, r8d
-; Line 111
+; Line 130
 	cmp	eax, r9d
 	jl	SHORT $LN225@r0
 	cmp	eax, r11d
 	mov	r9d, eax
 	cmovg	r9d, r11d
 $LN225@r0:
-; Line 430
+; Line 449
 	movzx	ecx, BYTE PTR [r14+rdi]
 	inc	r10d
-; Line 118
+; Line 137
 	movzx	eax, cl
 	shr	cl, 1
 	and	al, 1
 	neg	al
 	xor	cl, al
-; Line 431
+; Line 450
 	add	cl, r9b
 	mov	BYTE PTR [rsi+rdi], cl
 	cmp	r10d, r15d
 	jb	SHORT $LL223@r0
 $LN358@r0:
-; Line 394
+; Line 413
 	mov	r12, QWORD PTR [rsp+skip$1$]
 $LN11@r0:
 	mov	eax, DWORD PTR [rsp+p$1$]
@@ -7576,7 +7629,7 @@ $LN354@r0:
 	mov	r14d, DWORD PTR [rbp-256+w$]
 	mov	rdi, QWORD PTR [rbp-256+cur$1$]
 $LN12@r0:
-; Line 434
+; Line 453
 	mov	rcx, QWORD PTR [rbp-256+out$]
 	mov	r8d, edx
 	mov	eax, esi
@@ -7589,7 +7642,7 @@ $LN12@r0:
 	mov	rcx, rdi
 	call	colour8
 	mov	r11, QWORD PTR [rsp+ei$1$]
-; Line 435
+; Line 454
 	mov	rax, rdi
 	mov	rdi, QWORD PTR [rbp-256+prev$1$]
 	inc	esi
@@ -7599,56 +7652,56 @@ $LN12@r0:
 	cmp	esi, DWORD PTR [rbp-256+rows$]
 	jb	$LL360@r0
 $LN353@r0:
-; Line 393
+; Line 412
 	mov	r15d, DWORD PTR [rbp-232+R$]
 	mov	r14, QWORD PTR [rbp-240+R$]
 	mov	rdi, QWORD PTR [rbp-248+R$]
 	mov	rsi, QWORD PTR [rbp-256+R$]
 $LN9@r0:
-; Line 437
+; Line 456
 	cmp	r11, QWORD PTR [rsp+le$1$]
 	jne	$LN63@r0
-; Line 77
+; Line 81
 	test	r15d, r15d
 	jne	$LN63@r0
 	mov	rax, r14
 	sub	rax, rdi
 	cmp	rax, 8
 	jae	$LN63@r0
-; Line 78
+; Line 82
 	cmp	rdi, r14
 	jae	$LN117@r0
-; Line 62
+; Line 66
 	mov	r9, r14
 	shr	r9, 3
 	cmp	rdi, r14
 	ja	SHORT $LN128@r0
 $LN472@r0:
-; Line 59
+; Line 63
 	mov	rax, r14
 	sub	rax, rdi
 	cmp	rax, 1
 	jb	SHORT $LN128@r0
-; Line 60
+; Line 64
 	mov	r8, rdi
 	shr	r8, 3
-; Line 62
+; Line 66
 	lea	rax, QWORD PTR [r8+4]
 	cmp	rax, r9
 	ja	SHORT $LN129@r0
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+rsi+2]
-; Line 61
+; Line 65
 	mov	ecx, edi
-; Line 20
+; Line 24
 	movzx	edx, BYTE PTR [r8+rsi+3]
-; Line 61
+; Line 65
 	and	ecx, 7
-; Line 20
+; Line 24
 	shl	edx, 8
-; Line 64
+; Line 68
 	inc	rdi
-; Line 20
+; Line 24
 	or	edx, eax
 	movzx	eax, BYTE PTR [r8+rsi+1]
 	shl	edx, 8
@@ -7656,38 +7709,38 @@ $LN472@r0:
 	movzx	eax, BYTE PTR [r8+rsi]
 	shl	edx, 8
 	or	edx, eax
-; Line 65
+; Line 69
 	shr	edx, cl
 	jmp	SHORT $LN122@r0
 $LN357@r0:
-; Line 404
+; Line 423
 	mov	r15d, DWORD PTR [rbp-256+w$]
 	jmp	$LN11@r0
 $LN129@r0:
-; Line 68
+; Line 72
 	movzx	edx, BYTE PTR [r8+rsi]
 	movzx	ecx, dil
 	and	ecx, 7
 	shr	edx, cl
 	inc	rdi
 $LN122@r0:
-; Line 78
+; Line 82
 	test	dl, 1
 	jne	$LN63@r0
 	jmp	SHORT $LN293@r0
 $LN128@r0:
-; Line 59
+; Line 63
 	mov	r15d, 1
 $LN293@r0:
-; Line 78
+; Line 82
 	cmp	rdi, r14
 	jb	$LN472@r0
 $LN117@r0:
-; Line 79
+; Line 83
 	test	r15d, r15d
-; Line 437
+; Line 456
 	jne	$LN63@r0
-; Line 77
+; Line 81
 	mov	ecx, DWORD PTR [rsp+M$4$]
 	test	ecx, ecx
 	jne	$LN63@r0
@@ -7697,35 +7750,35 @@ $LN117@r0:
 	sub	rax, r10
 	cmp	rax, 8
 	jae	$LN63@r0
-; Line 78
+; Line 82
 	cmp	r10, r11
 	jae	$LN146@r0
-; Line 62
+; Line 66
 	mov	r9, r11
 	shr	r9, 3
 	cmp	r10, r11
 	ja	SHORT $LN157@r0
 $LN474@r0:
-; Line 59
+; Line 63
 	mov	rax, r11
 	sub	rax, r10
 	cmp	rax, 1
 	jb	SHORT $LN157@r0
-; Line 60
+; Line 64
 	mov	r8, r10
 	shr	r8, 3
-; Line 62
+; Line 66
 	lea	rax, QWORD PTR [r8+4]
 	cmp	rax, r9
 	ja	SHORT $LN158@r0
-; Line 20
+; Line 24
 	mov	r11, QWORD PTR [rsp+M$1$]
-; Line 61
+; Line 65
 	mov	ecx, r10d
 	and	ecx, 7
-; Line 64
+; Line 68
 	inc	r10
-; Line 20
+; Line 24
 	movzx	eax, BYTE PTR [r8+r11+2]
 	movzx	edx, BYTE PTR [r8+r11+3]
 	shl	edx, 8
@@ -7734,16 +7787,16 @@ $LN474@r0:
 	shl	edx, 8
 	or	edx, eax
 	movzx	eax, BYTE PTR [r8+r11]
-; Line 65
+; Line 69
 	mov	r11, QWORD PTR [rbp-240+M$]
-; Line 20
+; Line 24
 	shl	edx, 8
 	or	edx, eax
-; Line 65
+; Line 69
 	shr	edx, cl
 	jmp	SHORT $LN151@r0
 $LN158@r0:
-; Line 68
+; Line 72
 	mov	rax, QWORD PTR [rsp+M$1$]
 	movzx	ecx, r10b
 	and	ecx, 7
@@ -7751,23 +7804,23 @@ $LN158@r0:
 	shr	edx, cl
 	inc	r10
 $LN151@r0:
-; Line 78
+; Line 82
 	test	dl, 1
 	jne	SHORT $LN63@r0
 	mov	ecx, DWORD PTR [rsp+M$4$]
 	jmp	SHORT $LN292@r0
 $LN157@r0:
-; Line 59
+; Line 63
 	mov	ecx, 1
 	mov	DWORD PTR [rsp+M$4$], ecx
 $LN292@r0:
-; Line 78
+; Line 82
 	cmp	r10, r11
 	jb	$LN474@r0
 $LN146@r0:
-; Line 79
+; Line 83
 	test	ecx, ecx
-; Line 437
+; Line 456
 	jne	SHORT $LN63@r0
 	lea	rcx, QWORD PTR [rbp-256+Q$]
 	call	bitsdone
@@ -7776,22 +7829,22 @@ $LN146@r0:
 $LN63@r0:
 	mov	DWORD PTR [rbp-256+tv693], 0
 $LN64@r0:
-; Line 438
+; Line 457
 	mov	rcx, QWORD PTR [rsp+z$1$]
 	call	free
 	mov	rcx, QWORD PTR [rsp+skip$1$]
 	call	free
-; Line 439
+; Line 458
 	mov	eax, DWORD PTR [rbp-256+tv693]
 	jmp	SHORT $LN1@r0
 $LN32@r0:
-; Line 391
+; Line 410
 	mov	rcx, r8
 	call	free
 	mov	rcx, QWORD PTR [rsp+skip$1$]
 	call	free
 $LN26@r0:
-; Line 440
+; Line 459
 	xor	eax, eax
 $LN1@r0:
 	add	rsp, 360				; 00000168H
@@ -7814,11 +7867,11 @@ i$ = 16
 ch$ = 24
 loadpixel PROC						; COMDAT
 ; File fic_native.c
-; Line 580
+; Line 599
 	mov	r9d, r8d
 	imul	r9, rdx
 	add	r9, rcx
-; Line 581
+; Line 600
 	cmp	r8d, 4
 	jne	SHORT $LN3@loadpixel
 	movzx	edx, BYTE PTR [r9+3]
@@ -7835,7 +7888,7 @@ $LN4@loadpixel:
 	shl	eax, 8
 	or	eax, ecx
 	or	eax, edx
-; Line 583
+; Line 602
 	ret	0
 loadpixel ENDP
 _TEXT	ENDS
@@ -7848,7 +7901,7 @@ ch$ = 48
 dst$ = 56
 encodeliteral PROC					; COMDAT
 ; File fic_native.c
-; Line 584
+; Line 603
 	mov	QWORD PTR [rsp+32], rbx
 	push	rbp
 	push	rsi
@@ -7858,7 +7911,7 @@ encodeliteral PROC					; COMDAT
 	xor	ebx, ebx
 	mov	r14, rdx
 	mov	rbp, rcx
-; Line 587
+; Line 606
 	cmp	rbx, rdx
 	jae	$LN28@encodelite
 	mov	QWORD PTR [rsp+32], rdi
@@ -7866,10 +7919,10 @@ encodeliteral PROC					; COMDAT
 	mov	QWORD PTR [rsp+40], r12
 	mov	edi, -16777216				; ff000000H
 	mov	QWORD PTR [rsp+48], r15
-; Line 590
+; Line 609
 	lea	r15, QWORD PTR [rdx-1]
 $LL4@encodelite:
-; Line 581
+; Line 600
 	mov	r10, rsi
 	imul	r10, rbx
 	cmp	esi, 4
@@ -7888,12 +7941,12 @@ $LN19@encodelite:
 	shl	edx, 8
 	or	edx, ecx
 	or	edx, r11d
-; Line 589
+; Line 608
 	cmp	edx, edi
 	jne	SHORT $LN5@encodelite
-; Line 580
+; Line 599
 	mov	ecx, r8d
-; Line 590
+; Line 609
 	inc	r8d
 	cmp	ecx, 61					; 0000003dH
 	je	SHORT $LN7@encodelite
@@ -7908,10 +7961,10 @@ $LN7@encodelite:
 $LN8@encodelite:
 	inc	rax
 	xor	r8d, r8d
-; Line 591
+; Line 610
 	jmp	$LN2@encodelite
 $LN5@encodelite:
-; Line 593
+; Line 612
 	test	r8d, r8d
 	je	SHORT $LN9@encodelite
 	test	r9, r9
@@ -7923,18 +7976,18 @@ $LN10@encodelite:
 	inc	rax
 	xor	r8d, r8d
 $LN9@encodelite:
-; Line 594
+; Line 613
 	cmp	esi, 4
 	jne	SHORT $LN11@encodelite
 	mov	ecx, edx
 	xor	ecx, edi
 	test	ecx, -16777216				; ff000000H
 	je	SHORT $LN11@encodelite
-; Line 595
+; Line 614
 	test	r9, r9
 	je	SHORT $LN20@encodelite
 	mov	BYTE PTR [rax+r9], 255			; 000000ffH
-; Line 23
+; Line 27
 	mov	ecx, edx
 	shr	ecx, 8
 	mov	BYTE PTR [rax+r9+2], cl
@@ -7946,17 +7999,17 @@ $LN9@encodelite:
 	mov	BYTE PTR [rax+r9+4], cl
 	mov	BYTE PTR [rax+r9+1], dl
 $LN20@encodelite:
-; Line 596
+; Line 615
 	mov	ecx, 5
-; Line 597
+; Line 616
 	jmp	SHORT $LN12@encodelite
 $LN11@encodelite:
-; Line 598
+; Line 617
 	test	r9, r9
 	je	SHORT $LN14@encodelite
 	mov	ecx, edx
 	mov	BYTE PTR [rax+r9], 254			; 000000feH
-; Line 599
+; Line 618
 	shr	ecx, 8
 	mov	BYTE PTR [rax+r9+2], cl
 	mov	ecx, edx
@@ -7964,14 +8017,14 @@ $LN11@encodelite:
 	mov	BYTE PTR [rax+r9+3], cl
 	mov	BYTE PTR [rax+r9+1], dl
 $LN14@encodelite:
-; Line 600
+; Line 619
 	mov	ecx, 4
 $LN12@encodelite:
-; Line 602
+; Line 621
 	mov	edi, edx
 	add	rax, rcx
 $LN2@encodelite:
-; Line 587
+; Line 606
 	inc	rbx
 	cmp	rbx, r14
 	jb	$LL4@encodelite
@@ -7979,7 +8032,7 @@ $LN2@encodelite:
 	mov	r12, QWORD PTR [rsp+40]
 	mov	rdi, QWORD PTR [rsp+32]
 $LN28@encodelite:
-; Line 605
+; Line 624
 	mov	rbx, QWORD PTR [rsp+56]
 	pop	r14
 	pop	rsi

@@ -57,39 +57,31 @@ internal static unsafe class FastEncoder
     /// <summary>Encodes the image payload into a newly allocated FICQ byte array, optionally reserving leading prefix bytes.</summary>
     public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, int prefix = 0)
     {
-        var arena = threads <= 1 ? StripArena.Rent() : null;
+        using var arenas = new StripArenaScope();
+        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out long total, out uint pixCrc);
         try
         {
-            var res = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out long total, out uint pixCrc);
-            try
-            {
-                var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
-                Assemble(header, res, pixCrc, (long)w * h * ch, o.AsSpan(prefix));
-                return o;
-            }
-            finally { Free(res); }
+            var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
+            Assemble(header, res, pixCrc, (long)w * h * ch, threads, o.AsSpan(prefix));
+            return o;
         }
-        finally { if (arena != null) StripArena.Return(arena); }
+        finally { Free(res); }
     }
 
     /// <summary>Assembles a FICQ payload in dst when it fits; reports zero bytes on failure.</summary>
     public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, Span<byte> dst, out int written)
     {
-        var arena = threads <= 1 ? StripArena.Rent() : null;
+        using var arenas = new StripArenaScope();
+        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out long total, out uint pixCrc);
         try
         {
-            var res = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out long total, out uint pixCrc);
-            try
-            {
-                written = 0;
-                if (total > dst.Length) return false;
-                Assemble(header, res, pixCrc, (long)w * h * ch, dst);
-                written = (int)total;
-                return true;
-            }
-            finally { Free(res); }
+            written = 0;
+            if (total > dst.Length) return false;
+            Assemble(header, res, pixCrc, (long)w * h * ch, threads, dst);
+            written = (int)total;
+            return true;
         }
-        finally { if (arena != null) StripArena.Return(arena); }
+        finally { Free(res); }
     }
 
     private static void Free(StripResult[] res)
@@ -98,12 +90,33 @@ internal static unsafe class FastEncoder
     }
 
     /// <summary>Writes header, strip table, payloads, and the CRC of header plus decoded pixels.</summary>
-    private static void Assemble(byte[] header, StripResult[] res, uint pixCrc, long pixBytes, Span<byte> o)
+    private static void Assemble(byte[] header, StripResult[] res, uint pixCrc, long pixBytes, int threads, Span<byte> o)
     {
         header.CopyTo(o);
         int op = header.Length;
         for (int i = 0; i < res.Length; i++) op += Ficq.WriteVarint(o[op..], Ficq.TableEntry(res[i].Payload.Len, res[i].Slot));
-        for (int i = 0; i < res.Length; i++) { res[i].Payload.Span.CopyTo(o[op..]); op += res[i].Payload.Len; }
+        if (threads > 1 && res.Length >= 8)
+        {
+            int[] offs = ArrayPool<int>.Shared.Rent(res.Length);
+            try
+            {
+                for (int i = 0; i < res.Length; i++) { offs[i] = op; op += res[i].Payload.Len; }
+                fixed (byte* dstPtr = o)
+                {
+                    nint dstAddr = (nint)dstPtr;
+                    Parallel.For(0, res.Length, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
+                    {
+                        var p = res[i].Payload;
+                        if (p.Len > 0) Buffer.MemoryCopy(p.Ptr, (byte*)dstAddr + offs[i], p.Len, p.Len);
+                    });
+                }
+            }
+            finally { ArrayPool<int>.Shared.Return(offs); }
+        }
+        else
+        {
+            for (int i = 0; i < res.Length; i++) { res[i].Payload.Span.CopyTo(o[op..]); op += res[i].Payload.Len; }
+        }
         uint crc = Crc32C.Combine(Crc32C.Append(0, header), pixCrc, pixBytes);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(o[op..], crc);
     }
@@ -153,7 +166,7 @@ internal static unsafe class FastEncoder
     }
 
     /// <summary>Selects codecs per strip, computes ordered pixel CRCs, and returns owned strip payloads.</summary>
-    private static StripResult[] EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, FastSettings s, int threads, StripArena? arena,
+    private static StripResult[] EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, FastSettings s, int threads, StripArenaScope arenas,
         out byte[] header, out long total, out uint pixCrc)
     {
         int rows = StripRows(w, h, s.Rows, s.MinStripPixels);
@@ -187,21 +200,21 @@ internal static unsafe class FastEncoder
                     }
                 }
                 int P = alpha != 0 ? 4 : 3;
-                EncScratch.ForStrips(N, threads, (i, sc) =>
+                EncScratch.ForStrips(N, threads, arenas, (i, sc, ar) =>
                 {
                     int r = Math.Min(rows, h - i * rows);
                     fixed (long* mk = &marks[(long)i * (rows + 1)])
-                        res[i] = First((byte*)pix + i * rows * stride, w, r, ch, P, s, small, sc, mk, arena);
+                        res[i] = First((byte*)pix + i * rows * stride, w, r, ch, P, s, small, sc, mk, ar);
                 });
                 long evPx = 0;
                 for (int i = 0; i < N; i++) if (res[i].GfxEvidence) evPx += (long)w * Math.Min(rows, h - i * rows);
                 bool photo = evPx < s.PhotoShare * ((long)w * h);
-                void Pass2(int i, EncScratch sc, bool ph, bool pgf)
+                void Pass2(int i, EncScratch sc, StripArena ar, bool ph, bool pgf)
                 {
                     int r = Math.Min(rows, h - i * rows);
                     byte* sp = (byte*)pix + i * rows * stride;
                     fixed (long* mk = &marks[(long)i * (rows + 1)])
-                        Second(ref res[i], sp, w, r, ch, P, s, pen, small, ph, pgf, sc, mk, arena);
+                        Second(ref res[i], sp, w, r, ch, P, s, pen, small, ph, pgf, sc, mk, ar);
                     res[i].Crc = Crc32C.Compute(new ReadOnlySpan<byte>(sp, (int)(r * stride)));
                     res[i].Done = true;
                 }
@@ -210,14 +223,14 @@ internal static unsafe class FastEncoder
                 {
                     int step = s.PilotStep, np = (N - step / 2 + step - 1) / step;
                     bool ph0 = photo;
-                    EncScratch.ForStrips(np, threads, (j, sc) => Pass2(j * step + step / 2, sc, ph0, true));
+                    EncScratch.ForStrips(np, threads, arenas, (j, sc, ar) => Pass2(j * step + step / 2, sc, ar, ph0, true));
                     long gain = 0, nforBytes = 0;
                     for (int j = 0; j < np; j++) { int i = j * step + step / 2; gain += res[i].GwGain; nforBytes += res[i].NforLen; }
                     if (gain < s.PilotGain * nforBytes) { photo = true; pgfOn = false; }
                 }
                 if (Counts != null) Interlocked.Increment(ref Counts[photo ? 0 : 1]);
                 bool ph1 = photo;
-                EncScratch.ForStrips(N, threads, (i, sc) => { if (!res[i].Done) Pass2(i, sc, ph1, pgfOn); });
+                EncScratch.ForStrips(N, threads, arenas, (i, sc, ar) => { if (!res[i].Done) Pass2(i, sc, ar, ph1, pgfOn); });
                 Span<byte> hb = stackalloc byte[Ficq.MaxHeaderSize];
                 int hl = Ficq.WriteHeader(hb, Ficq.TierFast, w, h, ch, P, rows, null, null);
                 header = hb[..hl].ToArray();

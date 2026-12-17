@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -53,39 +54,31 @@ internal static unsafe class CompactEncoder
     /// <summary>Encodes the image payload into a newly allocated FICQ byte array, optionally reserving leading prefix bytes.</summary>
     public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, CompactSettings s, int threads, int prefix = 0)
     {
-        var arena = threads <= 1 ? StripArena.Rent() : null;
+        using var arenas = new StripArenaScope();
+        var parts = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out var results, out long total);
         try
         {
-            var parts = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out var results, out long total);
-            try
-            {
-                var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
-                Assemble(header, results, parts, o.AsSpan(prefix));
-                return o;
-            }
-            finally { Free(results); }
+            var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
+            Assemble(header, results, parts, threads, o.AsSpan(prefix));
+            return o;
         }
-        finally { if (arena != null) StripArena.Return(arena); }
+        finally { Free(results); }
     }
 
     /// <summary>Assembles a FICQ payload in dst when it fits; reports zero bytes on failure.</summary>
     public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, CompactSettings s, int threads, Span<byte> dst, out int written)
     {
-        var arena = threads <= 1 ? StripArena.Rent() : null;
+        using var arenas = new StripArenaScope();
+        var parts = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out var results, out long total);
         try
         {
-            var parts = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out var results, out long total);
-            try
-            {
-                written = 0;
-                if (total > dst.Length) return false;
-                Assemble(header, results, parts, dst);
-                written = (int)total;
-                return true;
-            }
-            finally { Free(results); }
+            written = 0;
+            if (total > dst.Length) return false;
+            Assemble(header, results, parts, threads, dst);
+            written = (int)total;
+            return true;
         }
-        finally { if (arena != null) StripArena.Return(arena); }
+        finally { Free(results); }
     }
 
     private static void Free(StripResult[] results)
@@ -105,7 +98,7 @@ internal static unsafe class CompactEncoder
     }
 
     /// <summary>Selects each strip mode and determines whether palette savings cover its shared header.</summary>
-    private static Parts EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, CompactSettings s, int threads, StripArena? arena,
+    private static Parts EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, CompactSettings s, int threads, StripArenaScope arenas,
         out byte[] header, out StripResult[] results, out long total)
     {
         int rows = FastEncoder.StripRows(w, h, s.Rows, s.MinStripPixels);
@@ -154,11 +147,11 @@ internal static unsafe class CompactEncoder
                 }
                 var pops2 = parts.Pops;
                 var shorts = parts.Shorts;
-                EncScratch.ForStrips(N, threads, (i, sc) =>
+                EncScratch.ForStrips(N, threads, arenas, (i, sc, ar) =>
                 {
                     int r = Math.Min(rows, h - i * rows);
                     byte* sp = (byte*)pix + i * rows * stride;
-                    res[i] = StripBest(sp, w, r, ch, P, s, lambda, pops2?[i], shorts, sc, arena);
+                    res[i] = StripBest(sp, w, r, ch, P, s, lambda, pops2?[i], shorts, sc, ar);
                     res[i].Crc = Crc32C.Compute(new ReadOnlySpan<byte>(sp, (int)(r * stride)));
                 });
                 if (parts.Palette != null && (s.Force == null || s.Force == StripCodec.Pal))
@@ -180,27 +173,13 @@ internal static unsafe class CompactEncoder
                     if (parts.UsePalette)
                     {
                         var palette = parts.Palette;
-                        EncScratch.ForStrips(N, threads, (i, _) =>
+                        EncScratch.ForStrips(N, threads, arenas, (i, _, ar) =>
                         {
                             if (!(s.Force == StripCodec.Pal || palOk[i])) return;
-                            if (arena != null)
-                            {
-                                byte* buf = arena.Alloc(res[i].PalLen + 16);
-                                int n = PalCodec.Emit(pops2![i], shorts!, palette.Length, new Span<byte>(buf, res[i].PalLen + 16));
-                                res[i].Payload.Dispose();
-                                res[i].Payload = new NativePayload { Ptr = buf, Len = n, Owned = false };
-                            }
-                            else
-                            {
-                                var buf = (byte*)NativeMemory.Alloc((nuint)(res[i].PalLen + 16));
-                                try
-                                {
-                                    int n = PalCodec.Emit(pops2![i], shorts!, palette.Length, new Span<byte>(buf, res[i].PalLen + 16));
-                                    res[i].Payload.Dispose();
-                                    res[i].Payload = NativePayload.Copy(buf, n);
-                                }
-                                finally { NativeMemory.Free(buf); }
-                            }
+                            byte* buf = ar.Alloc(res[i].PalLen + 16);
+                            int n = PalCodec.Emit(pops2![i], shorts!, palette.Length, new Span<byte>(buf, res[i].PalLen + 16));
+                            res[i].Payload.Dispose();
+                            res[i].Payload = new NativePayload { Ptr = buf, Len = n, Owned = false };
                             res[i].Mode = StripCodec.Pal;
                             res[i].Cost = res[i].PalCost;
                         });
@@ -228,13 +207,34 @@ internal static unsafe class CompactEncoder
     }
 
     /// <summary>Writes the header, strip table, payloads, and ordered header-plus-pixel CRC.</summary>
-    private static void Assemble(byte[] header, StripResult[] res, Parts parts, Span<byte> o)
+    private static void Assemble(byte[] header, StripResult[] res, Parts parts, int threads, Span<byte> o)
     {
         header.CopyTo(o);
         int op = header.Length;
         for (int i = 0; i < res.Length; i++)
             op += Ficq.WriteVarint(o[op..], Ficq.TableEntry(res[i].Payload.Len, Ficq.CodecSlot(Ficq.TierCompact, res[i].Mode)));
-        for (int i = 0; i < res.Length; i++) { res[i].Payload.Span.CopyTo(o[op..]); op += res[i].Payload.Len; }
+        if (threads > 1 && res.Length >= 8)
+        {
+            int[] offs = ArrayPool<int>.Shared.Rent(res.Length);
+            try
+            {
+                for (int i = 0; i < res.Length; i++) { offs[i] = op; op += res[i].Payload.Len; }
+                fixed (byte* dstPtr = o)
+                {
+                    nint dstAddr = (nint)dstPtr;
+                    Parallel.For(0, res.Length, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
+                    {
+                        var p = res[i].Payload;
+                        if (p.Len > 0) Buffer.MemoryCopy(p.Ptr, (byte*)dstAddr + offs[i], p.Len, p.Len);
+                    });
+                }
+            }
+            finally { ArrayPool<int>.Shared.Return(offs); }
+        }
+        else
+        {
+            for (int i = 0; i < res.Length; i++) { res[i].Payload.Span.CopyTo(o[op..]); op += res[i].Payload.Len; }
+        }
         uint crc = Crc32C.Combine(Crc32C.Append(0, header), parts.PixelCrc, parts.PixelBytes);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(o[op..], crc);
     }

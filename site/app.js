@@ -79,6 +79,30 @@ async function loadCorpusCharts() {
           container.append(row);
         }
       }
+      const tbody = document.querySelector('#corpus-table-body');
+      if (tbody) {
+        tbody.replaceChildren();
+        for (const item of groups) {
+          const tr = document.createElement('tr');
+          if (item.name.startsWith('FIC')) tr.className = 'highlight';
+          const encMps = (item.pixels / item.encode / 1e6).toFixed(1);
+          const decMps = (item.pixels / item.decode / 1e6).toFixed(1);
+          const cells = [
+            item.name,
+            item.lossless ? formatBytes(item.bytes) : `${formatBytes(item.bytes)} (lossy)`,
+            item.encode.toFixed(1),
+            item.decode.toFixed(1),
+            encMps,
+            decMps
+          ];
+          for (const text of cells) {
+            const td = document.createElement('td');
+            td.textContent = text;
+            tr.append(td);
+          }
+          tbody.append(tr);
+        }
+      }
     };
     select.addEventListener('change', render);
     render();
@@ -87,7 +111,113 @@ async function loadCorpusCharts() {
   }
 }
 
+function initViewTabs() {
+  document.querySelectorAll('[data-tabs]').forEach(tablist => {
+    const group = tablist.dataset.tabs;
+    const tabs = [...tablist.querySelectorAll('[data-tab]')];
+    const panels = [...document.querySelectorAll(`[data-panel^="${group}:"]`)];
+    const activate = target => {
+      for (const tab of tabs) tab.setAttribute('aria-selected', String(tab.dataset.tab === target));
+      for (const panel of panels) panel.hidden = panel.dataset.panel !== `${group}:${target}`;
+      if (group === 'synth') {
+        const ctrl = document.querySelector('#synth-controls');
+        if (ctrl) ctrl.hidden = target !== 'graphs';
+      }
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+  });
+}
+
+function renderBarChart(container, items, getValue, formatValue, getSublabel) {
+  if (!container) return;
+  container.replaceChildren();
+  const max = Math.max(...items.map(getValue));
+  for (const item of items) {
+    const row = document.createElement('div');
+    row.className = 'chart-row';
+    const name = document.createElement('span');
+    name.className = 'chart-label';
+    name.textContent = item.label;
+    const track = document.createElement('span');
+    track.className = 'chart-track';
+    const bar = document.createElement('span');
+    bar.className = `chart-bar ${item.color}`;
+    bar.style.width = `${Math.max(1, getValue(item) / max * 100)}%`;
+    track.append(bar);
+    const amount = document.createElement('span');
+    amount.className = 'chart-value';
+    amount.textContent = formatValue(item);
+    if (getSublabel) {
+      const sub = getSublabel(item);
+      if (sub) {
+        const small = document.createElement('small');
+        small.textContent = sub;
+        amount.append(small);
+      }
+    }
+    row.append(name, track, amount);
+    container.append(row);
+  }
+}
+
+function initOuterCharts() {
+  const table = document.querySelector('#outer-table');
+  if (!table) return;
+  const num = text => parseFloat(text.replace(/,/g, ''));
+  const rows = [...table.querySelectorAll('tbody tr')].map(tr => {
+    const cells = [...tr.children].map(td => td.textContent.trim());
+    const [effort, codec, mb, saved, , , encMps, decMps] = cells;
+    const shortCodec = codec.replace(' (built-in)', '').replace('Zstandard', 'Zstd');
+    const color = codec.startsWith('rANS') ? 'strip-rans'
+      : codec.startsWith('Zstandard') ? 'strip-zstd'
+      : codec.startsWith('Brotli') ? 'strip-brotli'
+      : 'strip-none';
+    return {
+      label: `${effort} · ${shortCodec}`,
+      color,
+      mb: num(mb),
+      saved: saved === '—' ? '' : `-${saved}`,
+      encMps: num(encMps),
+      decMps: num(decMps)
+    };
+  });
+  renderBarChart(document.querySelector('[data-outer-chart="size"]'), rows, r => r.mb, r => `${r.mb.toFixed(1)} MB`, r => r.saved);
+  renderBarChart(document.querySelector('[data-outer-chart="encode"]'), rows, r => r.encMps, r => `${r.encMps.toFixed(1)} MP/s`);
+  renderBarChart(document.querySelector('[data-outer-chart="decode"]'), rows, r => r.decMps, r => `${r.decMps.toFixed(1)} MP/s`);
+}
+
+function initSynthCharts() {
+  const table = document.querySelector('#synth-table');
+  const select = document.querySelector('#synth-image');
+  if (!table || !select) return;
+  const colorByCodec = Object.fromEntries(codecs.map(c => [c.name, c.color]));
+  const num = text => parseFloat(text.replace(/[^0-9.]/g, ''));
+  const allRows = [...table.querySelectorAll('tbody tr')].map(tr => {
+    const [image, codec, bytes, encodeMs, decodeMs] = [...tr.children].map(td => td.textContent.trim());
+    return {
+      image,
+      label: codec,
+      color: colorByCodec[codec] || 'skia',
+      bytes: num(bytes),
+      encodeMs: num(encodeMs),
+      decodeMs: num(decodeMs)
+    };
+  });
+  const fmtBytes = b => b >= 1000 ? `${(b / 1000).toFixed(1)} kB` : `${b} B`;
+  const render = () => {
+    const items = allRows.filter(r => r.image === select.value);
+    renderBarChart(document.querySelector('[data-synth-chart="size"]'), items, r => r.bytes, r => fmtBytes(r.bytes));
+    renderBarChart(document.querySelector('[data-synth-chart="encode"]'), items, r => r.encodeMs, r => `${r.encodeMs.toFixed(2)} ms`);
+    renderBarChart(document.querySelector('[data-synth-chart="decode"]'), items, r => r.decodeMs, r => `${r.decodeMs.toFixed(2)} ms`);
+  };
+  select.addEventListener('change', render);
+  render();
+}
+
+initViewTabs();
 loadCorpusCharts();
+initOuterCharts();
+initSynthCharts();
 
 const converter = document.querySelector('#convert-form');
 if (converter) {
@@ -106,7 +236,7 @@ if (converter) {
   const setStat = (id, value) => { document.getElementById(id).textContent = value; };
   const isFic = async file => {
     const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-    return head.length === 5 && head[0] === 70 && head[1] === 73 && head[2] === 67 && head[3] === 0 && head[4] <= 2;
+    return head.length === 5 && head[0] === 70 && head[1] === 73 && head[2] === 67 && head[3] === 0 && head[4] <= 3;
   };
   const canvasBlob = (canvas, mime, quality) => new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The browser could not encode this image.')), mime, quality);
@@ -163,11 +293,11 @@ if (converter) {
       const fic = await isFic(file);
       const stem = file.name.replace(/\.[^.]*$/, '') || 'image';
       let output, outputMime, canvas, width, height, channels, ficBytes, compressionUsed;
-      const compressionNames = ['None', 'Deflate', 'GZip', 'Zstandard', 'Brotli'];
+      const compressionNames = ['None', 'Deflate', 'GZip', 'Zstandard', 'Brotli', 'rANS'];
       if (fic) {
         const source = new Uint8Array(await file.arrayBuffer());
         compressionUsed = source[4] === 1 ? (source[5] === 1 ? 'Zstandard' : 'None') :
-          source[4] === 2 ? compressionNames[source[5]] : 'None';
+          (source[4] === 2 || source[4] === 3) ? (compressionNames[source[5]] || 'Unknown') : 'None';
         const decoded = await decodeAsync(source);
         if (decoded.width * decoded.height > maxPixels) throw new Error('This browser converter is limited to 24 million pixels.');
         ({ width, height, channels } = decoded);

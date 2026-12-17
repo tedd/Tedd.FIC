@@ -35,6 +35,8 @@ internal static class OuterCompression
 #endif
             case FicCompression.Brotli:
                 return BrotliEncoder.TryCompress(source, destination, out written, quality: 4, window: 22);
+            case FicCompression.Rans:
+                return Rans4.TryCompress(source, destination, out written);
             default:
                 throw new ArgumentOutOfRangeException(nameof(codec));
         }
@@ -69,6 +71,8 @@ internal static class OuterCompression
                     OperationStatus status = decoder.Decompress(source, destination, out int consumed, out written);
                     return status == OperationStatus.Done && consumed == source.Length;
                 }
+            case FicCompression.Rans:
+                return Rans4.TryDecompress(source, destination, out written);
             default:
                 written = 0;
                 return false;

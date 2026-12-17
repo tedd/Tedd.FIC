@@ -48,7 +48,7 @@ foreach (int pattern in Enumerable.Range(0, 8))
         }
     }
     foreach (FicEffort effort in Enum.GetValues<FicEffort>())
-    foreach (FicCompression compression in Enum.GetValues<FicCompression>().Where(c => c != FicCompression.Auto))
+    foreach (FicCompression compression in new[] { FicCompression.None, FicCompression.Zstd, FicCompression.Brotli, FicCompression.Rans })
     {
         byte[] file = Fic.Encode(pixels, width, height, channels, effort, compression: compression);
         if (args.Length == 2 && compression == FicCompression.None)
@@ -114,6 +114,20 @@ foreach (int pattern in Enumerable.Range(0, 8))
     byte[] z3 = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, exif: exif, compression: FicCompression.Zstd);
     if (z3[4] != 3 || z3[5] != 3) throw new Exception("Expected compressed v3 Zstandard fixture");
     Check(z3, pixels, exif);
+    byte[] r3 = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, exif: exif, compression: FicCompression.Rans);
+    if (r3[4] != 3 || r3[5] != 5) throw new Exception("Expected compressed v3 Rans fixture");
+    Check(r3, pixels, exif);
+    // Verify Rans decodes natively with null decompress callback!
+    {
+        var rOut = new byte[pixels.Length];
+        fixed (byte* rf = r3, ro = rOut)
+        {
+            if (decode(rf, (uint)r3.Length, ro, (uint)rOut.Length, out var rInfo, null!, null) == 0 ||
+                rInfo.Width != 128 || rInfo.Height != 128 || rInfo.Channels != 4 ||
+                !rOut.AsSpan().SequenceEqual(pixels))
+                throw new Exception("Native Rans decode without callback failed");
+        }
+    }
     ReadOnlySpan<byte> rawFicq = v0.AsSpan(9 + exif.Length);
     byte[] zstdBuf = new byte[rawFicq.Length + 64];
     if (!System.IO.Compression.ZstandardEncoder.TryCompress(rawFicq, zstdBuf, out int zstdLen, 1, 0))
@@ -135,7 +149,7 @@ foreach (int pattern in Enumerable.Range(0, 8))
     z2.AsSpan(14).CopyTo(z1.AsSpan(10));
     Check(z1, pixels, exif);
     var fuzz = new Random(20260926);
-    foreach (byte[] source in new[] { v0, v1, v2, z1, z2, z3 })
+    foreach (byte[] source in new[] { v0, v1, v2, z1, z2, z3, r3 })
     for (int attempt = 0; attempt < 40; attempt++)
     {
         byte[] changed = (byte[])source.Clone();

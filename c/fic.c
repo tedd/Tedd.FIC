@@ -764,6 +764,62 @@ static size_t min_payload(unsigned codec, unsigned w, unsigned rows, unsigned pl
     return (size_t)((3*px+MAX_RUN-1)/MAX_RUN);
 }
 
+static int rans4_decompress(const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len) {
+    uint32_t lut[4096];
+    size_t hdr = 32, i, n4 = dst_len & ~(size_t)3;
+    uint32_t pack_acc = 0, c = 0, s0, s1, s2, s3;
+    int pack_bit = 0;
+    const uint8_t *p, *p_end;
+    if (src_len < 48) return 0;
+    for (i = 0; i < 256; i++) {
+        uint32_t f, f_base, j;
+        if ((src[i >> 3] & (1u << (i & 7))) == 0) continue;
+        while (pack_bit < 12) {
+            if (hdr >= src_len) return 0;
+            pack_acc |= (uint32_t)src[hdr++] << pack_bit;
+            pack_bit += 8;
+        }
+        f = (pack_acc & 4095u) + 1u;
+        pack_acc >>= 12;
+        pack_bit -= 12;
+        if (c + f > 4096u) return 0;
+        f_base = (f << 20) | (uint32_t)i;
+        for (j = 0; j < f; j++) lut[c + j] = f_base | (j << 8);
+        c += f;
+    }
+    if (c != 4096u || pack_acc != 0 || hdr + 16 > src_len) return 0;
+    s0 = u32(src + hdr);
+    s1 = u32(src + hdr + 4);
+    s2 = u32(src + hdr + 8);
+    s3 = u32(src + hdr + 12);
+    if (s0 < 65536u || s1 < 65536u || s2 < 65536u || s3 < 65536u) return 0;
+    p = src + hdr + 16;
+    p_end = src + src_len;
+    for (i = 0; i < n4; i += 4) {
+        uint32_t e0 = lut[s0 & 4095u], e1 = lut[s1 & 4095u];
+        uint32_t e2 = lut[s2 & 4095u], e3 = lut[s3 & 4095u];
+        dst[i] = (uint8_t)e0;
+        dst[i + 1] = (uint8_t)e1;
+        dst[i + 2] = (uint8_t)e2;
+        dst[i + 3] = (uint8_t)e3;
+        s0 = (e0 >> 20) * (s0 >> 12) + ((e0 >> 8) & 4095u);
+        s1 = (e1 >> 20) * (s1 >> 12) + ((e1 >> 8) & 4095u);
+        s2 = (e2 >> 20) * (s2 >> 12) + ((e2 >> 8) & 4095u);
+        s3 = (e3 >> 20) * (s3 >> 12) + ((e3 >> 8) & 4095u);
+        if (s0 < 65536u) { if (p + 2 > p_end) return 0; s0 = (s0 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s1 < 65536u) { if (p + 2 > p_end) return 0; s1 = (s1 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s2 < 65536u) { if (p + 2 > p_end) return 0; s2 = (s2 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s3 < 65536u) { if (p + 2 > p_end) return 0; s3 = (s3 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+    }
+    for (i = n4; i < dst_len; i++) {
+        uint32_t e0 = lut[s0 & 4095u];
+        dst[i] = (uint8_t)e0;
+        s0 = (e0 >> 20) * (s0 >> 12) + ((e0 >> 8) & 4095u);
+        if (s0 < 65536u) { if (p + 2 > p_end) return 0; s0 = (s0 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+    }
+    return p == p_end && s0 == 65536u && s1 == 65536u && s2 == 65536u && s3 == 65536u;
+}
+
 fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
                          fic_decompress_fn decompress, void *context,
                          fic_image *image) {
@@ -790,7 +846,8 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
     prefix = version >= 2 ? 14 : version == 1 ? 10 : 9;
     if (input_length < prefix) return FIC_INVALID;
     compression = version ? input[5] : 0;
-    if (compression > (version >= 2 ? 4u : 1u)) return FIC_INVALID;
+    if (version == 3 ? (compression != 0u && compression != 3u && compression != 4u && compression != 5u)
+                     : compression > (version == 2 ? 4u : 1u)) return FIC_INVALID;
     exif_len = u32(input+(version ? 6 : 5));
     if (exif_len > MAX_EXIF || exif_len > input_length-prefix) return FIC_INVALID;
     q = input+prefix+exif_len; q_len = input_length-prefix-exif_len;
@@ -800,11 +857,12 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
             (!compression && expected_expanded != q_len)) return FIC_INVALID;
     }
     if (compression) {
-        if (!decompress) return FIC_UNSUPPORTED;
         if (version == 3) {
             strip_comp = compression;
+            if (strip_comp != 5u && !decompress) return FIC_UNSUPPORTED;
         } else {
             size_t expected = version == 2 ? expected_expanded : 0;
+            if (!decompress) return FIC_UNSUPPORTED;
             status = decompress((uint8_t)compression,q,q_len,expected,&expanded,&q_len,context);
             if (status != FIC_OK) { free(expanded); return status; }
             if (!expanded || q_len > (256u<<20) || (expected && q_len != expected)) {
@@ -894,13 +952,27 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
             reader sr;
             int ok;
             if (s->raw_len) {
-                size_t got = 0;
-                fic_status ds = decompress((uint8_t)strip_comp, s->p, s->len, s->raw_len, &strip_exp, &got, context);
-                if (ds != FIC_OK || !strip_exp || got != s->raw_len) {
-                    free(strip_exp);
-                    status = ds != FIC_OK ? ds : FIC_INVALID;
-                    if (direct_rgba) pixels = NULL;
-                    goto done;
+                if (strip_comp == 5u) {
+                    strip_exp = (uint8_t *)malloc(s->raw_len);
+                    if (!strip_exp) {
+                        status = FIC_NOMEM;
+                        if (direct_rgba) pixels = NULL;
+                        goto done;
+                    }
+                    if (!rans4_decompress(s->p, s->len, strip_exp, s->raw_len)) {
+                        free(strip_exp);
+                        if (direct_rgba) pixels = NULL;
+                        goto done;
+                    }
+                } else {
+                    size_t got = 0;
+                    fic_status ds = decompress((uint8_t)strip_comp, s->p, s->len, s->raw_len, &strip_exp, &got, context);
+                    if (ds != FIC_OK || !strip_exp || got != s->raw_len) {
+                        free(strip_exp);
+                        status = ds != FIC_OK ? ds : FIC_INVALID;
+                        if (direct_rgba) pixels = NULL;
+                        goto done;
+                    }
                 }
                 sp = strip_exp;
                 slen = s->raw_len;

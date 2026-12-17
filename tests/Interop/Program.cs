@@ -31,8 +31,8 @@ if (args[0] == "generate")
         File.WriteAllBytes(Path.Combine(args[1], basename + ".raw"), pixels);
         foreach (FicEffort effort in Enum.GetValues<FicEffort>())
         {
-            foreach (FicCompression compression in new[] { FicCompression.None, FicCompression.Deflate, FicCompression.Gzip,
-                FicCompression.Zstd, FicCompression.Brotli, FicCompression.Auto })
+            foreach (FicCompression compression in new[] { FicCompression.None, FicCompression.Zstd,
+                FicCompression.Brotli, FicCompression.Rans, FicCompression.Auto })
                 File.WriteAllBytes(Path.Combine(args[1], basename + $"-{effort}-{compression}.fic"),
                     Fic.Encode(pixels, w, h, ch, effort, exif: [73, 73, 42, 0], compression: compression));
         }

@@ -49,9 +49,8 @@ for (int i = 0; i < samples.Count; i++)
     byte[] encoded = new byte[checked(pixels.Length * 2 + 65536)];
     byte[] decoded = new byte[pixels.Length];
     foreach (FicEffort effort in Enum.GetValues<FicEffort>())
-    foreach (var (name, codec, level) in new[] { ("None", FicCompression.None, 0), ("Deflate", FicCompression.Deflate, 0),
-        ("Gzip", FicCompression.Gzip, 0), ("Zstd", FicCompression.Zstd, 0),
-        ("Zstd3", FicCompression.Zstd, 3), ("Brotli", FicCompression.Brotli, 0) })
+    foreach (var (name, codec, level) in new[] { ("None", FicCompression.None, 0), ("Rans", FicCompression.Rans, 0),
+        ("Zstd", FicCompression.Zstd, 0), ("Zstd3", FicCompression.Zstd, 3), ("Brotli", FicCompression.Brotli, 0) })
     {
         if (!Fic.TryEncode(pixels, image.Width, image.Height, 4, encoded, out int size, effort, compression: codec, zstdLevel: level))
             throw new InvalidDataException($"Benchmark destination too small: {sample.Path}");

@@ -88,29 +88,26 @@ The [browser converter](http://tedd.no/Tedd.FIC/#convert) accepts JPEG, PNG, Web
 | 9… (`00`), 10… (`01`), 14… (`02`/`03`) | Raw EXIF TIFF payload, at most 16 MiB |
 | next… | Lossless image payload with strip table and pixel CRC-32C |
 
-EXIF is optional (`length = 0`). Version `00` stores FICQ uncompressed. The decoder remains 100% backwards-compatible with version `01` (`0` = none, `1` = Zstandard) and version `02` (whole-payload compression: `0` = none, `1` = raw Deflate, `2` = GZip, `3` = Zstandard, `4` = Brotli). Version `03` uses the same compression IDs for **per-strip embedded compression** inside FICQ (setting `FlagStripCompression = 8` in FICQ flags), so each strip compresses and decompresses in parallel while hot in CPU cache, incompressible strips are automatically stored raw, and `TryGetInfo` reads dimensions without decompressing any strip. The expanded length is checked against the configurable 256 MiB default limit before allocation. The pixel checksum covers decoded pixels, not EXIF bytes.
+EXIF is optional (`length = 0`). Version `00` stores FICQ uncompressed. The decoder remains 100% backwards-compatible with version `01` (`0` = none, `1` = Zstandard) and version `02` (whole-payload compression: `0` = none, `1` = raw Deflate, `2` = GZip, `3` = Zstandard, `4` = Brotli). Version `03` uses **per-strip embedded compression** inside FICQ (setting `FlagStripCompression = 8` in FICQ flags) with compression IDs `0` = none, `3` = Zstandard, `4` = Brotli, and `5` = built-in zero-dependency 4-way Order-0 rANS (Deflate and GZip are retired from v3 encoding and remain decode-only for legacy v2 files). Each strip compresses and decompresses in parallel while hot in CPU cache, incompressible strips are automatically stored raw, `Rans` decodes natively across .NET, C, x86/x64 assembly, and TypeScript/JS with zero external dependencies, and `TryGetInfo` reads dimensions without decompressing any strip. The expanded length is checked against the configurable 256 MiB default limit before allocation. The pixel checksum covers decoded pixels, not EXIF bytes.
 
 ## Benchmarks
 
 ### Outer compression on real images
 
-The span-based `Fic.TryEncode` and `Fic.TryDecode` APIs (FIC v3 per-strip embedded compression) were measured on **500 real images** (1,135.6 megapixels: 100 images each from `Google Photos`, `test2017`, `train2017`, `unlabeled2017`, and `val2017` under seed `20260926`). Deflate and GZip used quality 6, explicit Zstandard used quality 1 at Fast and quality 2 at Default/Max, and Brotli used quality 4. Source decoding, file I/O, and caller-owned output buffer allocation were excluded. Eight independent images ran concurrently; reported times are summed per-image single-threaded codec times. Every output was decoded and compared byte for byte with its input. Measurements used an AMD Ryzen 9 5950X, Windows, and .NET 11.0.1.
+The span-based `Fic.TryEncode` and `Fic.TryDecode` APIs (FIC v3 per-strip embedded compression) were measured on **500 real images** (1,130–1,136 megapixels: 100 images each from `Google Photos`, `test2017`, `train2017`, `unlabeled2017`, and `val2017` under seed `20260926`). Explicit Zstandard used quality 1 at Fast and quality 2 at Default/Max, Brotli used quality 4, and rANS used the built-in zero-dependency 4-way Order-0 encoder. Deflate and GZip were retired from v3 encoding (Zstandard is 5.5× faster at Fast and Brotli is smaller and 2× faster at Default/Max) and remain decode-only for legacy v2 files. Source decoding, file I/O, and caller-owned output buffer allocation were excluded. Eight independent images ran concurrently; reported times are summed per-image single-threaded codec times. Every output was decoded and compared byte for byte with its input. Measurements used an AMD Ryzen 9 5950X, Windows, and .NET 11.0.1.
 
 | FIC effort | Strip codec | Output MB | Saved vs none | Encode s | Decode s | Enc MP/s | Dec MP/s |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Fast | None | 1,031.50 | — | 5.11 | 2.66 | 222.3 | 426.7 |
-| Fast | Deflate | 919.28 | 10.88% | 39.15 | 6.00 | 29.0 | 189.2 |
-| Fast | GZip | 919.56 | 10.85% | 39.37 | 6.13 | 28.8 | 185.2 |
+| Fast | rANS (built-in) | 920.51 | 10.07% | 10.58 | 5.01 | 106.8 | 225.4 |
 | Fast | Zstandard q1 | 925.58 | 10.27% | 7.15 | 3.82 | 158.8 | 297.6 |
 | Fast | Brotli q4 | 923.44 | 10.48% | 18.98 | 9.03 | 59.8 | 125.8 |
 | Default | None | 771.62 | — | 5.58 | 4.96 | 203.3 | 229.2 |
-| Default | Deflate | 738.59 | 4.28% | 31.52 | 7.31 | 36.0 | 155.3 |
-| Default | GZip | 738.74 | 4.26% | 31.53 | 7.38 | 36.0 | 153.9 |
+| Default | rANS (built-in) | 747.95 | 2.24% | 8.89 | 6.08 | 127.1 | 185.7 |
 | Default | Zstandard q2 | 748.80 | 2.96% | 7.45 | 5.38 | 152.4 | 210.9 |
 | Default | Brotli q4 | 733.49 | 4.94% | 16.02 | 9.33 | 70.9 | 121.7 |
 | Max | None | 769.80 | — | 11.56 | 4.97 | 98.3 | 228.6 |
-| Max | Deflate | 735.28 | 4.48% | 64.05 | 7.25 | 17.7 | 156.7 |
-| Max | GZip | 735.30 | 4.48% | 63.73 | 7.32 | 17.8 | 155.1 |
+| Max | rANS (built-in) | 744.46 | 2.47% | 19.03 | 6.16 | 59.4 | 183.4 |
 | Max | Zstandard q2 | 737.92 | 4.14% | 15.19 | 5.55 | 74.8 | 204.5 |
 | Max | Brotli q4 | 731.12 | 5.03% | 31.42 | 9.34 | 36.1 | 121.6 |
 

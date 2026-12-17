@@ -64,28 +64,25 @@
     </section>
 
     <section class="section benchmark" id="outer-compression">
-      <div class="section-heading"><p class="eyebrow">EMBEDDED STRIP COMPRESSION (FIC v3)</p><h2>Choose size or speed</h2><p>FIC v3 embeds Deflate, GZip, Zstandard, and Brotli compression directly per strip inside the strip workers (while remaining 100% backwards-compatible with v0, v1, and v2 decoders). Incompressible strips are automatically stored raw, peak memory is cut in half, and both encode and decode scale across CPU cores. Measured on <strong>500 real images</strong> (1,135.6 megapixels: 100 each from Google Photos and four COCO sets; caller-buffer APIs, byte-for-byte verified):</p></div>
+      <div class="section-heading"><p class="eyebrow">EMBEDDED STRIP COMPRESSION (FIC v3)</p><h2>Choose size or speed</h2><p>FIC v3 embeds <strong>Zstandard</strong>, <strong>Brotli</strong>, and a built-in zero-dependency 4-way <strong>rANS</strong> codec directly per strip inside the strip workers (while remaining 100% backwards-compatible with v0, v1, and v2 decoders, including legacy v2 Deflate and GZip). Incompressible strips are automatically stored raw, peak memory is cut in half, and both encode and decode scale across CPU cores. Measured on <strong>500 real images</strong> (1,130–1,136 megapixels: 100 each from Google Photos and four COCO sets; caller-buffer APIs, byte-for-byte verified):</p></div>
       <div class="table-wrap"><table>
         <thead><tr><th>FIC effort</th><th>Strip codec</th><th>Output MB</th><th>Saved</th><th>Encode s</th><th>Decode s</th><th>Enc MP/s</th><th>Dec MP/s</th></tr></thead>
         <tbody>
           <tr><td>Fast</td><td>None</td><td>1,031.50</td><td>—</td><td>5.11</td><td>2.66</td><td>222.3</td><td>426.7</td></tr>
-          <tr><td>Fast</td><td>Deflate</td><td>919.28</td><td>10.88%</td><td>39.15</td><td>6.00</td><td>29.0</td><td>189.2</td></tr>
-          <tr><td>Fast</td><td>GZip</td><td>919.56</td><td>10.85%</td><td>39.37</td><td>6.13</td><td>28.8</td><td>185.2</td></tr>
+          <tr><td>Fast</td><td>rANS (built-in)</td><td>920.51</td><td>10.07%</td><td>10.58</td><td>5.01</td><td>106.8</td><td>225.4</td></tr>
           <tr><td>Fast</td><td>Zstandard q1</td><td>925.58</td><td>10.27%</td><td>7.15</td><td>3.82</td><td>158.8</td><td>297.6</td></tr>
           <tr><td>Fast</td><td>Brotli q4</td><td>923.44</td><td>10.48%</td><td>18.98</td><td>9.03</td><td>59.8</td><td>125.8</td></tr>
           <tr><td>Default</td><td>None</td><td>771.62</td><td>—</td><td>5.58</td><td>4.96</td><td>203.3</td><td>229.2</td></tr>
-          <tr><td>Default</td><td>Deflate</td><td>738.59</td><td>4.28%</td><td>31.52</td><td>7.31</td><td>36.0</td><td>155.3</td></tr>
-          <tr><td>Default</td><td>GZip</td><td>738.74</td><td>4.26%</td><td>31.53</td><td>7.38</td><td>36.0</td><td>153.9</td></tr>
+          <tr><td>Default</td><td>rANS (built-in)</td><td>747.95</td><td>2.24%</td><td>8.89</td><td>6.08</td><td>127.1</td><td>185.7</td></tr>
           <tr><td>Default</td><td>Zstandard q2</td><td>748.80</td><td>2.96%</td><td>7.45</td><td>5.38</td><td>152.4</td><td>210.9</td></tr>
           <tr><td>Default</td><td>Brotli q4</td><td>733.49</td><td>4.94%</td><td>16.02</td><td>9.33</td><td>70.9</td><td>121.7</td></tr>
           <tr><td>Max</td><td>None</td><td>769.80</td><td>—</td><td>11.56</td><td>4.97</td><td>98.3</td><td>228.6</td></tr>
-          <tr><td>Max</td><td>Deflate</td><td>735.28</td><td>4.48%</td><td>64.05</td><td>7.25</td><td>17.7</td><td>156.7</td></tr>
-          <tr><td>Max</td><td>GZip</td><td>735.30</td><td>4.48%</td><td>63.73</td><td>7.32</td><td>17.8</td><td>155.1</td></tr>
+          <tr><td>Max</td><td>rANS (built-in)</td><td>744.46</td><td>2.47%</td><td>19.03</td><td>6.16</td><td>59.4</td><td>183.4</td></tr>
           <tr><td>Max</td><td>Zstandard q2</td><td>737.92</td><td>4.14%</td><td>15.19</td><td>5.55</td><td>74.8</td><td>204.5</td></tr>
           <tr><td>Max</td><td>Brotli q4</td><td>731.12</td><td>5.03%</td><td>31.42</td><td>9.34</td><td>36.1</td><td>121.6</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">Times are summed per-image single-threaded codec times under an eight-worker workload (source decoding, file I/O, and destination allocation excluded). With 8-thread per-image strip parallelism on 80 large images (688 MP), FIC v3 reaches <strong>866 MP/s</strong> encode / <strong>1,977 MP/s</strong> decode for Fast + Zstd q1 (-11.33%), <strong>871 MP/s</strong> encode / <strong>1,476 MP/s</strong> decode for Default + Zstd q1 (-3.40%), and <strong>478 MP/s</strong> encode / <strong>898 MP/s</strong> decode for Default + Brotli q4 (-5.48%, 6× faster than whole-image Brotli). AMD Ryzen 9 5950X, Windows, .NET 11.0.1. <a href="https://github.com/tedd/Tedd.FIC#outer-compression-on-real-images">Method and full table →</a></p>
+      <p class="caption">Times are summed per-image single-threaded codec times under an eight-worker workload (source decoding, file I/O, and destination allocation excluded). Deflate and GZip were retired from v3 encoding (Zstandard is 5.5× faster at Fast and Brotli is smaller and 2× faster at Default/Max) and remain decode-only for legacy v2 files. The built-in rANS codec requires zero external dependencies and decodes natively in .NET, C, x86/x64 assembly, and TypeScript/JS. With 8-thread per-image strip parallelism on 80 large images (688 MP), FIC v3 reaches <strong>866 MP/s</strong> encode / <strong>1,977 MP/s</strong> decode for Fast + Zstd q1 (-11.33%), <strong>871 MP/s</strong> encode / <strong>1,476 MP/s</strong> decode for Default + Zstd q1 (-3.40%), and <strong>478 MP/s</strong> encode / <strong>898 MP/s</strong> decode for Default + Brotli q4 (-5.48%, 6× faster than whole-image Brotli). AMD Ryzen 9 5950X, Windows, .NET 11.0.1. <a href="https://github.com/tedd/Tedd.FIC#outer-compression-on-real-images">Method and full table →</a></p>
     </section>
 
     <section class="section benchmark" id="benchmark">
@@ -134,11 +131,11 @@ const { pixels, width: w, height: h, channels } = decode(file);
 // Load a .fic file from a URL:
 const response = await fetch('image.fic');
 const loaded = await decodeAsync(new Uint8Array(await response.arrayBuffer()));</code></pre></div>
-      <p class="caption">The package targets .NET 11 RC1 or later. Auto uses no outer compression for Fast, Zstandard quality 2 for Default, and Brotli quality 5 for Max. Explicit Zstandard at Fast effort uses quality 1. Deflate, GZip, Zstandard, and Brotli are available at every effort. The JavaScript module encodes and decodes all four outer compression types without browser compression APIs. Its encoder writes Fast-tier literal strips and stores an uncompressed payload when the requested outer codec does not reduce its size. The <a href="https://github.com/tedd/Tedd.FIC/blob/main/ts/fic.ts">TypeScript source</a> builds the <a href="https://github.com/tedd/Tedd.FIC/blob/main/js/fic.js">JavaScript module</a> and type declarations.</p>
+      <p class="caption">The package targets .NET 10 and .NET 11. Auto uses no compression for Fast, Zstandard quality 2 for Default, and Brotli quality 5 for Max. Explicit Zstandard at Fast effort uses quality 1. Zstandard, Brotli, and built-in zero-dependency rANS are available at every effort in FIC v3 (legacy v2 Deflate and GZip remain supported for decoding). The JavaScript module decodes all FIC v0–v3 formats including native rANS without browser compression APIs. The <a href="https://github.com/tedd/Tedd.FIC/blob/main/ts/fic.ts">TypeScript source</a> builds the <a href="https://github.com/tedd/Tedd.FIC/blob/main/js/fic.js">JavaScript module</a> and type declarations.</p>
       <div class="native-source">
         <h3>Native source</h3>
-        <p><a href="https://github.com/tedd/Tedd.FIC/tree/main/c">C codec</a> — a CMake build with a C API for encoding and decoding. Its encoder writes uncompressed version <code>00</code> files; compressed decoding uses a caller-supplied decompression callback.</p>
-        <p><a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic_x86.asm">32-bit x86 assembly</a> and <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic_x64.asm">64-bit x64 assembly</a> — Windows assembly listings with a shared <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic.h">C interface</a> and <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/build.ps1">build script</a>. Their encoders write uncompressed Fast-tier files; decoding compressed files requires a caller-supplied callback.</p>
+        <p><a href="https://github.com/tedd/Tedd.FIC/tree/main/c">C codec</a> — a CMake build with a C API for encoding and decoding. Its encoder writes uncompressed version <code>00</code> files; v3 <code>Rans</code> decodes natively with zero callbacks, while Zstandard/Brotli and legacy v1/v2 use a caller-supplied decompression callback.</p>
+        <p><a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic_x86.asm">32-bit x86 assembly</a> and <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic_x64.asm">64-bit x64 assembly</a> — Windows assembly listings with a shared <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/fic.h">C interface</a> and <a href="https://github.com/tedd/Tedd.FIC/blob/main/asm/build.ps1">build script</a>. Their encoders write uncompressed Fast-tier files; v3 <code>Rans</code> decodes natively without a callback, while Zstandard/Brotli and legacy v1/v2 use a caller-supplied callback.</p>
       </div>
     </section>
 
@@ -175,8 +172,8 @@ const loaded = await decodeAsync(new Uint8Array(await response.arrayBuffer()));<
     </section>
 
     <section class="section format" id="format">
-      <div class="section-heading"><p class="eyebrow">FILE FORMAT</p><h2>A container with room for metadata</h2><p>Version <code>02</code> records one compression byte, EXIF length, and expanded payload length. Compression byte values are 0 = none, 1 = Deflate, 2 = GZip, 3 = Zstandard, and 4 = Brotli. Raw EXIF TIFF bytes come before the image payload; the pixel stream includes a CRC-32C checksum. Versions <code>00</code> and <code>01</code> remain readable.</p></div>
-      <div class="format-strip" aria-label="FIC version 02 file layout"><div><span>0–3</span><strong>FIC + NUL</strong></div><div><span>4</span><strong>02</strong></div><div><span>5</span><strong>Codec</strong></div><div><span>6–9</span><strong>EXIF length</strong></div><div><span>10–13</span><strong>Raw length</strong></div><div><span>14…</span><strong>EXIF + image</strong></div></div>
+      <div class="section-heading"><p class="eyebrow">FILE FORMAT</p><h2>A container with room for metadata</h2><p>Version <code>03</code> records one compression byte, EXIF length, and expanded payload length, compressing strips individually in parallel while hot in CPU cache. Version <code>03</code> compression byte values are 0 = none, 3 = Zstandard, 4 = Brotli, and 5 = built-in rANS. Raw EXIF TIFF bytes come before the image payload; the pixel stream includes a CRC-32C checksum. Versions <code>00</code>, <code>01</code>, and <code>02</code> (including legacy Deflate and GZip) remain 100% readable.</p></div>
+      <div class="format-strip" aria-label="FIC version 03 file layout"><div><span>0–3</span><strong>FIC + NUL</strong></div><div><span>4</span><strong>03</strong></div><div><span>5</span><strong>Codec</strong></div><div><span>6–9</span><strong>EXIF length</strong></div><div><span>10–13</span><strong>Raw length</strong></div><div><span>14…</span><strong>EXIF + image</strong></div></div>
       <p class="caption">EXIF is preserved as bytes; the library does not interpret its tags. <a href="https://github.com/tedd/Tedd.FIC#container">Read the container specification →</a></p>
     </section>
   </main>

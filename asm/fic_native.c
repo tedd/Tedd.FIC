@@ -458,18 +458,64 @@ static int r0(const uint8_t *data, size_t len, unsigned w, unsigned rows,
     return ok;
 }
 
+static int rans4_decompress(const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len, uint32_t *lut) {
+    if (src_len < 48) return 0;
+    size_t hdr = 32, n4 = dst_len & ~(size_t)3;
+    uint32_t pack_acc = 0, c = 0;
+    int pack_bit = 0;
+    for (unsigned i = 0; i < 256; i++) {
+        if ((src[i >> 3] & (1u << (i & 7))) == 0) continue;
+        while (pack_bit < 12) {
+            if (hdr >= src_len) return 0;
+            pack_acc |= (uint32_t)src[hdr++] << pack_bit;
+            pack_bit += 8;
+        }
+        uint32_t f = (pack_acc & 4095u) + 1u;
+        pack_acc >>= 12;
+        pack_bit -= 12;
+        if (c + f > 4096u) return 0;
+        uint32_t f_base = (f << 20) | i;
+        for (uint32_t j = 0; j < f; j++) lut[c + j] = f_base | (j << 8);
+        c += f;
+    }
+    if (c != 4096u || pack_acc != 0 || hdr + 16 > src_len) return 0;
+    uint32_t s0 = u32(src + hdr), s1 = u32(src + hdr + 4), s2 = u32(src + hdr + 8), s3 = u32(src + hdr + 12);
+    if (s0 < 65536u || s1 < 65536u || s2 < 65536u || s3 < 65536u) return 0;
+    const uint8_t *p = src + hdr + 16, *p_end = src + src_len;
+    for (size_t i = 0; i < n4; i += 4) {
+        uint32_t e0 = lut[s0 & 4095u], e1 = lut[s1 & 4095u], e2 = lut[s2 & 4095u], e3 = lut[s3 & 4095u];
+        dst[i] = (uint8_t)e0; dst[i + 1] = (uint8_t)e1; dst[i + 2] = (uint8_t)e2; dst[i + 3] = (uint8_t)e3;
+        s0 = (e0 >> 20) * (s0 >> 12) + ((e0 >> 8) & 4095u);
+        s1 = (e1 >> 20) * (s1 >> 12) + ((e1 >> 8) & 4095u);
+        s2 = (e2 >> 20) * (s2 >> 12) + ((e2 >> 8) & 4095u);
+        s3 = (e3 >> 20) * (s3 >> 12) + ((e3 >> 8) & 4095u);
+        if (s0 < 65536u) { if (p + 2 > p_end) return 0; s0 = (s0 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s1 < 65536u) { if (p + 2 > p_end) return 0; s1 = (s1 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s2 < 65536u) { if (p + 2 > p_end) return 0; s2 = (s2 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+        if (s3 < 65536u) { if (p + 2 > p_end) return 0; s3 = (s3 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+    }
+    for (size_t i = n4; i < dst_len; i++) {
+        uint32_t e0 = lut[s0 & 4095u];
+        dst[i] = (uint8_t)e0;
+        s0 = (e0 >> 20) * (s0 >> 12) + ((e0 >> 8) & 4095u);
+        if (s0 < 65536u) { if (p + 2 > p_end) return 0; s0 = (s0 << 16) | (uint32_t)p[0] | ((uint32_t)p[1] << 8); p += 2; }
+    }
+    return p == p_end && s0 == 65536u && s1 == 65536u && s2 == 65536u && s3 == 65536u;
+}
+
 /* A null destination asks the callback for the exact expanded length. */
 int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     uint8_t *destination, uint32_t capacity, fic_info *info,
     fic_decompress_fn decompress, void *context) {
-    uint8_t *owned=0; uint32_t *pixels=0; strip *strips=0;
+    uint8_t *owned=0; uint32_t *pixels=0, *ranslut=0; strip *strips=0;
     int ok=0;
     if (info) memset(info,0,sizeof(*info));
     if (!source || !info || length<9 || u32(source)!=0x00434946u) return 0;
     unsigned version=source[4], prefix=0, codec=0, stripcomp=0;
     if (!version) prefix=9;
     else if (version==1 && length>=10 && source[5]<=1) { prefix=10; codec=source[5]?3:0; }
-    else if ((version==2 || version==3) && length>=14 && source[5]<=4) { prefix=14; codec=source[5]; }
+    else if (version==2 && length>=14 && source[5]<=4) { prefix=14; codec=source[5]; }
+    else if (version==3 && length>=14 && (source[5]==0 || (source[5]>=3 && source[5]<=5))) { prefix=14; codec=source[5]; }
     else return 0;
     uint32_t exiflen=u32(source+(version?6:5));
     if (exiflen>MAX_EXIF || exiflen>length-prefix) return 0;
@@ -570,7 +616,11 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
         ok=1;
         goto done;
     }
-    if (stripcomp && !decompress) goto done;
+    if (stripcomp && stripcomp!=5 && !decompress) goto done;
+    if (stripcomp==5) {
+        ranslut=(uint32_t*)malloc(4096*sizeof(uint32_t));
+        if (!ranslut) goto done;
+    }
     if (outputbytes>capacity || outputbytes>UINT32_MAX || w0*h0>SIZE_MAX/sizeof(uint32_t)) goto done;
     uint32_t *target;
     if (ch==4) {
@@ -589,9 +639,15 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
         if (strips[i].rawlen) {
             sbuf=(uint8_t*)malloc(strips[i].rawlen);
             if (!sbuf) goto done;
-            uint32_t actual=strips[i].rawlen;
-            if (!decompress(stripcomp,sp,slen,sbuf,strips[i].rawlen,&actual,context) || actual!=strips[i].rawlen) {
-                free(sbuf); goto done;
+            if (stripcomp==5) {
+                if (!rans4_decompress(sp,slen,sbuf,strips[i].rawlen,ranslut)) {
+                    free(sbuf); goto done;
+                }
+            } else {
+                uint32_t actual=strips[i].rawlen;
+                if (!decompress(stripcomp,sp,slen,sbuf,strips[i].rawlen,&actual,context) || actual!=strips[i].rawlen) {
+                    free(sbuf); goto done;
+                }
             }
             sp=sbuf; slen=strips[i].rawlen;
         }
@@ -629,7 +685,7 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     info->exif=exif; info->exif_length=exiflen;
     ok=1;
 done:
-    free(pixels); free(strips); free(owned);
+    free(pixels); free(strips); free(owned); free(ranslut);
     return ok;
 }
 

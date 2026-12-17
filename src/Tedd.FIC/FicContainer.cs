@@ -57,7 +57,17 @@ internal static class FicContainer
             headerSize = HeaderSize;
             compression = (FicCompression)data[5];
         }
-        else if ((data[4] == 2 || data[4] == 3) && data.Length >= CurrentHeaderSize && data[5] <= (byte)FicCompression.Brotli)
+        else if (data[4] == 2 && data.Length >= CurrentHeaderSize && data[5] <= (byte)FicCompression.Brotli)
+        {
+            headerSize = CurrentHeaderSize;
+            compression = (FicCompression)data[5];
+            uint rawLength = BinaryPrimitives.ReadUInt32LittleEndian(data[10..]);
+            if (rawLength == 0 || rawLength > int.MaxValue) return false;
+            expandedLength = (int)rawLength;
+        }
+        else if (data[4] == 3 && data.Length >= CurrentHeaderSize &&
+                 (data[5] == (byte)FicCompression.None || data[5] == (byte)FicCompression.Zstd ||
+                  data[5] == (byte)FicCompression.Brotli || data[5] == (byte)FicCompression.Rans))
         {
             headerSize = CurrentHeaderSize;
             compression = (FicCompression)data[5];

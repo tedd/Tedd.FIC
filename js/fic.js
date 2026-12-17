@@ -8998,6 +8998,76 @@ function minPayload(codec, w, rows, planes) {
   if (codec === "LITERAL") return Math.ceil(px / 62);
   return Math.ceil(3 * px / MAX_RUN);
 }
+function decompressRans4(src, dstLen) {
+  const srcLen = src.length;
+  if (srcLen < 48) fail("rANS payload");
+  const lut = new Uint32Array(4096);
+  let hdr = 32, packAcc = 0, packBit = 0, c = 0;
+  for (let i2 = 0; i2 < 256; i2++) {
+    if ((src[i2 >>> 3] & 1 << (i2 & 7)) === 0) continue;
+    while (packBit < 12) {
+      if (hdr >= srcLen) fail("rANS payload");
+      packAcc |= src[hdr++] << packBit;
+      packBit += 8;
+    }
+    const f = (packAcc & 4095) + 1;
+    packAcc >>>= 12;
+    packBit -= 12;
+    if (c + f > 4096) fail("rANS payload");
+    const fBase = (f << 20 | i2) >>> 0;
+    for (let j = 0; j < f; j++) lut[c + j] = (fBase | j << 8) >>> 0;
+    c += f;
+  }
+  if (c !== 4096 || packAcc !== 0 || hdr + 16 > srcLen) fail("rANS payload");
+  let s0 = u32(src, hdr), s1 = u32(src, hdr + 4), s2 = u32(src, hdr + 8), s3 = u32(src, hdr + 12);
+  if (s0 < 65536 || s1 < 65536 || s2 < 65536 || s3 < 65536) fail("rANS payload");
+  const dst = new Uint8Array(dstLen);
+  let p = hdr + 16;
+  const n4 = dstLen & ~3;
+  for (let i2 = 0; i2 < n4; i2 += 4) {
+    const e0 = lut[s0 & 4095], e1 = lut[s1 & 4095], e2 = lut[s2 & 4095], e3 = lut[s3 & 4095];
+    dst[i2] = e0 & 255;
+    dst[i2 + 1] = e1 & 255;
+    dst[i2 + 2] = e2 & 255;
+    dst[i2 + 3] = e3 & 255;
+    s0 = (e0 >>> 20) * (s0 >>> 12) + (e0 >>> 8 & 4095) >>> 0;
+    s1 = (e1 >>> 20) * (s1 >>> 12) + (e1 >>> 8 & 4095) >>> 0;
+    s2 = (e2 >>> 20) * (s2 >>> 12) + (e2 >>> 8 & 4095) >>> 0;
+    s3 = (e3 >>> 20) * (s3 >>> 12) + (e3 >>> 8 & 4095) >>> 0;
+    if (s0 < 65536) {
+      if (p + 2 > srcLen) fail("rANS payload");
+      s0 = (s0 << 16 | src[p] | src[p + 1] << 8) >>> 0;
+      p += 2;
+    }
+    if (s1 < 65536) {
+      if (p + 2 > srcLen) fail("rANS payload");
+      s1 = (s1 << 16 | src[p] | src[p + 1] << 8) >>> 0;
+      p += 2;
+    }
+    if (s2 < 65536) {
+      if (p + 2 > srcLen) fail("rANS payload");
+      s2 = (s2 << 16 | src[p] | src[p + 1] << 8) >>> 0;
+      p += 2;
+    }
+    if (s3 < 65536) {
+      if (p + 2 > srcLen) fail("rANS payload");
+      s3 = (s3 << 16 | src[p] | src[p + 1] << 8) >>> 0;
+      p += 2;
+    }
+  }
+  for (let i2 = n4; i2 < dstLen; i2++) {
+    const e0 = lut[s0 & 4095];
+    dst[i2] = e0 & 255;
+    s0 = (e0 >>> 20) * (s0 >>> 12) + (e0 >>> 8 & 4095) >>> 0;
+    if (s0 < 65536) {
+      if (p + 2 > srcLen) fail("rANS payload");
+      s0 = (s0 << 16 | src[p] | src[p + 1] << 8) >>> 0;
+      p += 2;
+    }
+  }
+  if (p !== srcLen || s0 !== 65536 || s1 !== 65536 || s2 !== 65536 || s3 !== 65536) fail("rANS payload");
+  return dst;
+}
 function parse(data2) {
   const d = bytes(data2);
   if (d.length < 9 || String.fromCharCode(...d.subarray(0, 4)) !== "FIC\0") fail("container header");
@@ -9006,7 +9076,7 @@ function parse(data2) {
   const prefix = version >= 2 ? 14 : version ? 10 : 9;
   if (d.length < prefix) fail("container header");
   const compression = version ? d[5] : 0;
-  if (compression > (version >= 2 ? 4 : 1)) fail("compression type");
+  if (version === 3 ? compression !== 0 && compression !== 3 && compression !== 4 && compression !== 5 : compression > (version === 2 ? 4 : 1)) fail("compression type");
   const exifLength = u32(d, version ? 6 : 5);
   if (exifLength > 16 * 1024 * 1024 || exifLength > d.length - prefix) fail("EXIF length");
   const start = prefix + exifLength;
@@ -9447,6 +9517,8 @@ function decode(input) {
         } catch {
           fail("Zstandard payload");
         }
+      } else if (h.stripComp === 5) {
+        src = decompressRans4(comp, s.rawLen);
       } else {
         try {
           src = decompressPayload(comp, h.stripComp, s.rawLen);

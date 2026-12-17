@@ -85,8 +85,8 @@ public class ContainerTests
     [Theory]
     [InlineData(FicEffort.Default, FicCompression.Auto)]
     [InlineData(FicEffort.Max, FicCompression.Auto)]
-    [InlineData(FicEffort.Default, FicCompression.Deflate)]
-    [InlineData(FicEffort.Default, FicCompression.Gzip)]
+    [InlineData(FicEffort.Fast, FicCompression.Rans)]
+    [InlineData(FicEffort.Default, FicCompression.Rans)]
     [InlineData(FicEffort.Default, FicCompression.Zstd)]
     [InlineData(FicEffort.Default, FicCompression.Brotli)]
     public void CompressedContainerRoundTripsAndPreservesExif(FicEffort effort, FicCompression compression)
@@ -192,7 +192,9 @@ public class ContainerTests
         Assert.False(Fic.TryGetInfo([.. encoded, 0], out _));
         foreach (Action<byte[]> corrupt in new Action<byte[]>[]
         {
-            data => data[5] = 5,
+            data => data[5] = 1,
+            data => data[5] = 2,
+            data => data[5] = 6,
             data => data[14] = 0,
         })
         {
@@ -238,13 +240,37 @@ public class ContainerTests
         BinaryPrimitives.WriteUInt32LittleEndian(v2Def.AsSpan(10), (uint)ficq.Length);
         defBytes.CopyTo(v2Def.AsSpan(14));
         Assert.Equal(pixels, Fic.Decode(v2Def, out _, out _, out _));
+
+        // Build legacy v2 whole-image GZip container
+        using var gzMs = new MemoryStream();
+        using (var gs = new System.IO.Compression.GZipStream(gzMs, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+            gs.Write(ficq);
+        byte[] gzBytes = gzMs.ToArray();
+        byte[] v2Gz = new byte[14 + gzBytes.Length];
+        "FIC\0"u8.CopyTo(v2Gz);
+        v2Gz[4] = 2;
+        v2Gz[5] = (byte)FicCompression.Gzip;
+        BinaryPrimitives.WriteUInt32LittleEndian(v2Gz.AsSpan(6), 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(v2Gz.AsSpan(10), (uint)ficq.Length);
+        gzBytes.CopyTo(v2Gz.AsSpan(14));
+        Assert.Equal(pixels, Fic.Decode(v2Gz, out _, out _, out _));
     }
 
     [Theory]
     [InlineData(FicCompression.Deflate)]
     [InlineData(FicCompression.Gzip)]
+    public void LegacyDeflateAndGzipThrowOnEncode(FicCompression codec)
+    {
+        byte[] pixels = MakeGradient(64, 64);
+        Assert.Throws<NotSupportedException>(() => Fic.Encode(pixels, 64, 64, 4, compression: codec));
+        byte[] dst = new byte[64 * 64 * 4 + 1024];
+        Assert.Throws<NotSupportedException>(() => Fic.TryEncode(pixels, 64, 64, 4, dst, out _, compression: codec));
+    }
+
+    [Theory]
     [InlineData(FicCompression.Zstd)]
     [InlineData(FicCompression.Brotli)]
+    [InlineData(FicCompression.Rans)]
     public void RejectsWrongExpandedLength(FicCompression codec)
     {
         byte[] pixels = MakeGradient(128, 128);
@@ -256,10 +282,9 @@ public class ContainerTests
     }
 
     [Theory]
-    [InlineData(FicCompression.Deflate)]
-    [InlineData(FicCompression.Gzip)]
     [InlineData(FicCompression.Zstd)]
     [InlineData(FicCompression.Brotli)]
+    [InlineData(FicCompression.Rans)]
     public void RejectsTrailingCompressedBytes(FicCompression codec)
     {
         byte[] encoded = Fic.Encode(MakeGradient(128, 128), 128, 128, 4, FicEffort.Fast, compression: codec);

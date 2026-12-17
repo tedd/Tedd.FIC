@@ -52,7 +52,7 @@ try {
       const key = `${source[payloadStart + 5]}:${slot}`;
       slots.set(key, (slots.get(key) || 0) + 1);
     }
-    const stem = name.replace(/-(Fast|Default|Max)-(None|Deflate|Gzip|Zstd|Brotli|Auto)\.fic$/, '');
+    const stem = name.replace(/-(Fast|Default|Max)-(None|Deflate|Gzip|Zstd|Brotli|Rans|Auto)\.fic$/, '');
     const expected = readFileSync(join(directory, stem + '.raw'));
     const actual = await decodeAsync(source);
     assert.deepEqual(Buffer.from(actual.pixels), expected, name);
@@ -65,7 +65,7 @@ try {
     }
     decoded++;
   }
-  assert.deepEqual([...compressionTypes].sort(), [0, 1, 2, 3, 4]);
+  assert.deepEqual([...compressionTypes].sort(), [0, 3, 4, 5]);
   const compressed = readdirSync(directory).find(name => name.endsWith('-Zstd.fic') &&
     readFileSync(join(directory, name))[5] === 3);
   assert.ok(compressed);

@@ -20,14 +20,16 @@ public enum FicCompression : byte
 {
     /// <summary>Store the FICQ payload unchanged.</summary>
     None = 0,
-    /// <summary>Raw Deflate.</summary>
+    /// <summary>Raw Deflate (legacy v2 decode-only; not supported for v3 encoding).</summary>
     Deflate = 1,
-    /// <summary>GZip.</summary>
+    /// <summary>GZip (legacy v2 decode-only; not supported for v3 encoding).</summary>
     Gzip = 2,
     /// <summary>Zstandard, quality 1 for Fast effort and 2 otherwise.</summary>
     Zstd = 3,
-    /// <summary>Brotli quality 5.</summary>
+    /// <summary>Brotli quality 4.</summary>
     Brotli = 4,
+    /// <summary>Zero-dependency 4-way Order-0 rANS entropy coding.</summary>
+    Rans = 5,
     /// <summary>Use no outer compression for Fast, Zstandard for Default, or Brotli for Max.</summary>
     Auto = 255,
 }
@@ -98,7 +100,9 @@ public static class Fic
 
     private static void CheckCompression(FicCompression compression)
     {
-        if (compression is not (FicCompression.None or FicCompression.Deflate or FicCompression.Gzip or FicCompression.Zstd or FicCompression.Brotli or FicCompression.Auto))
+        if (compression is FicCompression.Deflate or FicCompression.Gzip)
+            throw new NotSupportedException("Deflate and GZip are only supported for decoding legacy v2 files; use Zstd, Brotli, or Rans for v3 encoding.");
+        if (compression is not (FicCompression.None or FicCompression.Zstd or FicCompression.Brotli or FicCompression.Rans or FicCompression.Auto))
             throw new ArgumentOutOfRangeException(nameof(compression));
     }
 

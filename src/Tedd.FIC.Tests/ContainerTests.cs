@@ -102,7 +102,7 @@ public class ContainerTests
         }
         byte[] exif = [0x49, 0x49, 0x2a, 0, 8, 0, 0, 0];
         byte[] encoded = Fic.Encode(pixels, width, height, 4, effort, exif: exif, compression: compression);
-        Assert.Equal((byte)2, encoded[4]);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)(compression == FicCompression.Auto ? effort == FicEffort.Max ? FicCompression.Brotli : FicCompression.Zstd : compression), encoded[5]);
         Assert.Equal((uint)exif.Length, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(6)));
         Assert.True(BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(10)) > 0);
@@ -133,12 +133,29 @@ public class ContainerTests
         Assert.Equal(explicitNone, automatic);
     }
 
+    private static byte[] MakeGradient(int width, int height)
+    {
+        byte[] pixels = new byte[width * height * 4];
+        var rng = new Random(42);
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            int px = i / 4;
+            int j = rng.Next(-4, 5);
+            pixels[i] = (byte)Math.Clamp(px % width + j, 0, 255);
+            pixels[i + 1] = (byte)Math.Clamp(px / width + j, 0, 255);
+            pixels[i + 2] = (byte)Math.Clamp(((px % width) + (px / width)) / 2 + j, 0, 255);
+            pixels[i + 3] = 255;
+        }
+        return pixels;
+    }
+
     [Fact]
     public void ExplicitZstandardLevelThreeRoundTrips()
     {
-        byte[] pixels = new byte[256 * 256 * 4];
+        byte[] pixels = MakeGradient(256, 256);
         byte[] encoded = Fic.Encode(pixels, 256, 256, 4, FicEffort.Fast,
             compression: FicCompression.Zstd, zstdLevel: 3);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)3, encoded[5]);
         Assert.Equal(pixels, Fic.Decode(encoded, out _, out _, out _));
         byte[] buffer = new byte[encoded.Length];
@@ -156,7 +173,7 @@ public class ContainerTests
         byte[] legacy = Fic.Encode(pixels, 1, 1, 3, FicEffort.Fast, compression: FicCompression.None);
         byte[] encoded = Fic.Encode(pixels, 1, 1, 3, FicEffort.Fast, compression: FicCompression.Zstd);
         Assert.Equal((byte)0, legacy[4]);
-        Assert.Equal((byte)2, encoded[4]);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)0, encoded[5]);
         Assert.Equal(legacy.AsSpan(9).ToArray(), encoded.AsSpan(14).ToArray());
         Assert.Equal(pixels, Fic.Decode(encoded, out _, out _, out _));
@@ -165,8 +182,9 @@ public class ContainerTests
     [Fact]
     public void RejectsCorruptOrOversizedZstdPayload()
     {
-        byte[] pixels = new byte[512 * 512 * 4];
+        byte[] pixels = MakeGradient(512, 512);
         byte[] encoded = Fic.Encode(pixels, 512, 512, 4, FicEffort.Fast, compression: FicCompression.Zstd);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)3, encoded[5]);
         Assert.False(Fic.TryGetInfo(encoded, out _, maxCompressedPayloadBytes: 16));
         Assert.False(Fic.TryDecode(encoded, pixels, out _, maxCompressedPayloadBytes: 16));
@@ -187,18 +205,39 @@ public class ContainerTests
     }
 
     [Fact]
-    public void ReadsVersionOneZstandardFiles()
+    public void ReadsVersionOneAndVersionTwoCompressedFiles()
     {
-        byte[] pixels = new byte[128 * 128 * 4];
-        byte[] current = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, compression: FicCompression.Zstd);
-        Assert.Equal((byte)3, current[5]);
-        byte[] older = new byte[current.Length - 4];
-        "FIC\0"u8.CopyTo(older);
-        older[4] = 1;
-        older[5] = 1;
-        current.AsSpan(6, 4).CopyTo(older.AsSpan(6));
-        current.AsSpan(14).CopyTo(older.AsSpan(10));
-        Assert.Equal(pixels, Fic.Decode(older, out _, out _, out _));
+        byte[] pixels = MakeGradient(128, 128);
+        byte[] raw = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, compression: FicCompression.None);
+        ReadOnlySpan<byte> ficq = raw.AsSpan(9);
+
+        // Build legacy v2 whole-image Brotli container
+        byte[] brBuf = new byte[ficq.Length + 64];
+        Assert.True(System.IO.Compression.BrotliEncoder.TryCompress(ficq, brBuf, out int brLen, 4, 22));
+        byte[] v2 = new byte[14 + brLen];
+        "FIC\0"u8.CopyTo(v2);
+        v2[4] = 2;
+        v2[5] = (byte)FicCompression.Brotli;
+        BinaryPrimitives.WriteUInt32LittleEndian(v2.AsSpan(6), 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(v2.AsSpan(10), (uint)ficq.Length);
+        brBuf.AsSpan(0, brLen).CopyTo(v2.AsSpan(14));
+        Assert.True(Fic.TryGetInfo(v2, out var v2Info));
+        Assert.Equal((128, 128, 4), (v2Info.Width, v2Info.Height, v2Info.Channels));
+        Assert.Equal(pixels, Fic.Decode(v2, out _, out _, out _));
+
+        // Build legacy v2 whole-image Deflate container
+        using var ms = new MemoryStream();
+        using (var ds = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+            ds.Write(ficq);
+        byte[] defBytes = ms.ToArray();
+        byte[] v2Def = new byte[14 + defBytes.Length];
+        "FIC\0"u8.CopyTo(v2Def);
+        v2Def[4] = 2;
+        v2Def[5] = (byte)FicCompression.Deflate;
+        BinaryPrimitives.WriteUInt32LittleEndian(v2Def.AsSpan(6), 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(v2Def.AsSpan(10), (uint)ficq.Length);
+        defBytes.CopyTo(v2Def.AsSpan(14));
+        Assert.Equal(pixels, Fic.Decode(v2Def, out _, out _, out _));
     }
 
     [Theory]
@@ -208,8 +247,9 @@ public class ContainerTests
     [InlineData(FicCompression.Brotli)]
     public void RejectsWrongExpandedLength(FicCompression codec)
     {
-        byte[] pixels = new byte[128 * 128 * 4];
+        byte[] pixels = MakeGradient(128, 128);
         byte[] encoded = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, compression: codec);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)codec, encoded[5]);
         BinaryPrimitives.WriteUInt32LittleEndian(encoded.AsSpan(10), 1);
         Assert.False(Fic.TryGetInfo(encoded, out _));
@@ -222,7 +262,8 @@ public class ContainerTests
     [InlineData(FicCompression.Brotli)]
     public void RejectsTrailingCompressedBytes(FicCompression codec)
     {
-        byte[] encoded = Fic.Encode(new byte[128 * 128 * 4], 128, 128, 4, FicEffort.Fast, compression: codec);
+        byte[] encoded = Fic.Encode(MakeGradient(128, 128), 128, 128, 4, FicEffort.Fast, compression: codec);
+        Assert.Equal((byte)3, encoded[4]);
         Assert.Equal((byte)codec, encoded[5]);
         Assert.False(Fic.TryGetInfo([.. encoded, 0], out _));
     }

@@ -85,6 +85,15 @@ foreach (int pattern in Enumerable.Range(0, 8))
 }
 {
     var pixels = new byte[128 * 128 * 4];
+    var prng = new Random(7);
+    for (int i = 0; i < pixels.Length; i += 4)
+    {
+        int px = i / 4;
+        pixels[i] = (byte)((px % 128) + prng.Next(8));
+        pixels[i + 1] = (byte)((px / 128) + prng.Next(8));
+        pixels[i + 2] = (byte)(((px % 128) ^ (px / 128)) & 255);
+        pixels[i + 3] = 255;
+    }
     var exif = new byte[] { 0x49, 0x49, 0x2a, 0, 8, 0, 0, 0 };
     byte[] v0 = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, exif: exif, compression: FicCompression.None);
     Check(v0, pixels, exif);
@@ -102,8 +111,22 @@ foreach (int pattern in Enumerable.Range(0, 8))
     BitConverter.TryWriteBytes(v2.AsSpan(10, 4), v0.Length - 9 - exif.Length);
     v0.AsSpan(9).CopyTo(v2.AsSpan(14));
     Check(v2, pixels, exif);
-    byte[] z2 = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, exif: exif, compression: FicCompression.Zstd);
-    if (z2[4] != 2 || z2[5] != 3) throw new Exception("Expected compressed Zstandard fixture");
+    byte[] z3 = Fic.Encode(pixels, 128, 128, 4, FicEffort.Fast, exif: exif, compression: FicCompression.Zstd);
+    if (z3[4] != 3 || z3[5] != 3) throw new Exception("Expected compressed v3 Zstandard fixture");
+    Check(z3, pixels, exif);
+    ReadOnlySpan<byte> rawFicq = v0.AsSpan(9 + exif.Length);
+    byte[] zstdBuf = new byte[rawFicq.Length + 64];
+    if (!System.IO.Compression.ZstandardEncoder.TryCompress(rawFicq, zstdBuf, out int zstdLen, 1, 0))
+        throw new Exception("Zstd compression failed");
+    byte[] z2 = new byte[14 + exif.Length + zstdLen];
+    v0.AsSpan(0, 4).CopyTo(z2);
+    z2[4] = 2;
+    z2[5] = 3;
+    BitConverter.TryWriteBytes(z2.AsSpan(6, 4), exif.Length);
+    BitConverter.TryWriteBytes(z2.AsSpan(10, 4), rawFicq.Length);
+    exif.CopyTo(z2.AsSpan(14));
+    zstdBuf.AsSpan(0, zstdLen).CopyTo(z2.AsSpan(14 + exif.Length));
+    Check(z2, pixels, exif);
     byte[] z1 = new byte[z2.Length - 4];
     z2.AsSpan(0, 4).CopyTo(z1);
     z1[4] = 1;
@@ -112,7 +135,7 @@ foreach (int pattern in Enumerable.Range(0, 8))
     z2.AsSpan(14).CopyTo(z1.AsSpan(10));
     Check(z1, pixels, exif);
     var fuzz = new Random(20260926);
-    foreach (byte[] source in new[] { v0, v1, v2, z1, z2 })
+    foreach (byte[] source in new[] { v0, v1, v2, z1, z2, z3 })
     for (int attempt = 0; attempt < 40; attempt++)
     {
         byte[] changed = (byte[])source.Clone();

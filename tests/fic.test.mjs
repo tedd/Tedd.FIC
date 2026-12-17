@@ -59,8 +59,8 @@ try {
     assert.deepEqual(Buffer.from(decode(source).pixels), expected, name);
     assert.equal(getInfo(source).width, 128);
     if (!name.endsWith('-None.fic')) {
-      assert.equal(source[4], name.endsWith('-Fast-Auto.fic') ? 0 : 2);
-      if (source[4] === 2) compressionTypes.add(source[5]);
+      assert.equal(source[4], name.endsWith('-Fast-Auto.fic') ? 0 : 3);
+      if (source[4] === 3) compressionTypes.add(source[5]);
       assert.deepEqual(Buffer.from(actual.exif), Buffer.from([73, 73, 42, 0]));
     }
     decoded++;
@@ -69,7 +69,7 @@ try {
   const compressed = readdirSync(directory).find(name => name.endsWith('-Zstd.fic') &&
     readFileSync(join(directory, name))[5] === 3);
   assert.ok(compressed);
-  assert.throws(() => decode(Buffer.concat([readFileSync(join(directory, compressed)), Buffer.of(0)])), /trailing bytes/);
+  assert.throws(() => decode(Buffer.concat([readFileSync(join(directory, compressed)), Buffer.of(0)])), /trailing bytes|payload length/);
   const oversized = Uint8Array.from([70, 73, 67, 0, 1, 1, 0, 0, 0, 0,
     0x28, 0xb5, 0x2f, 0xfd, 0xa0, 0, 0, 0xc0, 0x12]);
   assert.throws(() => getInfo(oversized), /content size/);

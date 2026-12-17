@@ -9002,18 +9002,19 @@ function parse(data2) {
   const d = bytes(data2);
   if (d.length < 9 || String.fromCharCode(...d.subarray(0, 4)) !== "FIC\0") fail("container header");
   const version = d[4];
-  if (version > 2) fail("container version");
-  const prefix = version === 2 ? 14 : version ? 10 : 9;
+  if (version > 3) fail("container version");
+  const prefix = version >= 2 ? 14 : version ? 10 : 9;
   if (d.length < prefix) fail("container header");
   const compression = version ? d[5] : 0;
-  if (compression > (version === 2 ? 4 : 1)) fail("compression type");
+  if (compression > (version >= 2 ? 4 : 1)) fail("compression type");
   const exifLength = u32(d, version ? 6 : 5);
   if (exifLength > 16 * 1024 * 1024 || exifLength > d.length - prefix) fail("EXIF length");
   const start = prefix + exifLength;
   let q = d.subarray(start);
-  const expandedLength = version === 2 ? u32(d, 10) : 0;
-  if (version === 2 && (!expandedLength || expandedLength > MAX_EXPANDED)) fail("payload length");
-  if (version === 2 && compression === 0 && q.length !== expandedLength) fail("payload length");
+  const expandedLength = version >= 2 ? u32(d, 10) : 0;
+  if (version >= 2 && (!expandedLength || expandedLength > MAX_EXPANDED)) fail("payload length");
+  if (version >= 2 && compression === 0 && q.length !== expandedLength) fail("payload length");
+  const stripComp = version === 3 ? compression : 0;
   if (version === 1 && compression === 1 || version === 2 && compression === 3) {
     const expected = zstdContentSize(q);
     if (version === 2 && expected !== expandedLength) fail("payload length");
@@ -9039,7 +9040,7 @@ function parse(data2) {
   if (state.pos >= end) fail("flags");
   const flags = q[state.pos++];
   const channels = flags & 1 ? 4 : 3, planes = flags & 2 ? 4 : 3;
-  if (flags & ~7 || planes === 4 && channels !== 4 || flags & 4 && tier !== 1) fail("flags");
+  if (flags & ~15 || planes === 4 && channels !== 4 || flags & 4 && tier !== 1 || Boolean(flags & 8) !== Boolean(stripComp)) fail("flags");
   const rows = varint(q, state, end);
   if (rows < Math.min(height, Math.ceil(4096 / width)) || rows > height) fail("strip height");
   let palette = null, shorts = null;
@@ -9061,13 +9062,31 @@ function parse(data2) {
   const count = Math.ceil(height / rows);
   if (count > (end - state.pos) / 2) fail("strip table");
   const strips = [];
+  let expandedTotal = headerLength + 4;
   for (let i2 = 0; i2 < count; i2++) {
-    const entry = varint(q, state, end), len = Math.floor(entry / 8), slot = entry & 7;
+    const entry = varint(q, state, end), slot = entry & 7;
     const codec = (tier === 0 ? ["NFOR", "F0C", "GW", "LITERAL"] : ["R0", "GW", "GM", "PAL", "LITERAL"])[slot];
     const stripRows = Math.min(rows, height - i2 * rows);
-    if (!codec || codec === "PAL" && !palette || ["NFOR", "F0C", "R0"].includes(codec) && (width < 16 || width > 65536) || len < minPayload(codec, width, stripRows, planes)) fail("strip table entry");
-    strips.push({ codec, len, rows: stripRows, offset: 0 });
+    let len, rawLen;
+    if (stripComp) {
+      len = Math.floor(entry / 16);
+      if (entry & 8) {
+        rawLen = varint(q, state, end);
+        if (!rawLen || !len) fail("strip table entry");
+      } else {
+        rawLen = 0;
+      }
+      expandedTotal += rawLen || len;
+      if (expandedTotal > MAX_EXPANDED) fail("payload length");
+    } else {
+      len = Math.floor(entry / 8);
+      rawLen = 0;
+    }
+    const checkLen = rawLen || len;
+    if (!codec || codec === "PAL" && !palette || ["NFOR", "F0C", "R0"].includes(codec) && (width < 16 || width > 65536) || checkLen < minPayload(codec, width, stripRows, planes)) fail("strip table entry");
+    strips.push({ codec, len, rawLen, rows: stripRows, offset: 0 });
   }
+  if (stripComp && expandedTotal !== expandedLength) fail("payload length");
   let offset = state.pos;
   for (const strip of strips) {
     strip.offset = offset;
@@ -9087,6 +9106,7 @@ function parse(data2) {
     strips,
     palette,
     shorts,
+    stripComp,
     headerLength,
     storedCrc: u32(q, end),
     exif: d.subarray(prefix, start)
@@ -9416,12 +9436,34 @@ function decode(input) {
   for (let i2 = 0; i2 < h.strips.length; i2++) {
     const s = h.strips[i2], n = h.width * s.rows;
     const out = pixels.subarray(i2 * h.rows * h.width, i2 * h.rows * h.width + n);
-    if (s.codec === "LITERAL") decodeLiteral(h.q, s.offset, s.len, n, h.channels, out);
-    else if (s.codec === "GW" || s.codec === "GM") decodeQp(h.q, s.offset, s.len, n, h.width, h.channels, s.codec === "GM", out);
-    else if (s.codec === "PAL") decodePalette(h.q, s.offset, s.len, n, h.width, h.palette, h.shorts, out);
-    else if (s.codec === "NFOR") decodeNfor(h.q, s.offset, s.len, h.width, s.rows, h.planes, out);
-    else if (s.codec === "F0C") decodeF0c(h.q, s.offset, s.len, h.width, s.rows, h.planes, out);
-    else decodeR0(h.q, s.offset, s.len, h.width, s.rows, h.planes, out);
+    let src = h.q, off = s.offset, len = s.len;
+    if (s.rawLen) {
+      const comp = h.q.subarray(s.offset, s.offset + s.len);
+      if (h.stripComp === 3) {
+        const expected = zstdContentSize(comp);
+        if (expected !== s.rawLen) fail("Zstandard content size");
+        try {
+          src = decompressZstd(comp);
+        } catch {
+          fail("Zstandard payload");
+        }
+      } else {
+        try {
+          src = decompressPayload(comp, h.stripComp, s.rawLen);
+        } catch {
+          fail("compressed payload");
+        }
+      }
+      if (src.length !== s.rawLen) fail("payload length");
+      off = 0;
+      len = s.rawLen;
+    }
+    if (s.codec === "LITERAL") decodeLiteral(src, off, len, n, h.channels, out);
+    else if (s.codec === "GW" || s.codec === "GM") decodeQp(src, off, len, n, h.width, h.channels, s.codec === "GM", out);
+    else if (s.codec === "PAL") decodePalette(src, off, len, n, h.width, h.palette, h.shorts, out);
+    else if (s.codec === "NFOR") decodeNfor(src, off, len, h.width, s.rows, h.planes, out);
+    else if (s.codec === "F0C") decodeF0c(src, off, len, h.width, s.rows, h.planes, out);
+    else decodeR0(src, off, len, h.width, s.rows, h.planes, out);
   }
   const result = pixelBytes(pixels, h.channels);
   let crc2 = crc32c(h.q, 0, h.headerLength);

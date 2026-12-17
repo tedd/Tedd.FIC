@@ -18,7 +18,7 @@
 
 typedef struct reader { const uint8_t *p, *end; int error; } reader;
 typedef struct bits { const uint8_t *p; uint64_t used, size; int error; } bits;
-typedef struct strip { uint32_t len, slot, rows; } strip;
+typedef struct strip { uint32_t len, rawlen, slot, rows; } strip;
 
 static uint32_t u32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
@@ -466,30 +466,35 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     int ok=0;
     if (info) memset(info,0,sizeof(*info));
     if (!source || !info || length<9 || u32(source)!=0x00434946u) return 0;
-    unsigned version=source[4], prefix=0, codec=0;
+    unsigned version=source[4], prefix=0, codec=0, stripcomp=0;
     if (!version) prefix=9;
     else if (version==1 && length>=10 && source[5]<=1) { prefix=10; codec=source[5]?3:0; }
-    else if (version==2 && length>=14 && source[5]<=4) { prefix=14; codec=source[5]; }
+    else if ((version==2 || version==3) && length>=14 && source[5]<=4) { prefix=14; codec=source[5]; }
     else return 0;
     uint32_t exiflen=u32(source+(version?6:5));
     if (exiflen>MAX_EXIF || exiflen>length-prefix) return 0;
     const uint8_t *exif=source+prefix, *q=exif+exiflen;
     uint32_t qlen=length-prefix-exiflen;
-    if (version==2) {
-        uint32_t expected=u32(source+10);
+    uint32_t expected=0;
+    if (version>=2) {
+        expected=u32(source+10);
         if (!expected || expected>MAX_EXPANDED) return 0;
         if (!codec && qlen!=expected) return 0;
     }
     if (codec) {
-        if (!decompress) return 0;
-        uint32_t expanded=version==2?u32(source+10):0;
-        if (version==1 && (!decompress(codec,q,qlen,0,0,&expanded,context) ||
-            !expanded || expanded>MAX_EXPANDED)) return 0;
-        owned=(uint8_t*)malloc(expanded);
-        if (!owned) return 0;
-        uint32_t actual=expanded;
-        if (!decompress(codec,q,qlen,owned,expanded,&actual,context) || actual!=expanded) goto done;
-        q=owned; qlen=expanded;
+        if (version==3) {
+            stripcomp=codec;
+        } else {
+            if (!decompress) return 0;
+            uint32_t expanded=version==2?expected:0;
+            if (version==1 && (!decompress(codec,q,qlen,0,0,&expanded,context) ||
+                !expanded || expanded>MAX_EXPANDED)) return 0;
+            owned=(uint8_t*)malloc(expanded);
+            if (!owned) return 0;
+            uint32_t actual=expanded;
+            if (!decompress(codec,q,qlen,owned,expanded,&actual,context) || actual!=expanded) goto done;
+            q=owned; qlen=expanded;
+        }
     }
     if (qlen<12 || u32(q)!=0x51434946u || q[4]!=2 || q[5]>1) goto done;
     unsigned tier=q[5];
@@ -498,7 +503,8 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     if (head.error || w0<1 || h0<1 || w0>MAX_DIM || h0>MAX_DIM ||
         w0*h0>MAX_PIXELS || head.p==head.end) goto done;
     unsigned w=(unsigned)w0, h=(unsigned)h0, flags=readbyte(&head);
-    if (flags&~7u || ((flags&2u) && !(flags&1u)) || ((flags&4u) && tier!=1)) goto done;
+    if ((flags&~15u) || ((flags&2u) && !(flags&1u)) || ((flags&4u) && tier!=1) ||
+        (((flags&8u)!=0) != (stripcomp!=0))) goto done;
     unsigned ch=(flags&1)?4:3, planes=(flags&2)?4:3;
     uint64_t rows0=varint(&head);
     unsigned minrows=(unsigned)((4096u+w-1)/w);
@@ -522,22 +528,40 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     if (n>(size_t)(head.end-head.p)/2) goto done;
     strips=(strip*)calloc(n,sizeof(strip));
     if (!strips) goto done;
-    uint64_t total=0;
+    uint64_t total=0, exptotal=(uint64_t)headerlen+4u;
     for (unsigned i=0;i<n;i++) {
-        uint64_t entry=varint(&head), slen=entry>>3;
+        uint64_t entry=varint(&head), slen, rawlen;
         unsigned slot=(unsigned)(entry&7);
-        if (head.error || entry==UINT64_MAX || slen>UINT32_MAX ||
-            (tier==0?slot>3:slot>4) || (tier==1 && slot==3 && !k)) goto done;
+        if (head.error || entry==UINT64_MAX || (tier==0?slot>3:slot>4) || (tier==1 && slot==3 && !k)) goto done;
         if ((tier==0 && slot<2) || (tier==1 && slot==0))
             if (w<16 || w>65536) goto done;
+        if (stripcomp) {
+            slen=entry>>4;
+            if (entry&8u) {
+                rawlen=varint(&head);
+                if (head.error || rawlen==UINT64_MAX || !rawlen || !slen || rawlen>UINT32_MAX) goto done;
+                strips[i].rawlen=(uint32_t)rawlen;
+            } else {
+                rawlen=slen;
+                strips[i].rawlen=0;
+            }
+            exptotal+=rawlen;
+            if (exptotal>MAX_EXPANDED) goto done;
+        } else {
+            slen=entry>>3;
+            rawlen=slen;
+            strips[i].rawlen=0;
+        }
+        if (slen>UINT32_MAX) goto done;
         unsigned srows=h-i*rows<rows?h-i*rows:rows;
         uint64_t px=(uint64_t)w*srows;
         if ((tier==0 && slot==3) || (tier==1 && slot==4))
-            if (slen<(px+61)/62) goto done;
+            if (rawlen<(px+61)/62) goto done;
         strips[i].len=(uint32_t)slen; strips[i].slot=slot; strips[i].rows=srows;
         total+=slen;
     }
     if (total!=(uint64_t)(head.end-head.p)) goto done;
+    if (stripcomp && exptotal!=expected) goto done;
     uint64_t outputbytes=w0*h0*ch;
     if (!destination) {
         if (capacity) goto done;
@@ -546,6 +570,7 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
         ok=1;
         goto done;
     }
+    if (stripcomp && !decompress) goto done;
     if (outputbytes>capacity || outputbytes>UINT32_MAX || w0*h0>SIZE_MAX/sizeof(uint32_t)) goto done;
     uint32_t *target;
     if (ch==4) {
@@ -558,21 +583,34 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
     const uint8_t *payload=head.p;
     size_t offset=0, pos=0;
     for (unsigned i=0;i<n;i++) {
-        reader sr={payload+offset,payload+offset+strips[i].len,0};
+        const uint8_t *sp=payload+offset;
+        uint32_t slen=strips[i].len;
+        uint8_t *sbuf=0;
+        if (strips[i].rawlen) {
+            sbuf=(uint8_t*)malloc(strips[i].rawlen);
+            if (!sbuf) goto done;
+            uint32_t actual=strips[i].rawlen;
+            if (!decompress(stripcomp,sp,slen,sbuf,strips[i].rawlen,&actual,context) || actual!=strips[i].rawlen) {
+                free(sbuf); goto done;
+            }
+            sp=sbuf; slen=strips[i].rawlen;
+        }
+        reader sr={sp,sp+slen,0};
         size_t count=(size_t)w*strips[i].rows;
         unsigned slot=strips[i].slot;
         int decoded=0;
         if ((tier==0 && slot==3) || (tier==1 && slot==4))
             decoded=literal(&sr,target+pos,count,ch);
         else if (tier==0 && slot==0)
-            decoded=nfor(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
+            decoded=nfor(sp,slen,w,strips[i].rows,planes,target+pos);
         else if (tier==0 && slot==1)
-            decoded=f0c(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
+            decoded=f0c(sp,slen,w,strips[i].rows,planes,target+pos);
         else if (tier==1 && slot==0)
-            decoded=r0(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
+            decoded=r0(sp,slen,w,strips[i].rows,planes,target+pos);
         else if (tier==1 && slot==3)
             decoded=palette(&sr,target+pos,count,w,palettecolours,k,shorts);
         else decoded=qpmode(&sr,target+pos,count,w,ch,tier==1 && slot==2);
+        free(sbuf);
         if (!decoded) goto done;
         offset+=strips[i].len; pos+=count;
     }

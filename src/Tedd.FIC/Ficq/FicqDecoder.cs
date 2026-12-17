@@ -7,10 +7,11 @@ internal static unsafe class FicqDecoder
 {
     /// <summary>Validates the payload and decodes its strips into the caller's buffer.</summary>
     /// <remarks>Sets info once the header and destination are valid, even if a later strip or checksum fails.</remarks>
-    public static bool TryDecode(ReadOnlySpan<byte> data, Span<byte> dst, int threads, bool verifyCrc, out FicImageInfo info, bool simd = true)
+    public static bool TryDecode(ReadOnlySpan<byte> data, Span<byte> dst, int threads, bool verifyCrc, out FicImageInfo info, bool simd = true,
+        FicCompression stripCompression = FicCompression.None, int maxCompressedPayloadBytes = Fic.DefaultMaxCompressedPayloadBytes, int expectedExpandedLength = 0)
     {
         info = default;
-        using var hd = FicqHeader.TryParse(data);
+        using var hd = FicqHeader.TryParse(data, stripCompression, maxCompressedPayloadBytes, expectedExpandedLength);
         if (hd == null || dst.Length < hd.OutputBytes) return false;
         info = new FicImageInfo(hd.W, hd.H, hd.Ch, hd.Tier == Ficq.TierFast ? FicTier.Fast : FicTier.Compact);
         return TryDecode(data, hd, dst, threads, verifyCrc, simd);
@@ -61,27 +62,58 @@ internal static unsafe class FicqDecoder
         long outLen = r * stride;
         byte* sd = dst + (long)i * hd.Rows * stride;
         int off = hd.Off[i], len = hd.Len[i];
+        int rawLen = hd.RawLen.Length > 0 ? hd.RawLen[i] : 0;
         var c = hd.Codec[i];
-        bool ok;
+        byte[]? decompBuf = null;
+        try
+        {
+            byte* stripPtr = data + off;
+            long stripAvail = dataLen - off;
+            int stripLen = len;
+            if (rawLen > 0)
+            {
+                decompBuf = ArrayPool<byte>.Shared.Rent(rawLen + Ficq.Padding);
+                if (!OuterCompression.TryDecompress(new ReadOnlySpan<byte>(data + off, len), decompBuf.AsSpan(0, rawLen), hd.StripCompression, out int dw) || dw != rawLen)
+                    return false;
+                decompBuf.AsSpan(rawLen, Ficq.Padding).Clear();
+                stripLen = rawLen;
+                stripAvail = rawLen + Ficq.Padding;
+                fixed (byte* dbp = decompBuf)
+                {
+                    bool okComp = DecodeStripBody(hd, c, dbp, stripLen, stripAvail, w, r, ch, stride, outLen, sd, simd);
+                    if (okComp && verifyCrc) crc = Crc32C.Compute(new ReadOnlySpan<byte>(sd, (int)outLen));
+                    return okComp;
+                }
+            }
+            bool ok = DecodeStripBody(hd, c, stripPtr, stripLen, stripAvail, w, r, ch, stride, outLen, sd, simd);
+            if (ok && verifyCrc) crc = Crc32C.Compute(new ReadOnlySpan<byte>(sd, (int)outLen));
+            return ok;
+        }
+        finally
+        {
+            if (decompBuf != null) ArrayPool<byte>.Shared.Return(decompBuf);
+        }
+    }
+
+    private static bool DecodeStripBody(FicqHeader hd, StripCodec c, byte* ptr, int len, long avail, int w, int r, int ch, long stride, long outLen, byte* sd, bool simd)
+    {
         switch (c)
         {
             case StripCodec.R0:
-                ok = R0Decoder.Local.Decode(data + off, len, dataLen - off, w, r, ch, hd.P, sd, simd);
-                break;
+                return R0Decoder.Local.Decode(ptr, len, avail, w, r, ch, hd.P, sd, simd);
             case StripCodec.NFor:
             case StripCodec.F0C:
-                ok = BlkCodec.Decode(c, data + off, len, dataLen - off, sd, stride, w, r, ch, hd.P, simd);
-                break;
+                return BlkCodec.Decode(c, ptr, len, avail, sd, stride, w, r, ch, hd.P, simd);
             case StripCodec.GW:
             case StripCodec.GM:
             case StripCodec.Pal:
             case StripCodec.Literal:
             {
                 var outSpan = new Span<byte>(sd, (int)outLen);
-                if (off + (long)len + Ficq.Padding <= dataLen)
+                if ((long)len + Ficq.Padding <= avail)
                 {
-                    var src = new ReadOnlySpan<byte>(data, off + len + Ficq.Padding);
-                    ok = ByteMode(c, src, off, outSpan, w, r, ch, hd.Palette, simd);
+                    var src = new ReadOnlySpan<byte>(ptr, len + Ficq.Padding);
+                    return ByteMode(c, src, 0, outSpan, w, r, ch, hd.Palette, simd);
                 }
                 else
                 {
@@ -89,20 +121,17 @@ internal static unsafe class FicqDecoder
                     byte[] pad = ArrayPool<byte>.Shared.Rent(len + Ficq.Padding);
                     try
                     {
-                        new ReadOnlySpan<byte>(data + off, len).CopyTo(pad);
+                        new ReadOnlySpan<byte>(ptr, len).CopyTo(pad);
                         pad.AsSpan(len, Ficq.Padding).Clear();
                         var src = new ReadOnlySpan<byte>(pad, 0, len + Ficq.Padding);
-                        ok = ByteMode(c, src, 0, outSpan, w, r, ch, hd.Palette, simd);
+                        return ByteMode(c, src, 0, outSpan, w, r, ch, hd.Palette, simd);
                     }
                     finally { ArrayPool<byte>.Shared.Return(pad); }
                 }
-                break;
             }
             default:
                 return false;
         }
-        if (ok && verifyCrc) crc = Crc32C.Compute(new ReadOnlySpan<byte>(sd, (int)outLen));
-        return ok;
     }
 
     /// <summary>Dispatches a byte-mode strip with readable padding after its payload.</summary>

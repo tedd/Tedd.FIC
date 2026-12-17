@@ -34,7 +34,7 @@ internal static class Ficq
     public const int CrcSize = 4;
     public const int MaxPaletteColours = 192, PaletteClasses = 10;
 
-    public const int FlagRgba = 1, FlagAlphaPlane = 2, FlagPalette = 4;
+    public const int FlagRgba = 1, FlagAlphaPlane = 2, FlagPalette = 4, FlagStripCompression = 8;
 
     public const long MaxOutputPerStreamByte = MaxRun * 4 / 3 + 1;
 
@@ -64,6 +64,10 @@ internal static class Ficq
 
     /// <summary>Packs a payload length and codec slot into one strip-table entry.</summary>
     public static long TableEntry(int len, int slot) => (long)len << SlotBits | (uint)slot;
+
+    /// <summary>Packs a stored strip length, per-strip compression bit, and codec slot into one strip-table entry.</summary>
+    public static long CompressedTableEntry(int storedLen, int slot, bool compressed) =>
+        ((long)storedLen << 4) | (compressed ? 8L : 0L) | (uint)slot;
 
     /// <summary>Minimum bytes a valid strip of the selected codec needs to represent its pixels.</summary>
     /// <remarks>The parser uses this bound to reject a claimed output too large for the available payload.</remarks>
@@ -134,7 +138,7 @@ internal static class Ficq
     }
 
     /// <summary>Writes the FICQ image header, including an optional palette, and returns its byte count.</summary>
-    public static int WriteHeader(Span<byte> d, int tier, int w, int h, int ch, int P, int rows, uint[]? palette, byte[]? shorts)
+    public static int WriteHeader(Span<byte> d, int tier, int w, int h, int ch, int P, int rows, uint[]? palette, byte[]? shorts, bool stripCompressed = false)
     {
         BinaryPrimitives.WriteUInt32LittleEndian(d, Magic);
         d[4] = Version;
@@ -142,7 +146,7 @@ internal static class Ficq
         int o = 6;
         o += WriteVarint(d[o..], w);
         o += WriteVarint(d[o..], h);
-        d[o++] = (byte)((ch == 4 ? FlagRgba : 0) | (P == 4 ? FlagAlphaPlane : 0) | (palette != null ? FlagPalette : 0));
+        d[o++] = (byte)((ch == 4 ? FlagRgba : 0) | (P == 4 ? FlagAlphaPlane : 0) | (palette != null ? FlagPalette : 0) | (stripCompressed ? FlagStripCompression : 0));
         o += WriteVarint(d[o..], rows);
         if (palette != null)
         {
@@ -168,10 +172,13 @@ internal sealed class FicqHeader : IDisposable
     public int PayloadStart;
     public uint StoredCrc;
     public PalTables? Palette;
+    public FicCompression StripCompression;
     public int[] Off = [];
     public int[] Len = [];
+    public int[] RawLen = [];
     public StripCodec[] Codec = [];
     private bool _rented;
+    private bool _rentedRaw;
 
     /// <summary>Gets the actual height of a strip, including a possibly shorter final strip.</summary>
     public int StripRows(int i) => Math.Min(Rows, H - i * Rows);
@@ -187,25 +194,31 @@ internal sealed class FicqHeader : IDisposable
             ArrayPool<StripCodec>.Shared.Return(Codec);
             _rented = false;
         }
+        if (_rentedRaw)
+        {
+            ArrayPool<int>.Shared.Return(RawLen);
+            _rentedRaw = false;
+        }
         Palette?.Dispose();
         Palette = null;
-        Off = Len = [];
+        Off = Len = RawLen = [];
         Codec = [];
     }
 
     /// <summary>Validates the complete image header and strip table, returning null on malformed input.</summary>
     /// <remarks>Callers own the returned header and must dispose it. Strip payloads and the pixel checksum are not
     /// decoded here.</remarks>
-    public static FicqHeader? TryParse(ReadOnlySpan<byte> d)
+    public static FicqHeader? TryParse(ReadOnlySpan<byte> d, FicCompression stripCompression = FicCompression.None,
+        int maxCompressedPayloadBytes = Fic.DefaultMaxCompressedPayloadBytes, int expectedExpandedLength = 0)
     {
         var h = new FicqHeader();
-        if (h.Parse(d)) return h;
+        if (h.Parse(d, stripCompression, maxCompressedPayloadBytes, expectedExpandedLength)) return h;
         h.Dispose();
         return null;
     }
 
     /// <summary>Checks dimensions, flags, palette, strip lengths, and the encoded-to-decoded size bound.</summary>
-    private bool Parse(ReadOnlySpan<byte> d)
+    private bool Parse(ReadOnlySpan<byte> d, FicCompression stripCompression, int maxCompressedPayloadBytes, int expectedExpandedLength)
     {
         if (d.Length < 12 || BinaryPrimitives.ReadUInt32LittleEndian(d) != Ficq.Magic || d[4] != Ficq.Version) return false;
         Tier = d[5];
@@ -214,7 +227,10 @@ internal sealed class FicqHeader : IDisposable
         long w = Ficq.ReadVarint(d, ref pos), h = Ficq.ReadVarint(d, ref pos);
         if (w < 1 || h < 1 || w > Ficq.MaxDim || h > Ficq.MaxDim || w * h > Ficq.MaxPixels || pos >= d.Length) return false;
         int flags = d[pos++];
-        if ((flags & ~(Ficq.FlagRgba | Ficq.FlagAlphaPlane | Ficq.FlagPalette)) != 0) return false;
+        if ((flags & ~(Ficq.FlagRgba | Ficq.FlagAlphaPlane | Ficq.FlagPalette | Ficq.FlagStripCompression)) != 0) return false;
+        bool hasStripComp = (flags & Ficq.FlagStripCompression) != 0;
+        if (hasStripComp != (stripCompression != FicCompression.None)) return false;
+        StripCompression = stripCompression;
         W = (int)w; H = (int)h;
         Ch = (flags & Ficq.FlagRgba) != 0 ? 4 : 3;
         P = (flags & Ficq.FlagAlphaPlane) != 0 ? 4 : 3;
@@ -242,16 +258,46 @@ internal sealed class FicqHeader : IDisposable
         Len = ArrayPool<int>.Shared.Rent(N);
         Codec = ArrayPool<StripCodec>.Shared.Rent(N);
         _rented = true;
+        if (hasStripComp)
+        {
+            RawLen = ArrayPool<int>.Shared.Rent(N);
+            _rentedRaw = true;
+        }
         long payloadEnd = d.Length - Ficq.CrcSize;
+        long expandedTotal = pos + Ficq.CrcSize;
         for (int i = 0; i < N; i++)
         {
             long v = Ficq.ReadVarint(d, ref pos);
             if (v < 0 || pos > payloadEnd) return false;
-            long len = v >> Ficq.SlotBits;
+            long len;
+            long rawLen;
             var c = Ficq.SlotCodec(Tier, (int)(v & ((1 << Ficq.SlotBits) - 1)));
-            if (c == StripCodec.Invalid || (c == StripCodec.Pal && Palette == null) || len > int.MaxValue) return false;
+            if (hasStripComp)
+            {
+                bool comp = (v & 8) != 0;
+                len = v >> 4;
+                if (comp)
+                {
+                    rawLen = Ficq.ReadVarint(d, ref pos);
+                    if (rawLen < 1 || pos > payloadEnd || len < 1) return false;
+                    RawLen[i] = (int)rawLen;
+                }
+                else
+                {
+                    rawLen = len;
+                    RawLen[i] = 0;
+                }
+                expandedTotal += rawLen;
+                if (expandedTotal > maxCompressedPayloadBytes) return false;
+            }
+            else
+            {
+                len = v >> Ficq.SlotBits;
+                rawLen = len;
+            }
+            if (c == StripCodec.Invalid || (c == StripCodec.Pal && Palette == null) || len > int.MaxValue || rawLen > int.MaxValue) return false;
             if (Ficq.IsPlanar(c) && !Ficq.PlanarWidth(W)) return false;
-            if (len < Ficq.MinPayload(c, W, StripRows(i), P)) return false;
+            if (rawLen < Ficq.MinPayload(c, W, StripRows(i), P)) return false;
             Len[i] = (int)len;
             Codec[i] = c;
         }
@@ -264,6 +310,7 @@ internal sealed class FicqHeader : IDisposable
             if (off > payloadEnd) return false;
         }
         if (off != payloadEnd) return false;
+        if (hasStripComp && expectedExpandedLength > 0 && expandedTotal != expectedExpandedLength) return false;
         StoredCrc = BinaryPrimitives.ReadUInt32LittleEndian(d[(int)payloadEnd..]);
         return true;
     }

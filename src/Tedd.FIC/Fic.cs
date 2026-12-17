@@ -58,7 +58,7 @@ public readonly record struct FicImageInfo(int Width, int Height, int Channels, 
 public static class Fic
 {
     /// <summary>Gets the latest FIC container version name. Explicitly uncompressed output uses version 00.</summary>
-    public const string VersionName = "2";
+    public const string VersionName = "3";
 
     /// <summary>Gets the default maximum pixel count accepted by <see cref="Decode"/>.</summary>
     public const long DefaultMaxPixels = 1L << 28;
@@ -90,7 +90,7 @@ public static class Fic
     {
         if (exifLength < 0 || exifLength > FicContainer.MaxExifLength) throw new ArgumentOutOfRangeException(nameof(exifLength));
         CheckCompression(compression);
-        long payloadBound = checked(Ficq.MaxHeaderSize + Ficq.CrcSize + 5L * height + 5L * width * height);
+        long payloadBound = checked(Ficq.MaxHeaderSize + Ficq.CrcSize + 10L * height + 5L * width * height);
         if (compression == FicCompression.None) return checked(FicContainer.LegacyHeaderSize + exifLength + payloadBound);
         // A compressed request falls back to the raw FICQ payload if compression expands it.
         return checked(FicContainer.CurrentHeaderSize + exifLength + payloadBound);
@@ -164,21 +164,12 @@ public static class Fic
             FicContainer.Write(legacy, exif, FicCompression.None, version1: false);
             return legacy;
         }
-        byte[] payload = effort == FicEffort.Fast
-            ? FastEncoder.Encode(pixels, width, height, channels, FastSettings.Default, threads)
-            : CompactEncoder.Encode(pixels, width, height, channels, settings, threads);
-        byte[] scratch = ArrayPool<byte>.Shared.Rent(payload.Length);
-        int prefix = FicContainer.CurrentHeaderSize + exif.Length;
-        try
-        {
-            bool compressed = OuterCompression.TryCompress(payload, scratch, selected, quality, out int compressedLength)
-                && compressedLength < payload.Length;
-            byte[] result = GC.AllocateUninitializedArray<byte>(checked(prefix + (compressed ? compressedLength : payload.Length)));
-            FicContainer.WriteCurrent(result, exif, compressed ? selected : FicCompression.None, payload.Length);
-            (compressed ? scratch.AsSpan(0, compressedLength) : payload.AsSpan()).CopyTo(result.AsSpan(prefix));
-            return result;
-        }
-        finally { ArrayPool<byte>.Shared.Return(scratch); }
+        int prefix = checked(FicContainer.CurrentHeaderSize + exif.Length);
+        byte[] result = effort == FicEffort.Fast
+            ? FastEncoder.Encode(pixels, width, height, channels, FastSettings.Default, threads, prefix, selected, quality, out bool anyComp, out int expandedLen)
+            : CompactEncoder.Encode(pixels, width, height, channels, settings, threads, prefix, selected, quality, out anyComp, out expandedLen);
+        FicContainer.WriteCurrent(result, exif, anyComp ? selected : FicCompression.None, expandedLen, FicContainer.CurrentVersion);
+        return result;
     }
 
     /// <summary>Encodes a tightly packed RGB or RGBA image into a caller-provided buffer.</summary>
@@ -221,50 +212,13 @@ public static class Fic
         {
             int prefixSize = FicContainer.CurrentHeaderSize + exif.Length;
             if (destination.Length < prefixSize) return false;
-            long payloadBound = GetMaxEncodedLength(width, height, channels, compression: FicCompression.None) - FicContainer.LegacyHeaderSize;
-            int capacity = (int)Math.Min(int.MaxValue, Math.Min(payloadBound, (long)pixels.Length * 2 + 65536));
-            byte[] rented;
-            int payloadLength;
-            while (true)
-            {
-                rented = ArrayPool<byte>.Shared.Rent(capacity);
-                bool fits = effort == FicEffort.Fast
-                    ? FastEncoder.TryEncode(pixels, width, height, channels, FastSettings.Default, threads, rented, out payloadLength)
-                    : CompactEncoder.TryEncode(pixels, width, height, channels,
-                        effort == FicEffort.Max ? CompactSettings.Max : CompactSettings.Default, threads, rented, out payloadLength);
-                if (fits) break;
-                ArrayPool<byte>.Shared.Return(rented);
-                if (capacity == int.MaxValue) return false;
-                capacity = (int)Math.Min(int.MaxValue, Math.Min(payloadBound, (long)capacity * 2));
-            }
-            try
-            {
-                ReadOnlySpan<byte> payload = rented.AsSpan(0, payloadLength);
-                bool compressed = OuterCompression.TryCompress(payload, destination[prefixSize..], selected, quality, out int length)
-                    && length < payloadLength;
-                if (!compressed && destination.Length - prefixSize < payloadLength)
-                {
-                    // Some one-shot encoders require spare capacity even when their final frame fits.
-                    byte[] scratch = ArrayPool<byte>.Shared.Rent(payloadLength);
-                    try
-                    {
-                        compressed = OuterCompression.TryCompress(payload, scratch, selected, quality, out length)
-                            && length < payloadLength && length <= destination.Length - prefixSize;
-                        if (compressed) scratch.AsSpan(0, length).CopyTo(destination[prefixSize..]);
-                    }
-                    finally { ArrayPool<byte>.Shared.Return(scratch); }
-                }
-                if (!compressed)
-                {
-                    if (destination.Length - prefixSize < payloadLength) return false;
-                    payload.CopyTo(destination[prefixSize..]);
-                    length = payloadLength;
-                }
-                FicContainer.WriteCurrent(destination, exif, compressed ? selected : FicCompression.None, payloadLength);
-                bytesWritten = prefixSize + length;
-                return true;
-            }
-            finally { ArrayPool<byte>.Shared.Return(rented); }
+            bool fits = effort == FicEffort.Fast
+                ? FastEncoder.TryEncode(pixels, width, height, channels, FastSettings.Default, threads, destination[prefixSize..], out int payloadLen, selected, quality, out bool anyComp, out int expandedLen)
+                : CompactEncoder.TryEncode(pixels, width, height, channels, CompactSettings.Default, threads, destination[prefixSize..], out payloadLen, selected, quality, out anyComp, out expandedLen);
+            if (!fits) return false;
+            FicContainer.WriteCurrent(destination, exif, anyComp ? selected : FicCompression.None, expandedLen, FicContainer.CurrentVersion);
+            bytesWritten = prefixSize + payloadLen;
+            return true;
         }
         int prefix = FicContainer.LegacyHeaderSize + exif.Length;
         if (destination.Length < prefix) return false;
@@ -287,18 +241,29 @@ public static class Fic
     /// <returns><see langword="true"/> if the image structure is valid; otherwise <see langword="false"/>.</returns>
     public static bool TryGetInfo(ReadOnlySpan<byte> data, out FicImageInfo info, int maxCompressedPayloadBytes = DefaultMaxCompressedPayloadBytes)
     {
-        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload)) { info = default; return false; }
-        using var hd = FicqHeader.TryParse(payload);
+        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload, out var stripComp, out int expectedExpanded)) { info = default; return false; }
+        using var hd = FicqHeader.TryParse(payload, stripComp, maxCompressedPayloadBytes, expectedExpanded);
         info = hd == null ? default : new FicImageInfo(hd.W, hd.H, hd.Ch, hd.Tier == Ficq.TierFast ? FicTier.Fast : FicTier.Compact);
         return hd != null;
     }
 
-    private static bool TryReadPayload(ReadOnlySpan<byte> data, int maxCompressedPayloadBytes, out ReadOnlySpan<byte> payload)
+    private static bool TryReadPayload(ReadOnlySpan<byte> data, int maxCompressedPayloadBytes, out ReadOnlySpan<byte> payload,
+        out FicCompression stripCompression, out int expectedExpandedLength)
     {
         payload = default;
+        stripCompression = FicCompression.None;
+        expectedExpandedLength = 0;
         if (!FicContainer.TryRead(data, out var stored, out _, out var compression, out int expandedLength, out byte version)) return false;
         if (compression == FicCompression.None) { payload = stored; return true; }
         if (maxCompressedPayloadBytes < 1) return false;
+        if (version == 3)
+        {
+            if (expandedLength < 1 || expandedLength > maxCompressedPayloadBytes) return false;
+            payload = stored;
+            stripCompression = compression;
+            expectedExpandedLength = expandedLength;
+            return true;
+        }
         try
         {
             if (version == 1)
@@ -332,8 +297,8 @@ public static class Fic
     public static bool TryDecode(ReadOnlySpan<byte> data, Span<byte> destination, out FicImageInfo info, int threads = 1,
         bool verifyChecksum = true, int maxCompressedPayloadBytes = DefaultMaxCompressedPayloadBytes)
     {
-        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload)) { info = default; return false; }
-        return FicqDecoder.TryDecode(payload, destination, threads, verifyChecksum, out info);
+        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload, out var stripComp, out int expectedExpanded)) { info = default; return false; }
+        return FicqDecoder.TryDecode(payload, destination, threads, verifyChecksum, out info, stripCompression: stripComp, maxCompressedPayloadBytes: maxCompressedPayloadBytes, expectedExpandedLength: expectedExpanded);
     }
 
     /// <summary>Decodes a FIC image into a new, tightly packed pixel array.</summary>
@@ -350,8 +315,8 @@ public static class Fic
     public static byte[] Decode(ReadOnlySpan<byte> data, out int width, out int height, out int channels, int threads = 1,
         long maxPixels = DefaultMaxPixels, int maxCompressedPayloadBytes = DefaultMaxCompressedPayloadBytes)
     {
-        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload)) throw new InvalidDataException("Not a valid FIC image.");
-        using var hd = FicqHeader.TryParse(payload);
+        if (!TryReadPayload(data, maxCompressedPayloadBytes, out var payload, out var stripComp, out int expectedExpanded)) throw new InvalidDataException("Not a valid FIC image.");
+        using var hd = FicqHeader.TryParse(payload, stripComp, maxCompressedPayloadBytes, expectedExpanded);
         if (hd == null) throw new InvalidDataException("Not a valid FIC image.");
         var info = new FicImageInfo(hd.W, hd.H, hd.Ch, hd.Tier == Ficq.TierFast ? FicTier.Fast : FicTier.Compact);
         if ((long)info.Width * info.Height > maxPixels) throw new InvalidDataException("FIC image exceeds maxPixels.");

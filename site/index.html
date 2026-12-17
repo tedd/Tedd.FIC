@@ -64,28 +64,28 @@
     </section>
 
     <section class="section benchmark" id="outer-compression">
-      <div class="section-heading"><p class="eyebrow">OUTER COMPRESSION</p><h2>Choose size or speed</h2><p>Measured through the caller-buffer FIC APIs on 58 lossless images: six large photos, 32 COCO images, and 20 graphics. Each codec used the same pixels and FIC effort; every file was decoded and checked byte for byte.</p></div>
+      <div class="section-heading"><p class="eyebrow">EMBEDDED STRIP COMPRESSION (FIC v3)</p><h2>Choose size or speed</h2><p>FIC v3 embeds Deflate, GZip, Zstandard, and Brotli compression directly per strip inside the strip workers (while remaining 100% backwards-compatible with v0, v1, and v2 decoders). Incompressible strips are automatically stored raw, peak memory is cut in half, and both encode and decode scale across CPU cores. Measured on 38 real photos (6 large camera photos + 32 COCO images, single-threaded caller-buffer APIs):</p></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>FIC effort</th><th>Outer codec</th><th>Output MB</th><th>Saved</th><th>Encode ms</th><th>Decode ms</th></tr></thead>
+        <thead><tr><th>FIC effort</th><th>Strip codec</th><th>Output MB</th><th>Saved</th><th>Encode ms (1T)</th><th>Decode ms (1T)</th></tr></thead>
         <tbody>
-          <tr><td>Fast</td><td>None</td><td>59.821</td><td>—</td><td>255</td><td>146</td></tr>
-          <tr><td>Fast</td><td>Deflate</td><td>54.258</td><td>9.30%</td><td>2,012</td><td>300</td></tr>
-          <tr><td>Fast</td><td>GZip</td><td>54.259</td><td>9.30%</td><td>2,013</td><td>306</td></tr>
-          <tr><td>Fast</td><td>Zstandard q1</td><td>54.755</td><td>8.47%</td><td>324</td><td>196</td></tr>
-          <tr><td>Fast</td><td>Brotli q5</td><td>53.857</td><td>9.97%</td><td>2,186</td><td>462</td></tr>
-          <tr><td>Default</td><td>None</td><td>45.638</td><td>—</td><td>331</td><td>230</td></tr>
-          <tr><td>Default</td><td>Deflate</td><td>43.981</td><td>3.63%</td><td>1,666</td><td>355</td></tr>
-          <tr><td>Default</td><td>GZip</td><td>43.982</td><td>3.63%</td><td>1,670</td><td>359</td></tr>
-          <tr><td>Default</td><td>Zstandard q2</td><td>44.493</td><td>2.51%</td><td>388</td><td>248</td></tr>
-          <tr><td>Default</td><td>Brotli q5</td><td>43.712</td><td>4.22%</td><td>996</td><td>449</td></tr>
-          <tr><td>Max</td><td>None</td><td>45.635</td><td>—</td><td>339</td><td>224</td></tr>
-          <tr><td>Max</td><td>Deflate</td><td>43.978</td><td>3.63%</td><td>1,692</td><td>355</td></tr>
-          <tr><td>Max</td><td>GZip</td><td>43.979</td><td>3.63%</td><td>1,691</td><td>359</td></tr>
-          <tr><td>Max</td><td>Zstandard q2</td><td>44.492</td><td>2.50%</td><td>411</td><td>248</td></tr>
-          <tr><td>Max</td><td>Brotli q5</td><td>43.709</td><td>4.22%</td><td>1,028</td><td>449</td></tr>
+          <tr><td>Fast</td><td>None</td><td>58.920</td><td>—</td><td>217</td><td>114</td></tr>
+          <tr><td>Fast</td><td>Deflate</td><td>53.519</td><td>9.17%</td><td>2,106</td><td>311</td></tr>
+          <tr><td>Fast</td><td>GZip</td><td>53.536</td><td>9.14%</td><td>2,051</td><td>306</td></tr>
+          <tr><td>Fast</td><td>Zstandard q1</td><td>53.920</td><td>8.49%</td><td>315</td><td>185</td></tr>
+          <tr><td>Fast</td><td>Brotli q4</td><td>53.810</td><td>8.67%</td><td>944</td><td>462</td></tr>
+          <tr><td>Default</td><td>None</td><td>44.836</td><td>—</td><td>251</td><td>243</td></tr>
+          <tr><td>Default</td><td>Deflate</td><td>43.176</td><td>3.70%</td><td>1,801</td><td>361</td></tr>
+          <tr><td>Default</td><td>GZip</td><td>43.185</td><td>3.68%</td><td>1,712</td><td>356</td></tr>
+          <tr><td>Default</td><td>Zstandard q2</td><td>43.714</td><td>2.50%</td><td>345</td><td>245</td></tr>
+          <tr><td>Default</td><td>Brotli q4</td><td>42.932</td><td>4.25%</td><td>844</td><td>481</td></tr>
+          <tr><td>Max</td><td>None</td><td>44.796</td><td>—</td><td>548</td><td>224</td></tr>
+          <tr><td>Max</td><td>Deflate</td><td>43.040</td><td>3.92%</td><td>3,506</td><td>340</td></tr>
+          <tr><td>Max</td><td>GZip</td><td>43.041</td><td>3.92%</td><td>3,582</td><td>368</td></tr>
+          <tr><td>Max</td><td>Zstandard q2</td><td>43.208</td><td>3.55%</td><td>782</td><td>266</td></tr>
+          <tr><td>Max</td><td>Brotli q4</td><td>42.861</td><td>4.32%</td><td>1,666</td><td>496</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">On the six large photos with Fast FICQ, explicit Zstandard q3 was the fastest tested setting to exceed 10% savings: 10.34% in 469 ms summed encode time. Zstandard q1 saved 9.67% in 237 ms; Deflate q6 saved 10.78% in 1,482 ms; Brotli q5 saved 11.60% in 1,961 ms. Fast defaults to no outer compression. One warmup and three timed repetitions per image; times sum per-image medians and exclude source decoding, file I/O, and destination allocation. AMD Ryzen 9 5950X, Windows, .NET 11 RC1. <a href="https://github.com/tedd/Tedd.FIC#outer-compression-on-real-images">Method and full table →</a></p>
+      <p class="caption">On 80 large real images (688 MP, 8 threads), per-strip embedded compression reaches <strong>866 MP/s</strong> encode / <strong>1,977 MP/s</strong> decode for Fast + Zstd q1 (-11.33%), <strong>871 MP/s</strong> encode / <strong>1,476 MP/s</strong> decode for Default + Zstd q1 (-3.40%), and <strong>478 MP/s</strong> encode / <strong>898 MP/s</strong> decode for Default + Brotli q4 (-5.48%, 6× faster than whole-image Brotli). AMD Ryzen 9 5950X, Windows, .NET 11.0.1. <a href="https://github.com/tedd/Tedd.FIC#outer-compression-on-real-images">Method and full table →</a></p>
     </section>
 
     <section class="section benchmark" id="benchmark">

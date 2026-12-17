@@ -23,7 +23,7 @@
 typedef struct { uint8_t *p; size_t n, cap; } writer;
 typedef struct { const uint8_t *p; size_t n, at; } reader;
 typedef struct { const uint8_t *p; size_t bits, at; } bits;
-typedef struct { const uint8_t *p; size_t len; uint32_t rows; unsigned codec; } strip;
+typedef struct { const uint8_t *p; size_t len, raw_len; uint32_t rows; unsigned codec; } strip;
 
 static int reserve(writer *w, size_t extra) {
     size_t need, cap;
@@ -778,40 +778,49 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
     strip *strips = NULL;
     uint32_t *pixels = NULL;
     size_t prefix, exif_len, q_len, end, count, i, at, total_bytes, header_len;
-    unsigned version, compression, flags, ch, planes, tier, rows, k = 0, t;
-    uint64_t x, y;
+    unsigned version, compression, strip_comp = 0, flags, ch, planes, tier, rows, k = 0, t;
+    uint32_t expected_expanded = 0;
+    uint64_t x, y, expanded_total = 0;
     fic_status status = FIC_INVALID;
     if (!image) return FIC_INVALID;
     memset(image, 0, sizeof *image);
     if (!input || input_length < 9 || memcmp(input, "FIC\0", 4)) return FIC_INVALID;
     version = input[4];
-    if (version > 2) return FIC_INVALID;
-    prefix = version == 2 ? 14 : version == 1 ? 10 : 9;
+    if (version > 3) return FIC_INVALID;
+    prefix = version >= 2 ? 14 : version == 1 ? 10 : 9;
     if (input_length < prefix) return FIC_INVALID;
     compression = version ? input[5] : 0;
-    if (compression > (version == 2 ? 4u : 1u)) return FIC_INVALID;
+    if (compression > (version >= 2 ? 4u : 1u)) return FIC_INVALID;
     exif_len = u32(input+(version ? 6 : 5));
     if (exif_len > MAX_EXIF || exif_len > input_length-prefix) return FIC_INVALID;
     q = input+prefix+exif_len; q_len = input_length-prefix-exif_len;
-    if (version == 2 && (u32(input+10) == 0 || u32(input+10) > (256u<<20) ||
-                         (!compression && u32(input+10) != q_len))) return FIC_INVALID;
+    if (version >= 2) {
+        expected_expanded = u32(input+10);
+        if (expected_expanded == 0 || expected_expanded > (256u<<20) ||
+            (!compression && expected_expanded != q_len)) return FIC_INVALID;
+    }
     if (compression) {
-        size_t expected = version == 2 ? u32(input+10) : 0;
         if (!decompress) return FIC_UNSUPPORTED;
-        status = decompress((uint8_t)compression,q,q_len,expected,&expanded,&q_len,context);
-        if (status != FIC_OK) { free(expanded); return status; }
-        if (!expanded || q_len > (256u<<20) || (expected && q_len != expected)) {
-            free(expanded); return FIC_INVALID;
+        if (version == 3) {
+            strip_comp = compression;
+        } else {
+            size_t expected = version == 2 ? expected_expanded : 0;
+            status = decompress((uint8_t)compression,q,q_len,expected,&expanded,&q_len,context);
+            if (status != FIC_OK) { free(expanded); return status; }
+            if (!expanded || q_len > (256u<<20) || (expected && q_len != expected)) {
+                free(expanded); return FIC_INVALID;
+            }
+            q = expanded;
+            status = FIC_INVALID;
         }
-        q = expanded;
-        status = FIC_INVALID;
     }
     if (q_len < 12 || memcmp(q,"FICQ",4) || q[4] != 2 || q[5] > 1) { free(expanded); return FIC_INVALID; }
     tier = q[5]; end = q_len-4;
     rd = (reader){q,end,6};
     if (!var(&rd,5,&x) || !var(&rd,5,&y) || !x || !y || x > MAX_DIM || y > MAX_DIM || x*y > MAX_PIXELS) goto done;
     width = (uint32_t)x; height = (uint32_t)y;
-    if (!byte(&rd,&flags) || (flags & ~7u) || ((flags&2u) && !(flags&1u)) || ((flags&4u) && tier != 1)) goto done;
+    if (!byte(&rd,&flags) || (flags & ~15u) || ((flags&2u) && !(flags&1u)) || ((flags&4u) && tier != 1) ||
+        (((flags&8u) != 0) != (strip_comp != 0))) goto done;
     ch = (flags&1u) ? 4 : 3; planes = (flags&2u) ? 4 : 3;
     if (!var(&rd,5,&x) || x < (height < (4096u+width-1)/width ? height : (4096u+width-1)/width) || x > height) goto done;
     rows = (unsigned)x;
@@ -843,16 +852,32 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
             pixels = (uint32_t *)malloc((size_t)width*height*sizeof(uint32_t));
         }
         if (!strips || !pixels) { status = FIC_NOMEM; if (direct_rgba) pixels = NULL; goto done; }
+        expanded_total = (uint64_t)header_len + 4u;
         for (i = 0; i < count; i++) {
             uint32_t strip_rows = height-(uint32_t)i*rows;
+            uint64_t raw_y = 0;
             if (strip_rows > rows) strip_rows = rows;
             if (!var(&rd,5,&x)) { if (direct_rgba) pixels = NULL; goto done; }
             t = codec_slot[tier][x&7u];
             if (t == 255 || (t == 3 && !k) || ((t == 0 || t == 4 || t == 5) && (width < 16 || width > 65536))) { if (direct_rgba) pixels = NULL; goto done; }
-            y = x >> 3;
-            if (y > SIZE_MAX || y < min_payload(t,width,strip_rows,planes)) { if (direct_rgba) pixels = NULL; goto done; }
-            strips[i] = (strip){NULL,(size_t)y,strip_rows,t};
+            if (strip_comp) {
+                y = x >> 4;
+                if (x & 8u) {
+                    if (!var(&rd,5,&raw_y) || raw_y == 0 || y == 0 || raw_y > SIZE_MAX) { if (direct_rgba) pixels = NULL; goto done; }
+                } else {
+                    raw_y = y;
+                }
+                expanded_total += raw_y;
+                if (expanded_total > (256u<<20)) { if (direct_rgba) pixels = NULL; goto done; }
+                if (y > SIZE_MAX || raw_y < min_payload(t,width,strip_rows,planes)) { if (direct_rgba) pixels = NULL; goto done; }
+                strips[i] = (strip){NULL,(size_t)y,(x & 8u) ? (size_t)raw_y : 0,strip_rows,t};
+            } else {
+                y = x >> 3;
+                if (y > SIZE_MAX || y < min_payload(t,width,strip_rows,planes)) { if (direct_rgba) pixels = NULL; goto done; }
+                strips[i] = (strip){NULL,(size_t)y,0,strip_rows,t};
+            }
         }
+        if (strip_comp && expanded_total != expected_expanded) { if (direct_rgba) pixels = NULL; goto done; }
         at = rd.at;
         for (i = 0; i < count; i++) {
             if (strips[i].len > end-at) { if (direct_rgba) pixels = NULL; goto done; }
@@ -863,17 +888,34 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
             strip *s = strips+i;
             uint32_t *dst = pixels+(size_t)i*rows*width;
             size_t n = (size_t)s->rows*width;
-            reader sr = {s->p,s->len,0};
+            const uint8_t *sp = s->p;
+            size_t slen = s->len;
+            uint8_t *strip_exp = NULL;
+            reader sr;
             int ok;
+            if (s->raw_len) {
+                size_t got = 0;
+                fic_status ds = decompress((uint8_t)strip_comp, s->p, s->len, s->raw_len, &strip_exp, &got, context);
+                if (ds != FIC_OK || !strip_exp || got != s->raw_len) {
+                    free(strip_exp);
+                    status = ds != FIC_OK ? ds : FIC_INVALID;
+                    if (direct_rgba) pixels = NULL;
+                    goto done;
+                }
+                sp = strip_exp;
+                slen = s->raw_len;
+            }
+            sr = (reader){sp,slen,0};
             switch (s->codec) {
-                case 0: ok = r0(s->p,s->len,width,s->rows,planes,dst); break;
+                case 0: ok = r0(sp,slen,width,s->rows,planes,dst); break;
                 case 1: ok = qp(&sr,n,width,ch,0,dst); break;
                 case 2: ok = qp(&sr,n,width,ch,1,dst); break;
                 case 3: ok = palette_strip(&sr,n,width,palette,k,shorts,dst); break;
-                case 4: ok = nfor(s->p,s->len,width,s->rows,planes,dst); break;
-                case 5: ok = f0c(s->p,s->len,width,s->rows,planes,dst); break;
+                case 4: ok = nfor(sp,slen,width,s->rows,planes,dst); break;
+                case 5: ok = f0c(sp,slen,width,s->rows,planes,dst); break;
                 default: ok = literal(&sr,n,ch,dst); break;
             }
+            free(strip_exp);
             if (!ok) { if (direct_rgba) pixels = NULL; goto done; }
         }
         if (direct_rgba) {

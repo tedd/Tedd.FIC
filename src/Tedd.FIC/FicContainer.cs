@@ -3,12 +3,14 @@ using System.Buffers.Binary;
 namespace Tedd.FIC;
 
 /// <summary>Reads and writes FIC prefixes before the FICQ image payload.</summary>
-/// <remarks>Version 01 used 1 for Zstandard. Version 02 assigns 1–4 to Deflate, GZip, Zstandard, and Brotli.</remarks>
+/// <remarks>Version 01 used 1 for Zstandard. Version 02 assigns 1–4 to Deflate, GZip, Zstandard, and Brotli for whole-payload
+/// compression. Version 03 uses the same compression IDs for per-strip embedded compression inside FICQ.</remarks>
 internal static class FicContainer
 {
     public const int LegacyHeaderSize = 9;
     public const int HeaderSize = 10;
     public const int CurrentHeaderSize = 14;
+    public const byte CurrentVersion = 3;
     public const int MaxExifLength = 16 * 1024 * 1024;
 
     /// <summary>Rejects EXIF payloads that exceed the container's 16 MiB limit.</summary>
@@ -28,10 +30,10 @@ internal static class FicContainer
         exif.CopyTo(destination[(exifLengthOffset + 4)..]);
     }
 
-    public static void WriteCurrent(Span<byte> destination, ReadOnlySpan<byte> exif, FicCompression compression, int payloadLength)
+    public static void WriteCurrent(Span<byte> destination, ReadOnlySpan<byte> exif, FicCompression compression, int payloadLength, byte version = CurrentVersion)
     {
         "FIC\0"u8.CopyTo(destination);
-        destination[4] = 2;
+        destination[4] = version;
         destination[5] = (byte)compression;
         BinaryPrimitives.WriteUInt32LittleEndian(destination[6..], (uint)exif.Length);
         BinaryPrimitives.WriteUInt32LittleEndian(destination[10..], (uint)payloadLength);
@@ -55,7 +57,7 @@ internal static class FicContainer
             headerSize = HeaderSize;
             compression = (FicCompression)data[5];
         }
-        else if (data[4] == 2 && data.Length >= CurrentHeaderSize && data[5] <= (byte)FicCompression.Brotli)
+        else if ((data[4] == 2 || data[4] == 3) && data.Length >= CurrentHeaderSize && data[5] <= (byte)FicCompression.Brotli)
         {
             headerSize = CurrentHeaderSize;
             compression = (FicCompression)data[5];
@@ -70,7 +72,7 @@ internal static class FicContainer
         exif = data.Slice(headerSize, (int)length);
         payload = data[(headerSize + (int)length)..];
         version = data[4];
-        if (version == 2 && compression == FicCompression.None && payload.Length != expandedLength) return false;
+        if ((version == 2 || version == 3) && compression == FicCompression.None && payload.Length != expandedLength) return false;
         return true;
     }
 }

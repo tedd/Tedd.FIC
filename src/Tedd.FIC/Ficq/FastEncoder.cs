@@ -52,32 +52,59 @@ internal static unsafe class FastEncoder
         public bool Evidence, GfxEvidence, Done;
         public long GwGain;
         public int NforLen;
+        public int RawLen;
+    }
+
+    internal static void CompressStrip(ref NativePayload payload, StripArena ar, FicCompression comp, int zstdLevel, out int rawLen)
+    {
+        rawLen = 0;
+        int len = payload.Len;
+        if (comp == FicCompression.None || len < 16) return;
+        byte[] tmp = ArrayPool<byte>.Shared.Rent(len);
+        try
+        {
+            if (OuterCompression.TryCompress(payload.Span, tmp.AsSpan(0, len), comp, zstdLevel, out int cw) && cw > 0 && cw < len)
+            {
+                rawLen = len;
+                payload.Dispose();
+                fixed (byte* tp = tmp) payload = ar.Copy(tp, cw);
+            }
+        }
+        finally { ArrayPool<byte>.Shared.Return(tmp); }
     }
 
     /// <summary>Encodes the image payload into a newly allocated FICQ byte array, optionally reserving leading prefix bytes.</summary>
-    public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, int prefix = 0)
+    public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, int prefix = 0) =>
+        Encode(pixels, w, h, ch, s, threads, prefix, FicCompression.None, 0, out _, out _);
+
+    public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, int prefix,
+        FicCompression stripComp, int zstdLevel, out bool anyCompressed, out int expandedLength)
     {
         using var arenas = new StripArenaScope();
-        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out long total, out uint pixCrc);
+        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, stripComp, zstdLevel, out var header, out long total, out uint pixCrc, out anyCompressed, out expandedLength);
         try
         {
             var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
-            Assemble(header, res, pixCrc, (long)w * h * ch, threads, o.AsSpan(prefix));
+            Assemble(header, res, pixCrc, (long)w * h * ch, threads, anyCompressed, o.AsSpan(prefix));
             return o;
         }
         finally { Free(res); }
     }
 
     /// <summary>Assembles a FICQ payload in dst when it fits; reports zero bytes on failure.</summary>
-    public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, Span<byte> dst, out int written)
+    public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, Span<byte> dst, out int written) =>
+        TryEncode(pixels, w, h, ch, s, threads, dst, out written, FicCompression.None, 0, out _, out _);
+
+    public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, FastSettings s, int threads, Span<byte> dst, out int written,
+        FicCompression stripComp, int zstdLevel, out bool anyCompressed, out int expandedLength)
     {
         using var arenas = new StripArenaScope();
-        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, out var header, out long total, out uint pixCrc);
+        var res = EncodeParts(pixels, w, h, ch, s, threads, arenas, stripComp, zstdLevel, out var header, out long total, out uint pixCrc, out anyCompressed, out expandedLength);
         try
         {
             written = 0;
             if (total > dst.Length) return false;
-            Assemble(header, res, pixCrc, (long)w * h * ch, threads, dst);
+            Assemble(header, res, pixCrc, (long)w * h * ch, threads, anyCompressed, dst);
             written = (int)total;
             return true;
         }
@@ -90,11 +117,23 @@ internal static unsafe class FastEncoder
     }
 
     /// <summary>Writes header, strip table, payloads, and the CRC of header plus decoded pixels.</summary>
-    private static void Assemble(byte[] header, StripResult[] res, uint pixCrc, long pixBytes, int threads, Span<byte> o)
+    private static void Assemble(byte[] header, StripResult[] res, uint pixCrc, long pixBytes, int threads, bool stripCompressed, Span<byte> o)
     {
         header.CopyTo(o);
         int op = header.Length;
-        for (int i = 0; i < res.Length; i++) op += Ficq.WriteVarint(o[op..], Ficq.TableEntry(res[i].Payload.Len, res[i].Slot));
+        if (stripCompressed)
+        {
+            for (int i = 0; i < res.Length; i++)
+            {
+                bool comp = res[i].RawLen > 0;
+                op += Ficq.WriteVarint(o[op..], Ficq.CompressedTableEntry(res[i].Payload.Len, res[i].Slot, comp));
+                if (comp) op += Ficq.WriteVarint(o[op..], res[i].RawLen);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < res.Length; i++) op += Ficq.WriteVarint(o[op..], Ficq.TableEntry(res[i].Payload.Len, res[i].Slot));
+        }
         if (threads > 1 && res.Length >= 8)
         {
             int[] offs = ArrayPool<int>.Shared.Rent(res.Length);
@@ -167,7 +206,7 @@ internal static unsafe class FastEncoder
 
     /// <summary>Selects codecs per strip, computes ordered pixel CRCs, and returns owned strip payloads.</summary>
     private static StripResult[] EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, FastSettings s, int threads, StripArenaScope arenas,
-        out byte[] header, out long total, out uint pixCrc)
+        FicCompression stripComp, int zstdLevel, out byte[] header, out long total, out uint pixCrc, out bool anyCompressed, out int expandedLength)
     {
         int rows = StripRows(w, h, s.Rows, s.MinStripPixels);
         int N = (h + rows - 1) / rows;
@@ -215,6 +254,7 @@ internal static unsafe class FastEncoder
                     byte* sp = (byte*)pix + i * rows * stride;
                     fixed (long* mk = &marks[(long)i * (rows + 1)])
                         Second(ref res[i], sp, w, r, ch, P, s, pen, small, ph, pgf, sc, mk, ar);
+                    CompressStrip(ref res[i].Payload, ar, stripComp, zstdLevel, out res[i].RawLen);
                     res[i].Crc = Crc32C.Compute(new ReadOnlySpan<byte>(sp, (int)(r * stride)));
                     res[i].Done = true;
                 }
@@ -231,14 +271,34 @@ internal static unsafe class FastEncoder
                 if (Counts != null) Interlocked.Increment(ref Counts[photo ? 0 : 1]);
                 bool ph1 = photo;
                 EncScratch.ForStrips(N, threads, arenas, (i, sc, ar) => { if (!res[i].Done) Pass2(i, sc, ar, ph1, pgfOn); });
+                bool anyComp = false;
+                if (stripComp != FicCompression.None)
+                    for (int i = 0; i < N; i++) if (res[i].RawLen > 0) { anyComp = true; break; }
+                anyCompressed = anyComp;
                 Span<byte> hb = stackalloc byte[Ficq.MaxHeaderSize];
-                int hl = Ficq.WriteHeader(hb, Ficq.TierFast, w, h, ch, P, rows, null, null);
+                int hl = Ficq.WriteHeader(hb, Ficq.TierFast, w, h, ch, P, rows, null, null, anyComp);
                 header = hb[..hl].ToArray();
                 uint crc = 0;
                 for (int i = 0; i < N; i++) crc = Crc32C.Combine(crc, res[i].Crc, Math.Min(rows, h - i * rows) * stride);
                 pixCrc = crc;
                 total = hl + Ficq.CrcSize;
-                for (int i = 0; i < N; i++) total += res[i].Payload.Len + Ficq.VarintLength(Ficq.TableEntry(res[i].Payload.Len, res[i].Slot));
+                long expTotal = hl + Ficq.CrcSize;
+                if (anyComp)
+                {
+                    for (int i = 0; i < N; i++)
+                    {
+                        bool comp = res[i].RawLen > 0;
+                        total += res[i].Payload.Len + Ficq.VarintLength(Ficq.CompressedTableEntry(res[i].Payload.Len, res[i].Slot, comp));
+                        if (comp) total += Ficq.VarintLength(res[i].RawLen);
+                        expTotal += comp ? res[i].RawLen : res[i].Payload.Len;
+                    }
+                    expandedLength = checked((int)expTotal);
+                }
+                else
+                {
+                    for (int i = 0; i < N; i++) total += res[i].Payload.Len + Ficq.VarintLength(Ficq.TableEntry(res[i].Payload.Len, res[i].Slot));
+                    expandedLength = checked((int)total);
+                }
             }
             return res;
         }

@@ -34,7 +34,7 @@ internal static class OuterCompression
                 return ZstandardEncoder.TryCompress(source, destination, out written, zstdLevel, 0);
 #endif
             case FicCompression.Brotli:
-                return BrotliEncoder.TryCompress(source, destination, out written, quality: 5, window: 22);
+                return BrotliEncoder.TryCompress(source, destination, out written, quality: 4, window: 22);
             default:
                 throw new ArgumentOutOfRangeException(nameof(codec));
         }

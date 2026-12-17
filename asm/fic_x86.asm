@@ -92,19 +92,19 @@ _capacity$ = 28						; size = 4
 _written$ = 32						; size = 4
 _fic_encode PROC
 ; File fic_native.c
-; Line 628
+; Line 666
 	push	ebp
 	mov	ebp, esp
 	sub	esp, 1084				; 0000043cH
 	push	esi
 	push	edi
-; Line 629
+; Line 667
 	cmp	DWORD PTR _written$[ebp], 0
 	je	SHORT $LN2@fic_encode
 	mov	eax, DWORD PTR _written$[ebp]
 	mov	DWORD PTR [eax], 0
 $LN2@fic_encode:
-; Line 631
+; Line 669
 	cmp	DWORD PTR _pixels$[ebp], 0
 	je	SHORT $LN12@fic_encode
 	cmp	DWORD PTR _destination$[ebp], 0
@@ -133,15 +133,15 @@ $LN5@fic_encode:
 	cmp	DWORD PTR tv212[ebp], 536870912		; 20000000H
 	jbe	SHORT $LN3@fic_encode
 $LN12@fic_encode:
-; Line 632
+; Line 670
 	xor	eax, eax
 	jmp	$LN1@fic_encode
 $LN3@fic_encode:
-; Line 633
+; Line 671
 	mov	ecx, DWORD PTR _width$[ebp]
 	imul	ecx, DWORD PTR _height$[ebp]
 	mov	DWORD PTR _n$[ebp], ecx
-; Line 634
+; Line 672
 	push	0
 	mov	edx, DWORD PTR _channels$[ebp]
 	push	edx
@@ -152,7 +152,7 @@ $LN3@fic_encode:
 	call	_encodeliteral
 	add	esp, 16					; 00000010H
 	mov	DWORD PTR _slen$[ebp], eax
-; Line 635
+; Line 673
 	mov	eax, DWORD PTR _slen$[ebp]
 	mov	edx, 8
 	mul	edx
@@ -160,7 +160,7 @@ $LN3@fic_encode:
 	adc	edx, 0
 	mov	DWORD PTR _entry$[ebp], eax
 	mov	DWORD PTR _entry$[ebp+4], edx
-; Line 636
+; Line 674
 	mov	eax, DWORD PTR _width$[ebp]
 	xor	ecx, ecx
 	push	ecx
@@ -183,7 +183,7 @@ $LN3@fic_encode:
 	add	esp, 8
 	lea	eax, DWORD PTR [esi+eax+1]
 	mov	DWORD PTR _hlen$[ebp], eax
-; Line 637
+; Line 675
 	mov	esi, DWORD PTR _hlen$[ebp]
 	xor	edi, edi
 	add	esi, 9
@@ -204,7 +204,7 @@ $LN3@fic_encode:
 	adc	edi, 0
 	mov	DWORD PTR _total$[ebp], esi
 	mov	DWORD PTR _total$[ebp+4], edi
-; Line 638
+; Line 676
 	mov	eax, DWORD PTR _capacity$[ebp]
 	xor	ecx, ecx
 	mov	DWORD PTR tv274[ebp], eax
@@ -225,10 +225,10 @@ $LN14@fic_encode:
 	xor	eax, eax
 	jmp	$LN1@fic_encode
 $LN6@fic_encode:
-; Line 639
+; Line 677
 	mov	ecx, DWORD PTR _destination$[ebp]
 	mov	DWORD PTR _d$[ebp], ecx
-; Line 640
+; Line 678
 	push	4409670					; 00434946H
 	mov	edx, DWORD PTR _d$[ebp]
 	push	edx
@@ -247,10 +247,10 @@ $LN6@fic_encode:
 	mov	eax, DWORD PTR _d$[ebp]
 	add	eax, 9
 	mov	DWORD PTR _d$[ebp], eax
-; Line 641
+; Line 679
 	mov	ecx, DWORD PTR _d$[ebp]
 	mov	DWORD PTR _header$[ebp], ecx
-; Line 642
+; Line 680
 	push	1363364166				; 51434946H
 	mov	edx, DWORD PTR _d$[ebp]
 	push	edx
@@ -267,7 +267,7 @@ $LN6@fic_encode:
 	mov	edx, DWORD PTR _d$[ebp]
 	add	edx, 6
 	mov	DWORD PTR _d$[ebp], edx
-; Line 643
+; Line 681
 	mov	eax, DWORD PTR _width$[ebp]
 	xor	ecx, ecx
 	push	ecx
@@ -299,7 +299,7 @@ $LN11@fic_encode:
 	mov	edx, DWORD PTR _d$[ebp]
 	add	edx, 1
 	mov	DWORD PTR _d$[ebp], edx
-; Line 644
+; Line 682
 	mov	eax, DWORD PTR _height$[ebp]
 	xor	ecx, ecx
 	push	ecx
@@ -309,12 +309,12 @@ $LN11@fic_encode:
 	call	_putvar
 	add	esp, 12					; 0000000cH
 	mov	DWORD PTR _d$[ebp], eax
-; Line 646
+; Line 684
 	lea	eax, DWORD PTR _ctab$[ebp]
 	push	eax
 	call	_crc32c_init
 	add	esp, 4
-; Line 647
+; Line 685
 	mov	ecx, DWORD PTR _d$[ebp]
 	sub	ecx, DWORD PTR _header$[ebp]
 	push	ecx
@@ -326,7 +326,7 @@ $LN11@fic_encode:
 	call	_crc32c_tab
 	add	esp, 16					; 00000010H
 	mov	DWORD PTR _crc$[ebp], eax
-; Line 648
+; Line 686
 	mov	ecx, DWORD PTR _entry$[ebp+4]
 	push	ecx
 	mov	edx, DWORD PTR _entry$[ebp]
@@ -336,7 +336,7 @@ $LN11@fic_encode:
 	call	_putvar
 	add	esp, 12					; 0000000cH
 	mov	DWORD PTR _d$[ebp], eax
-; Line 649
+; Line 687
 	mov	ecx, DWORD PTR _d$[ebp]
 	push	ecx
 	mov	edx, DWORD PTR _channels$[ebp]
@@ -352,11 +352,11 @@ $LN11@fic_encode:
 	xor	eax, eax
 	jmp	SHORT $LN1@fic_encode
 $LN8@fic_encode:
-; Line 650
+; Line 688
 	mov	edx, DWORD PTR _d$[ebp]
 	add	edx, DWORD PTR _slen$[ebp]
 	mov	DWORD PTR _d$[ebp], edx
-; Line 651
+; Line 689
 	mov	eax, DWORD PTR _n$[ebp]
 	imul	eax, DWORD PTR _channels$[ebp]
 	push	eax
@@ -369,7 +369,7 @@ $LN8@fic_encode:
 	call	_crc32c_tab
 	add	esp, 16					; 00000010H
 	mov	DWORD PTR _crc$[ebp], eax
-; Line 652
+; Line 690
 	mov	ecx, DWORD PTR _crc$[ebp]
 	push	ecx
 	mov	edx, DWORD PTR _d$[ebp]
@@ -379,15 +379,15 @@ $LN8@fic_encode:
 	mov	eax, DWORD PTR _d$[ebp]
 	add	eax, 4
 	mov	DWORD PTR _d$[ebp], eax
-; Line 653
+; Line 691
 	mov	ecx, DWORD PTR _d$[ebp]
 	sub	ecx, DWORD PTR _destination$[ebp]
 	mov	edx, DWORD PTR _written$[ebp]
 	mov	DWORD PTR [edx], ecx
-; Line 654
+; Line 692
 	mov	eax, 1
 $LN1@fic_encode:
-; Line 655
+; Line 693
 	pop	edi
 	pop	esi
 	mov	esp, ebp
@@ -397,82 +397,93 @@ _fic_encode ENDP
 _TEXT	ENDS
 ; Function compile flags: /Odtp
 _TEXT	SEGMENT
-_ctab$ = -2172						; size = 1024
-_palettecolours$ = -1148				; size = 768
-tv945 = -380						; size = 8
-tv921 = -372						; size = 8
-tv873 = -364						; size = 8
-tv849 = -356						; size = 8
-_px$1 = -348						; size = 8
-tv741 = -340						; size = 8
-tv732 = -332						; size = 8
-tv702 = -324						; size = 8
-_headerlen$ = -316					; size = 4
-_shorts$ = -312						; size = 10
-_sr$2 = -300						; size = 12
-tv262 = -288						; size = 4
-_actual$3 = -284					; size = 4
-tv156 = -280						; size = 4
-tv132 = -276						; size = 4
-tv88 = -272						; size = 4
-tv541 = -268						; size = 4
-_payload$ = -264					; size = 4
-_srows$4 = -260						; size = 4
-tv366 = -256						; size = 4
-tv350 = -252						; size = 4
-tv348 = -248						; size = 4
-tv349 = -244						; size = 4
-tv301 = -240						; size = 4
-tv265 = -236						; size = 4
-_outputbytes$ = -232					; size = 8
-_entry$5 = -224						; size = 8
-_rows0$ = -216						; size = 8
-_code$6 = -208						; size = 4
-_total$ = -204						; size = 8
-_c$7 = -196						; size = 4
-_minrows$ = -192					; size = 4
-_expected$8 = -188					; size = 4
-_ok$ = -184						; size = 4
-_exif$ = -180						; size = 4
-_crc$ = -176						; size = 4
-_v$9 = -172						; size = 4
-_planes$ = -168						; size = 4
-_slen$10 = -164						; size = 8
-_i$11 = -156						; size = 4
-_count$12 = -152					; size = 4
-_offset$ = -148						; size = 4
-_n$ = -144						; size = 4
-_i$13 = -140						; size = 4
-_b$14 = -136						; size = 4
-_owned$ = -132						; size = 4
-_pixels$ = -128						; size = 4
-_i$15 = -124						; size = 4
-_exiflen$ = -120					; size = 4
-_rows$ = -116						; size = 4
-_codec$ = -112						; size = 4
-_prefix$ = -108						; size = 4
-_qlen$ = -104						; size = 4
-_target$ = -100						; size = 4
-_decoded$16 = -96					; size = 4
-_slot$17 = -92						; size = 4
-_k$ = -88						; size = 4
-_flags$ = -84						; size = 4
-_version$ = -80						; size = 4
-_head$ = -76						; size = 12
-_h0$ = -64						; size = 8
-_w0$ = -56						; size = 8
-_h$ = -48						; size = 4
-_pos$ = -44						; size = 4
-_i$18 = -40						; size = 4
-_slot$19 = -36						; size = 4
-_expanded$20 = -32					; size = 4
-_j$21 = -28						; size = 4
-_ch$ = -24						; size = 4
+_ctab$ = -2232						; size = 1024
+_palettecolours$ = -1208				; size = 768
+_sr$1 = -440						; size = 12
+_payload$ = -428					; size = 4
+tv1108 = -424						; size = 8
+tv1084 = -416						; size = 8
+tv1036 = -408						; size = 8
+tv1028 = -400						; size = 8
+tv1001 = -392						; size = 8
+_px$2 = -384						; size = 8
+tv919 = -376						; size = 8
+tv804 = -368						; size = 8
+tv795 = -360						; size = 8
+tv763 = -352						; size = 8
+_shorts$ = -344						; size = 10
+tv270 = -332						; size = 4
+tv306 = -328						; size = 4
+tv267 = -324						; size = 4
+tv262 = -320						; size = 4
+tv263 = -316						; size = 4
+_actual$3 = -312					; size = 4
+tv155 = -308						; size = 4
+tv133 = -304						; size = 4
+tv88 = -300						; size = 4
+_headerlen$ = -296					; size = 4
+tv602 = -292						; size = 4
+_actual$4 = -288					; size = 4
+_srows$5 = -284						; size = 4
+tv396 = -280						; size = 4
+tv355 = -276						; size = 4
+tv353 = -272						; size = 4
+tv354 = -268						; size = 4
+_outputbytes$ = -264					; size = 8
+_rows0$ = -256						; size = 8
+_crc$ = -248						; size = 4
+_total$ = -244						; size = 8
+_v$6 = -236						; size = 4
+_offset$ = -232						; size = 4
+_planes$ = -228						; size = 4
+_code$7 = -224						; size = 4
+_c$8 = -220						; size = 4
+_minrows$ = -216					; size = 4
+_ok$ = -212						; size = 4
+_exif$ = -208						; size = 4
+_i$9 = -204						; size = 4
+_exptotal$ = -200					; size = 8
+_i$10 = -192						; size = 4
+_count$11 = -188					; size = 4
+_n$ = -184						; size = 4
+_b$12 = -180						; size = 4
+_entry$13 = -176					; size = 8
+_owned$ = -168						; size = 4
+_pixels$ = -164						; size = 4
+_i$14 = -160						; size = 4
+_expected$ = -156					; size = 4
+_prefix$ = -152						; size = 4
+_rows$ = -148						; size = 4
+_exiflen$ = -144					; size = 4
+_sbuf$15 = -140						; size = 4
+_slen$16 = -136						; size = 4
+_stripcomp$ = -132					; size = 4
+_slen$17 = -128						; size = 8
+_qlen$ = -120						; size = 4
+_decoded$18 = -116					; size = 4
+_target$ = -112						; size = 4
+_slot$19 = -108						; size = 4
+_k$ = -104						; size = 4
+_sp$20 = -100						; size = 4
+_codec$ = -96						; size = 4
+_w0$ = -92						; size = 8
+_rawlen$21 = -84					; size = 8
+_h0$ = -76						; size = 8
+_head$ = -68						; size = 12
+_h$ = -56						; size = 4
+_pos$ = -52						; size = 4
+_slot$22 = -48						; size = 4
+_flags$ = -44						; size = 4
+_expanded$23 = -40					; size = 4
+_j$24 = -36						; size = 4
+_version$ = -32						; size = 4
+_ch$ = -28						; size = 4
+_i$25 = -24						; size = 4
 _q$ = -20						; size = 4
 _w$ = -16						; size = 4
-_i$22 = -12						; size = 4
-_strips$ = -8						; size = 4
-_tier$ = -4						; size = 4
+_tier$ = -12						; size = 4
+_i$26 = -8						; size = 4
+_strips$ = -4						; size = 4
 _source$ = 8						; size = 4
 _length$ = 12						; size = 4
 _destination$ = 16					; size = 4
@@ -485,7 +496,7 @@ _fic_decode PROC
 ; Line 464
 	push	ebp
 	mov	ebp, esp
-	sub	esp, 2172				; 0000087cH
+	sub	esp, 2232				; 000008b8H
 	push	esi
 ; Line 465
 	mov	DWORD PTR _owned$[ebp], 0
@@ -528,6 +539,7 @@ $LN21@fic_decode:
 	mov	DWORD PTR _version$[ebp], ecx
 	mov	DWORD PTR _prefix$[ebp], 0
 	mov	DWORD PTR _codec$[ebp], 0
+	mov	DWORD PTR _stripcomp$[ebp], 0
 ; Line 470
 	cmp	DWORD PTR _version$[ebp], 0
 	jne	SHORT $LN23@fic_decode
@@ -551,19 +563,22 @@ $LN23@fic_decode:
 	mov	edx, DWORD PTR _source$[ebp]
 	movzx	eax, BYTE PTR [edx+ecx]
 	test	eax, eax
-	je	SHORT $LN93@fic_decode
+	je	SHORT $LN111@fic_decode
 	mov	DWORD PTR tv88[ebp], 3
-	jmp	SHORT $LN94@fic_decode
-$LN93@fic_decode:
+	jmp	SHORT $LN112@fic_decode
+$LN111@fic_decode:
 	mov	DWORD PTR tv88[ebp], 0
-$LN94@fic_decode:
+$LN112@fic_decode:
 	mov	ecx, DWORD PTR tv88[ebp]
 	mov	DWORD PTR _codec$[ebp], ecx
 	jmp	SHORT $LN28@fic_decode
 $LN25@fic_decode:
 ; Line 472
 	cmp	DWORD PTR _version$[ebp], 2
+	je	SHORT $LN29@fic_decode
+	cmp	DWORD PTR _version$[ebp], 3
 	jne	SHORT $LN27@fic_decode
+$LN29@fic_decode:
 	cmp	DWORD PTR _length$[ebp], 14		; 0000000eH
 	jb	SHORT $LN27@fic_decode
 	mov	edx, 1
@@ -586,29 +601,29 @@ $LN27@fic_decode:
 $LN28@fic_decode:
 ; Line 474
 	cmp	DWORD PTR _version$[ebp], 0
-	je	SHORT $LN95@fic_decode
-	mov	DWORD PTR tv132[ebp], 6
-	jmp	SHORT $LN96@fic_decode
-$LN95@fic_decode:
-	mov	DWORD PTR tv132[ebp], 5
-$LN96@fic_decode:
+	je	SHORT $LN113@fic_decode
+	mov	DWORD PTR tv133[ebp], 6
+	jmp	SHORT $LN114@fic_decode
+$LN113@fic_decode:
+	mov	DWORD PTR tv133[ebp], 5
+$LN114@fic_decode:
 	mov	ecx, DWORD PTR _source$[ebp]
-	add	ecx, DWORD PTR tv132[ebp]
+	add	ecx, DWORD PTR tv133[ebp]
 	push	ecx
 	call	_u32
 	add	esp, 4
 	mov	DWORD PTR _exiflen$[ebp], eax
 ; Line 475
 	cmp	DWORD PTR _exiflen$[ebp], 16777216	; 01000000H
-	ja	SHORT $LN30@fic_decode
+	ja	SHORT $LN31@fic_decode
 	mov	edx, DWORD PTR _length$[ebp]
 	sub	edx, DWORD PTR _prefix$[ebp]
 	cmp	DWORD PTR _exiflen$[ebp], edx
-	jbe	SHORT $LN29@fic_decode
-$LN30@fic_decode:
+	jbe	SHORT $LN30@fic_decode
+$LN31@fic_decode:
 	xor	eax, eax
 	jmp	$LN1@fic_decode
-$LN29@fic_decode:
+$LN30@fic_decode:
 ; Line 476
 	mov	eax, DWORD PTR _source$[ebp]
 	add	eax, DWORD PTR _prefix$[ebp]
@@ -622,331 +637,358 @@ $LN29@fic_decode:
 	sub	edx, DWORD PTR _exiflen$[ebp]
 	mov	DWORD PTR _qlen$[ebp], edx
 ; Line 478
-	cmp	DWORD PTR _version$[ebp], 2
-	jne	SHORT $LN34@fic_decode
+	mov	DWORD PTR _expected$[ebp], 0
 ; Line 479
+	cmp	DWORD PTR _version$[ebp], 2
+	jb	SHORT $LN35@fic_decode
+; Line 480
 	mov	eax, DWORD PTR _source$[ebp]
 	add	eax, 10					; 0000000aH
 	push	eax
 	call	_u32
 	add	esp, 4
-	mov	DWORD PTR _expected$8[ebp], eax
-; Line 480
-	cmp	DWORD PTR _expected$8[ebp], 0
-	je	SHORT $LN33@fic_decode
-	cmp	DWORD PTR _expected$8[ebp], 268435456	; 10000000H
-	jbe	SHORT $LN32@fic_decode
-$LN33@fic_decode:
-	xor	eax, eax
-	jmp	$LN1@fic_decode
-$LN32@fic_decode:
+	mov	DWORD PTR _expected$[ebp], eax
 ; Line 481
-	cmp	DWORD PTR _codec$[ebp], 0
-	jne	SHORT $LN34@fic_decode
-	mov	ecx, DWORD PTR _qlen$[ebp]
-	cmp	ecx, DWORD PTR _expected$8[ebp]
+	cmp	DWORD PTR _expected$[ebp], 0
 	je	SHORT $LN34@fic_decode
-	xor	eax, eax
-	jmp	$LN1@fic_decode
+	cmp	DWORD PTR _expected$[ebp], 268435456	; 10000000H
+	jbe	SHORT $LN33@fic_decode
 $LN34@fic_decode:
-; Line 483
+	xor	eax, eax
+	jmp	$LN1@fic_decode
+$LN33@fic_decode:
+; Line 482
 	cmp	DWORD PTR _codec$[ebp], 0
-	je	$LN35@fic_decode
+	jne	SHORT $LN35@fic_decode
+	mov	ecx, DWORD PTR _qlen$[ebp]
+	cmp	ecx, DWORD PTR _expected$[ebp]
+	je	SHORT $LN35@fic_decode
+	xor	eax, eax
+	jmp	$LN1@fic_decode
+$LN35@fic_decode:
 ; Line 484
-	cmp	DWORD PTR _decompress$[ebp], 0
-	jne	SHORT $LN36@fic_decode
-	xor	eax, eax
-	jmp	$LN1@fic_decode
-$LN36@fic_decode:
+	cmp	DWORD PTR _codec$[ebp], 0
+	je	$LN38@fic_decode
 ; Line 485
-	cmp	DWORD PTR _version$[ebp], 2
-	jne	SHORT $LN97@fic_decode
-	mov	edx, DWORD PTR _source$[ebp]
-	add	edx, 10					; 0000000aH
-	push	edx
-	call	_u32
-	add	esp, 4
-	mov	DWORD PTR tv156[ebp], eax
-	jmp	SHORT $LN98@fic_decode
-$LN97@fic_decode:
-	mov	DWORD PTR tv156[ebp], 0
-$LN98@fic_decode:
-	mov	eax, DWORD PTR tv156[ebp]
-	mov	DWORD PTR _expanded$20[ebp], eax
-; Line 486
-	cmp	DWORD PTR _version$[ebp], 1
+	cmp	DWORD PTR _version$[ebp], 3
 	jne	SHORT $LN37@fic_decode
-	mov	ecx, DWORD PTR _context$[ebp]
-	push	ecx
-	lea	edx, DWORD PTR _expanded$20[ebp]
-	push	edx
-	push	0
-	push	0
-	mov	eax, DWORD PTR _qlen$[ebp]
-	push	eax
-	mov	ecx, DWORD PTR _q$[ebp]
-	push	ecx
+; Line 486
 	mov	edx, DWORD PTR _codec$[ebp]
-	push	edx
-	call	DWORD PTR _decompress$[ebp]
-	add	esp, 28					; 0000001cH
-	test	eax, eax
-	je	SHORT $LN38@fic_decode
-	cmp	DWORD PTR _expanded$20[ebp], 0
-	je	SHORT $LN38@fic_decode
-	cmp	DWORD PTR _expanded$20[ebp], 268435456	; 10000000H
-	jbe	SHORT $LN37@fic_decode
-$LN38@fic_decode:
+	mov	DWORD PTR _stripcomp$[ebp], edx
 ; Line 487
-	xor	eax, eax
-	jmp	$LN1@fic_decode
+	jmp	$LN38@fic_decode
 $LN37@fic_decode:
 ; Line 488
-	mov	eax, DWORD PTR _expanded$20[ebp]
-	push	eax
-	call	_malloc
-	add	esp, 4
-	mov	DWORD PTR _owned$[ebp], eax
-; Line 489
-	cmp	DWORD PTR _owned$[ebp], 0
+	cmp	DWORD PTR _decompress$[ebp], 0
 	jne	SHORT $LN39@fic_decode
 	xor	eax, eax
 	jmp	$LN1@fic_decode
 $LN39@fic_decode:
+; Line 489
+	cmp	DWORD PTR _version$[ebp], 2
+	jne	SHORT $LN115@fic_decode
+	mov	eax, DWORD PTR _expected$[ebp]
+	mov	DWORD PTR tv155[ebp], eax
+	jmp	SHORT $LN116@fic_decode
+$LN115@fic_decode:
+	mov	DWORD PTR tv155[ebp], 0
+$LN116@fic_decode:
+	mov	ecx, DWORD PTR tv155[ebp]
+	mov	DWORD PTR _expanded$23[ebp], ecx
 ; Line 490
-	mov	ecx, DWORD PTR _expanded$20[ebp]
-	mov	DWORD PTR _actual$3[ebp], ecx
-; Line 491
+	cmp	DWORD PTR _version$[ebp], 1
+	jne	SHORT $LN40@fic_decode
 	mov	edx, DWORD PTR _context$[ebp]
 	push	edx
-	lea	eax, DWORD PTR _actual$3[ebp]
+	lea	eax, DWORD PTR _expanded$23[ebp]
 	push	eax
-	mov	ecx, DWORD PTR _expanded$20[ebp]
+	push	0
+	push	0
+	mov	ecx, DWORD PTR _qlen$[ebp]
 	push	ecx
-	mov	edx, DWORD PTR _owned$[ebp]
+	mov	edx, DWORD PTR _q$[ebp]
 	push	edx
-	mov	eax, DWORD PTR _qlen$[ebp]
+	mov	eax, DWORD PTR _codec$[ebp]
 	push	eax
-	mov	ecx, DWORD PTR _q$[ebp]
-	push	ecx
-	mov	edx, DWORD PTR _codec$[ebp]
-	push	edx
 	call	DWORD PTR _decompress$[ebp]
 	add	esp, 28					; 0000001cH
 	test	eax, eax
 	je	SHORT $LN41@fic_decode
-	mov	eax, DWORD PTR _actual$3[ebp]
-	cmp	eax, DWORD PTR _expanded$20[ebp]
-	je	SHORT $LN40@fic_decode
+	cmp	DWORD PTR _expanded$23[ebp], 0
+	je	SHORT $LN41@fic_decode
+	cmp	DWORD PTR _expanded$23[ebp], 268435456	; 10000000H
+	jbe	SHORT $LN40@fic_decode
 $LN41@fic_decode:
-	jmp	$done$128
+; Line 491
+	xor	eax, eax
+	jmp	$LN1@fic_decode
 $LN40@fic_decode:
 ; Line 492
-	mov	ecx, DWORD PTR _owned$[ebp]
-	mov	DWORD PTR _q$[ebp], ecx
-	mov	edx, DWORD PTR _expanded$20[ebp]
-	mov	DWORD PTR _qlen$[ebp], edx
-$LN35@fic_decode:
+	mov	ecx, DWORD PTR _expanded$23[ebp]
+	push	ecx
+	call	_malloc
+	add	esp, 4
+	mov	DWORD PTR _owned$[ebp], eax
+; Line 493
+	cmp	DWORD PTR _owned$[ebp], 0
+	jne	SHORT $LN42@fic_decode
+	xor	eax, eax
+	jmp	$LN1@fic_decode
+$LN42@fic_decode:
 ; Line 494
-	cmp	DWORD PTR _qlen$[ebp], 12		; 0000000cH
-	jb	SHORT $LN43@fic_decode
-	mov	eax, DWORD PTR _q$[ebp]
+	mov	edx, DWORD PTR _expanded$23[ebp]
+	mov	DWORD PTR _actual$3[ebp], edx
+; Line 495
+	mov	eax, DWORD PTR _context$[ebp]
 	push	eax
+	lea	ecx, DWORD PTR _actual$3[ebp]
+	push	ecx
+	mov	edx, DWORD PTR _expanded$23[ebp]
+	push	edx
+	mov	eax, DWORD PTR _owned$[ebp]
+	push	eax
+	mov	ecx, DWORD PTR _qlen$[ebp]
+	push	ecx
+	mov	edx, DWORD PTR _q$[ebp]
+	push	edx
+	mov	eax, DWORD PTR _codec$[ebp]
+	push	eax
+	call	DWORD PTR _decompress$[ebp]
+	add	esp, 28					; 0000001cH
+	test	eax, eax
+	je	SHORT $LN44@fic_decode
+	mov	ecx, DWORD PTR _actual$3[ebp]
+	cmp	ecx, DWORD PTR _expanded$23[ebp]
+	je	SHORT $LN43@fic_decode
+$LN44@fic_decode:
+	jmp	$done$153
+$LN43@fic_decode:
+; Line 496
+	mov	edx, DWORD PTR _owned$[ebp]
+	mov	DWORD PTR _q$[ebp], edx
+	mov	eax, DWORD PTR _expanded$23[ebp]
+	mov	DWORD PTR _qlen$[ebp], eax
+$LN38@fic_decode:
+; Line 499
+	cmp	DWORD PTR _qlen$[ebp], 12		; 0000000cH
+	jb	SHORT $LN46@fic_decode
+	mov	ecx, DWORD PTR _q$[ebp]
+	push	ecx
 	call	_u32
 	add	esp, 4
 	cmp	eax, 1363364166				; 51434946H
-	jne	SHORT $LN43@fic_decode
-	mov	ecx, 1
-	shl	ecx, 2
-	mov	edx, DWORD PTR _q$[ebp]
-	movzx	eax, BYTE PTR [edx+ecx]
-	cmp	eax, 2
-	jne	SHORT $LN43@fic_decode
-	mov	ecx, 1
-	imul	edx, ecx, 5
+	jne	SHORT $LN46@fic_decode
+	mov	edx, 1
+	shl	edx, 2
 	mov	eax, DWORD PTR _q$[ebp]
 	movzx	ecx, BYTE PTR [eax+edx]
-	cmp	ecx, 1
-	jle	SHORT $LN42@fic_decode
-$LN43@fic_decode:
-	jmp	$done$128
-$LN42@fic_decode:
-; Line 495
+	cmp	ecx, 2
+	jne	SHORT $LN46@fic_decode
 	mov	edx, 1
 	imul	eax, edx, 5
 	mov	ecx, DWORD PTR _q$[ebp]
 	movzx	edx, BYTE PTR [ecx+eax]
-	mov	DWORD PTR _tier$[ebp], edx
-; Line 496
-	mov	eax, DWORD PTR _q$[ebp]
-	add	eax, 6
-	mov	DWORD PTR _head$[ebp], eax
-	mov	ecx, DWORD PTR _qlen$[ebp]
+	cmp	edx, 1
+	jle	SHORT $LN45@fic_decode
+$LN46@fic_decode:
+	jmp	$done$153
+$LN45@fic_decode:
+; Line 500
+	mov	eax, 1
+	imul	ecx, eax, 5
 	mov	edx, DWORD PTR _q$[ebp]
-	lea	eax, DWORD PTR [edx+ecx-4]
-	mov	DWORD PTR _head$[ebp+4], eax
+	movzx	eax, BYTE PTR [edx+ecx]
+	mov	DWORD PTR _tier$[ebp], eax
+; Line 501
+	mov	ecx, DWORD PTR _q$[ebp]
+	add	ecx, 6
+	mov	DWORD PTR _head$[ebp], ecx
+	mov	edx, DWORD PTR _qlen$[ebp]
+	mov	eax, DWORD PTR _q$[ebp]
+	lea	ecx, DWORD PTR [eax+edx-4]
+	mov	DWORD PTR _head$[ebp+4], ecx
 	mov	DWORD PTR _head$[ebp+8], 0
-; Line 497
-	lea	ecx, DWORD PTR _head$[ebp]
-	push	ecx
-	call	_varint
-	add	esp, 4
-	mov	DWORD PTR _w0$[ebp], eax
-	mov	DWORD PTR _w0$[ebp+4], edx
+; Line 502
 	lea	edx, DWORD PTR _head$[ebp]
 	push	edx
 	call	_varint
 	add	esp, 4
+	mov	DWORD PTR _w0$[ebp], eax
+	mov	DWORD PTR _w0$[ebp+4], edx
+	lea	eax, DWORD PTR _head$[ebp]
+	push	eax
+	call	_varint
+	add	esp, 4
 	mov	DWORD PTR _h0$[ebp], eax
 	mov	DWORD PTR _h0$[ebp+4], edx
-; Line 499
+; Line 504
 	cmp	DWORD PTR _head$[ebp+8], 0
-	jne	SHORT $LN45@fic_decode
+	jne	SHORT $LN48@fic_decode
 	cmp	DWORD PTR _w0$[ebp+4], 0
-	ja	SHORT $LN115@fic_decode
+	ja	SHORT $LN137@fic_decode
 	cmp	DWORD PTR _w0$[ebp], 1
-	jb	SHORT $LN45@fic_decode
-$LN115@fic_decode:
+	jb	SHORT $LN48@fic_decode
+$LN137@fic_decode:
 	cmp	DWORD PTR _h0$[ebp+4], 0
-	ja	SHORT $LN116@fic_decode
+	ja	SHORT $LN138@fic_decode
 	cmp	DWORD PTR _h0$[ebp], 1
-	jb	SHORT $LN45@fic_decode
-$LN116@fic_decode:
+	jb	SHORT $LN48@fic_decode
+$LN138@fic_decode:
 	cmp	DWORD PTR _w0$[ebp+4], 0
-	ja	SHORT $LN45@fic_decode
-	jb	SHORT $LN117@fic_decode
+	ja	SHORT $LN48@fic_decode
+	jb	SHORT $LN139@fic_decode
 	cmp	DWORD PTR _w0$[ebp], 16777216		; 01000000H
-	ja	SHORT $LN45@fic_decode
-$LN117@fic_decode:
+	ja	SHORT $LN48@fic_decode
+$LN139@fic_decode:
 	cmp	DWORD PTR _h0$[ebp+4], 0
-	ja	SHORT $LN45@fic_decode
-	jb	SHORT $LN118@fic_decode
+	ja	SHORT $LN48@fic_decode
+	jb	SHORT $LN140@fic_decode
 	cmp	DWORD PTR _h0$[ebp], 16777216		; 01000000H
-	ja	SHORT $LN45@fic_decode
-$LN118@fic_decode:
-	mov	eax, DWORD PTR _h0$[ebp+4]
-	push	eax
-	mov	ecx, DWORD PTR _h0$[ebp]
+	ja	SHORT $LN48@fic_decode
+$LN140@fic_decode:
+	mov	ecx, DWORD PTR _h0$[ebp+4]
 	push	ecx
-	mov	edx, DWORD PTR _w0$[ebp+4]
+	mov	edx, DWORD PTR _h0$[ebp]
 	push	edx
-	mov	eax, DWORD PTR _w0$[ebp]
+	mov	eax, DWORD PTR _w0$[ebp+4]
 	push	eax
-	call	__allmul
-	mov	DWORD PTR tv702[ebp], eax
-	mov	DWORD PTR tv702[ebp+4], edx
-	cmp	DWORD PTR tv702[ebp+4], 0
-	ja	SHORT $LN45@fic_decode
-	jb	SHORT $LN119@fic_decode
-	cmp	DWORD PTR tv702[ebp], 536870912		; 20000000H
-	ja	SHORT $LN45@fic_decode
-$LN119@fic_decode:
-	mov	ecx, DWORD PTR _head$[ebp]
-	cmp	ecx, DWORD PTR _head$[ebp+4]
-	jne	SHORT $LN44@fic_decode
-$LN45@fic_decode:
-	jmp	$done$128
-$LN44@fic_decode:
-; Line 500
-	mov	edx, DWORD PTR _w0$[ebp]
-	mov	DWORD PTR _w$[ebp], edx
-	mov	eax, DWORD PTR _h0$[ebp]
-	mov	DWORD PTR _h$[ebp], eax
-	lea	ecx, DWORD PTR _head$[ebp]
+	mov	ecx, DWORD PTR _w0$[ebp]
 	push	ecx
+	call	__allmul
+	mov	DWORD PTR tv763[ebp], eax
+	mov	DWORD PTR tv763[ebp+4], edx
+	cmp	DWORD PTR tv763[ebp+4], 0
+	ja	SHORT $LN48@fic_decode
+	jb	SHORT $LN141@fic_decode
+	cmp	DWORD PTR tv763[ebp], 536870912		; 20000000H
+	ja	SHORT $LN48@fic_decode
+$LN141@fic_decode:
+	mov	edx, DWORD PTR _head$[ebp]
+	cmp	edx, DWORD PTR _head$[ebp+4]
+	jne	SHORT $LN47@fic_decode
+$LN48@fic_decode:
+	jmp	$done$153
+$LN47@fic_decode:
+; Line 505
+	mov	eax, DWORD PTR _w0$[ebp]
+	mov	DWORD PTR _w$[ebp], eax
+	mov	ecx, DWORD PTR _h0$[ebp]
+	mov	DWORD PTR _h$[ebp], ecx
+	lea	edx, DWORD PTR _head$[ebp]
+	push	edx
 	call	_readbyte
 	add	esp, 4
 	mov	DWORD PTR _flags$[ebp], eax
-; Line 501
-	mov	edx, DWORD PTR _flags$[ebp]
-	and	edx, -8					; fffffff8H
-	jne	SHORT $LN47@fic_decode
+; Line 506
 	mov	eax, DWORD PTR _flags$[ebp]
-	and	eax, 2
-	je	SHORT $LN48@fic_decode
+	and	eax, -16				; fffffff0H
+	jne	SHORT $LN50@fic_decode
 	mov	ecx, DWORD PTR _flags$[ebp]
-	and	ecx, 1
-	je	SHORT $LN47@fic_decode
-$LN48@fic_decode:
+	and	ecx, 2
+	je	SHORT $LN51@fic_decode
 	mov	edx, DWORD PTR _flags$[ebp]
-	and	edx, 4
-	je	SHORT $LN46@fic_decode
+	and	edx, 1
+	je	SHORT $LN50@fic_decode
+$LN51@fic_decode:
+	mov	eax, DWORD PTR _flags$[ebp]
+	and	eax, 4
+	je	SHORT $LN52@fic_decode
 	cmp	DWORD PTR _tier$[ebp], 1
-	je	SHORT $LN46@fic_decode
-$LN47@fic_decode:
-	jmp	$done$128
-$LN46@fic_decode:
-; Line 502
+	jne	SHORT $LN50@fic_decode
+$LN52@fic_decode:
+	mov	ecx, DWORD PTR _flags$[ebp]
+	and	ecx, 8
+	je	SHORT $LN119@fic_decode
+	mov	DWORD PTR tv263[ebp], 1
+	jmp	SHORT $LN120@fic_decode
+$LN119@fic_decode:
+	mov	DWORD PTR tv263[ebp], 0
+$LN120@fic_decode:
+	cmp	DWORD PTR _stripcomp$[ebp], 0
+	je	SHORT $LN117@fic_decode
+	mov	DWORD PTR tv262[ebp], 1
+	jmp	SHORT $LN118@fic_decode
+$LN117@fic_decode:
+	mov	DWORD PTR tv262[ebp], 0
+$LN118@fic_decode:
+	mov	edx, DWORD PTR tv263[ebp]
+	cmp	edx, DWORD PTR tv262[ebp]
+	je	SHORT $LN49@fic_decode
+$LN50@fic_decode:
+; Line 507
+	jmp	$done$153
+$LN49@fic_decode:
+; Line 508
 	mov	eax, DWORD PTR _flags$[ebp]
 	and	eax, 1
-	je	SHORT $LN99@fic_decode
-	mov	DWORD PTR tv262[ebp], 4
-	jmp	SHORT $LN100@fic_decode
-$LN99@fic_decode:
-	mov	DWORD PTR tv262[ebp], 3
-$LN100@fic_decode:
-	mov	ecx, DWORD PTR tv262[ebp]
+	je	SHORT $LN121@fic_decode
+	mov	DWORD PTR tv267[ebp], 4
+	jmp	SHORT $LN122@fic_decode
+$LN121@fic_decode:
+	mov	DWORD PTR tv267[ebp], 3
+$LN122@fic_decode:
+	mov	ecx, DWORD PTR tv267[ebp]
 	mov	DWORD PTR _ch$[ebp], ecx
 	mov	edx, DWORD PTR _flags$[ebp]
 	and	edx, 2
-	je	SHORT $LN101@fic_decode
-	mov	DWORD PTR tv265[ebp], 4
-	jmp	SHORT $LN102@fic_decode
-$LN101@fic_decode:
-	mov	DWORD PTR tv265[ebp], 3
-$LN102@fic_decode:
-	mov	eax, DWORD PTR tv265[ebp]
+	je	SHORT $LN123@fic_decode
+	mov	DWORD PTR tv270[ebp], 4
+	jmp	SHORT $LN124@fic_decode
+$LN123@fic_decode:
+	mov	DWORD PTR tv270[ebp], 3
+$LN124@fic_decode:
+	mov	eax, DWORD PTR tv270[ebp]
 	mov	DWORD PTR _planes$[ebp], eax
-; Line 503
+; Line 509
 	lea	ecx, DWORD PTR _head$[ebp]
 	push	ecx
 	call	_varint
 	add	esp, 4
 	mov	DWORD PTR _rows0$[ebp], eax
 	mov	DWORD PTR _rows0$[ebp+4], edx
-; Line 504
+; Line 510
 	mov	eax, DWORD PTR _w$[ebp]
 	add	eax, 4095				; 00000fffH
 	xor	edx, edx
 	div	DWORD PTR _w$[ebp]
 	mov	DWORD PTR _minrows$[ebp], eax
-; Line 505
+; Line 511
 	mov	edx, DWORD PTR _minrows$[ebp]
 	cmp	edx, DWORD PTR _h$[ebp]
-	jbe	SHORT $LN49@fic_decode
+	jbe	SHORT $LN53@fic_decode
 	mov	eax, DWORD PTR _h$[ebp]
 	mov	DWORD PTR _minrows$[ebp], eax
-$LN49@fic_decode:
-; Line 506
+$LN53@fic_decode:
+; Line 512
 	cmp	DWORD PTR _head$[ebp+8], 0
-	jne	SHORT $LN121@fic_decode
+	jne	SHORT $LN143@fic_decode
 	mov	ecx, DWORD PTR _minrows$[ebp]
 	xor	edx, edx
-	mov	DWORD PTR tv732[ebp], ecx
-	mov	DWORD PTR tv732[ebp+4], edx
+	mov	DWORD PTR tv795[ebp], ecx
+	mov	DWORD PTR tv795[ebp+4], edx
 	mov	eax, DWORD PTR _rows0$[ebp+4]
-	cmp	eax, DWORD PTR tv732[ebp+4]
-	jb	SHORT $LN121@fic_decode
-	ja	SHORT $LN120@fic_decode
+	cmp	eax, DWORD PTR tv795[ebp+4]
+	jb	SHORT $LN143@fic_decode
+	ja	SHORT $LN142@fic_decode
 	mov	ecx, DWORD PTR _rows0$[ebp]
-	cmp	ecx, DWORD PTR tv732[ebp]
-	jb	SHORT $LN121@fic_decode
-$LN120@fic_decode:
+	cmp	ecx, DWORD PTR tv795[ebp]
+	jb	SHORT $LN143@fic_decode
+$LN142@fic_decode:
 	mov	edx, DWORD PTR _h$[ebp]
 	xor	eax, eax
-	mov	DWORD PTR tv741[ebp], edx
-	mov	DWORD PTR tv741[ebp+4], eax
+	mov	DWORD PTR tv804[ebp], edx
+	mov	DWORD PTR tv804[ebp+4], eax
 	mov	ecx, DWORD PTR _rows0$[ebp+4]
-	cmp	ecx, DWORD PTR tv741[ebp+4]
-	jb	SHORT $LN50@fic_decode
-	ja	SHORT $LN121@fic_decode
+	cmp	ecx, DWORD PTR tv804[ebp+4]
+	jb	SHORT $LN54@fic_decode
+	ja	SHORT $LN143@fic_decode
 	mov	edx, DWORD PTR _rows0$[ebp]
-	cmp	edx, DWORD PTR tv741[ebp]
-	jbe	SHORT $LN50@fic_decode
-$LN121@fic_decode:
-	jmp	$done$128
-$LN50@fic_decode:
-; Line 507
+	cmp	edx, DWORD PTR tv804[ebp]
+	jbe	SHORT $LN54@fic_decode
+$LN143@fic_decode:
+	jmp	$done$153
+$LN54@fic_decode:
+; Line 513
 	mov	eax, DWORD PTR _rows0$[ebp]
 	mov	DWORD PTR _rows$[ebp], eax
 	mov	ecx, DWORD PTR _rows$[ebp]
@@ -955,7 +997,7 @@ $LN50@fic_decode:
 	xor	edx, edx
 	div	DWORD PTR _rows$[ebp]
 	mov	DWORD PTR _n$[ebp], eax
-; Line 508
+; Line 514
 	push	768					; 00000300H
 	push	0
 	lea	eax, DWORD PTR _palettecolours$[ebp]
@@ -967,340 +1009,464 @@ $LN50@fic_decode:
 	mov	DWORD PTR _shorts$[ebp+4], ecx
 	mov	WORD PTR _shorts$[ebp+8], cx
 	mov	DWORD PTR _k$[ebp], 0
-; Line 509
+; Line 515
 	mov	edx, DWORD PTR _flags$[ebp]
 	and	edx, 4
-	je	$LN55@fic_decode
-; Line 510
+	je	$LN59@fic_decode
+; Line 516
 	lea	eax, DWORD PTR _head$[ebp]
 	push	eax
 	call	_readbyte
 	add	esp, 4
 	add	eax, 1
 	mov	DWORD PTR _k$[ebp], eax
-; Line 511
+; Line 517
 	cmp	DWORD PTR _head$[ebp+8], 0
-	jne	SHORT $LN54@fic_decode
+	jne	SHORT $LN58@fic_decode
 	cmp	DWORD PTR _k$[ebp], 192			; 000000c0H
-	ja	SHORT $LN54@fic_decode
+	ja	SHORT $LN58@fic_decode
 	mov	ecx, DWORD PTR _head$[ebp+4]
 	sub	ecx, DWORD PTR _head$[ebp]
 	mov	edx, DWORD PTR _k$[ebp]
 	imul	edx, DWORD PTR _ch$[ebp]
 	add	edx, 10					; 0000000aH
 	cmp	ecx, edx
-	jae	SHORT $LN53@fic_decode
-$LN54@fic_decode:
-	jmp	$done$128
-$LN53@fic_decode:
-; Line 512
-	mov	DWORD PTR _i$13[ebp], 0
+	jae	SHORT $LN57@fic_decode
+$LN58@fic_decode:
+	jmp	$done$153
+$LN57@fic_decode:
+; Line 518
+	mov	DWORD PTR _i$9[ebp], 0
 	jmp	SHORT $LN4@fic_decode
 $LN2@fic_decode:
-	mov	eax, DWORD PTR _i$13[ebp]
+	mov	eax, DWORD PTR _i$9[ebp]
 	add	eax, 1
-	mov	DWORD PTR _i$13[ebp], eax
+	mov	DWORD PTR _i$9[ebp], eax
 $LN4@fic_decode:
-	mov	ecx, DWORD PTR _i$13[ebp]
+	mov	ecx, DWORD PTR _i$9[ebp]
 	cmp	ecx, DWORD PTR _k$[ebp]
 	jae	$LN3@fic_decode
-; Line 513
+; Line 519
 	cmp	DWORD PTR _ch$[ebp], 3
-	jne	SHORT $LN103@fic_decode
-	mov	DWORD PTR tv301[ebp], -16777216		; ff000000H
-	jmp	SHORT $LN104@fic_decode
-$LN103@fic_decode:
-	mov	DWORD PTR tv301[ebp], 0
-$LN104@fic_decode:
-	mov	edx, DWORD PTR tv301[ebp]
-	mov	DWORD PTR _c$7[ebp], edx
-; Line 514
-	mov	DWORD PTR _b$14[ebp], 0
+	jne	SHORT $LN125@fic_decode
+	mov	DWORD PTR tv306[ebp], -16777216		; ff000000H
+	jmp	SHORT $LN126@fic_decode
+$LN125@fic_decode:
+	mov	DWORD PTR tv306[ebp], 0
+$LN126@fic_decode:
+	mov	edx, DWORD PTR tv306[ebp]
+	mov	DWORD PTR _c$8[ebp], edx
+; Line 520
+	mov	DWORD PTR _b$12[ebp], 0
 	jmp	SHORT $LN7@fic_decode
 $LN5@fic_decode:
-	mov	eax, DWORD PTR _b$14[ebp]
+	mov	eax, DWORD PTR _b$12[ebp]
 	add	eax, 1
-	mov	DWORD PTR _b$14[ebp], eax
+	mov	DWORD PTR _b$12[ebp], eax
 $LN7@fic_decode:
-	mov	ecx, DWORD PTR _b$14[ebp]
+	mov	ecx, DWORD PTR _b$12[ebp]
 	cmp	ecx, DWORD PTR _ch$[ebp]
 	jae	SHORT $LN6@fic_decode
 	lea	edx, DWORD PTR _head$[ebp]
 	push	edx
 	call	_readbyte
 	add	esp, 4
-	mov	ecx, DWORD PTR _b$14[ebp]
+	mov	ecx, DWORD PTR _b$12[ebp]
 	shl	ecx, 3
 	shl	eax, cl
-	or	eax, DWORD PTR _c$7[ebp]
-	mov	DWORD PTR _c$7[ebp], eax
+	or	eax, DWORD PTR _c$8[ebp]
+	mov	DWORD PTR _c$8[ebp], eax
 	jmp	SHORT $LN5@fic_decode
 $LN6@fic_decode:
-; Line 515
-	mov	eax, DWORD PTR _i$13[ebp]
-	mov	ecx, DWORD PTR _c$7[ebp]
+; Line 521
+	mov	eax, DWORD PTR _i$9[ebp]
+	mov	ecx, DWORD PTR _c$8[ebp]
 	mov	DWORD PTR _palettecolours$[ebp+eax*4], ecx
-; Line 516
+; Line 522
 	jmp	$LN2@fic_decode
 $LN3@fic_decode:
-; Line 517
+; Line 523
 	mov	edx, DWORD PTR _k$[ebp]
-	mov	DWORD PTR _code$6[ebp], edx
-; Line 518
-	mov	DWORD PTR _i$15[ebp], 0
+	mov	DWORD PTR _code$7[ebp], edx
+; Line 524
+	mov	DWORD PTR _i$14[ebp], 0
 	jmp	SHORT $LN10@fic_decode
 $LN8@fic_decode:
-	mov	eax, DWORD PTR _i$15[ebp]
+	mov	eax, DWORD PTR _i$14[ebp]
 	add	eax, 1
-	mov	DWORD PTR _i$15[ebp], eax
+	mov	DWORD PTR _i$14[ebp], eax
 $LN10@fic_decode:
-	cmp	DWORD PTR _i$15[ebp], 10		; 0000000aH
+	cmp	DWORD PTR _i$14[ebp], 10		; 0000000aH
 	jae	SHORT $LN9@fic_decode
 	lea	ecx, DWORD PTR _head$[ebp]
 	push	ecx
 	call	_readbyte
 	add	esp, 4
-	mov	edx, DWORD PTR _i$15[ebp]
+	mov	edx, DWORD PTR _i$14[ebp]
 	mov	BYTE PTR _shorts$[ebp+edx], al
-	mov	eax, DWORD PTR _i$15[ebp]
+	mov	eax, DWORD PTR _i$14[ebp]
 	movzx	ecx, BYTE PTR _shorts$[ebp+eax]
-	mov	edx, DWORD PTR _code$6[ebp]
+	mov	edx, DWORD PTR _code$7[ebp]
 	lea	eax, DWORD PTR [edx+ecx+1]
-	mov	DWORD PTR _code$6[ebp], eax
+	mov	DWORD PTR _code$7[ebp], eax
 	jmp	SHORT $LN8@fic_decode
 $LN9@fic_decode:
-; Line 519
-	cmp	DWORD PTR _code$6[ebp], 256		; 00000100H
-	jbe	SHORT $LN55@fic_decode
-	jmp	$done$128
-$LN55@fic_decode:
-; Line 521
+; Line 525
+	cmp	DWORD PTR _code$7[ebp], 256		; 00000100H
+	jbe	SHORT $LN59@fic_decode
+	jmp	$done$153
+$LN59@fic_decode:
+; Line 527
 	mov	ecx, DWORD PTR _head$[ebp]
 	sub	ecx, DWORD PTR _q$[ebp]
 	mov	DWORD PTR _headerlen$[ebp], ecx
-; Line 522
+; Line 528
 	mov	edx, DWORD PTR _head$[ebp+4]
 	sub	edx, DWORD PTR _head$[ebp]
 	shr	edx, 1
 	cmp	DWORD PTR _n$[ebp], edx
-	jbe	SHORT $LN56@fic_decode
-	jmp	$done$128
-$LN56@fic_decode:
-; Line 523
-	push	12					; 0000000cH
+	jbe	SHORT $LN60@fic_decode
+	jmp	$done$153
+$LN60@fic_decode:
+; Line 529
+	push	16					; 00000010H
 	mov	eax, DWORD PTR _n$[ebp]
 	push	eax
 	call	_calloc
 	add	esp, 8
 	mov	DWORD PTR _strips$[ebp], eax
-; Line 524
+; Line 530
 	cmp	DWORD PTR _strips$[ebp], 0
-	jne	SHORT $LN57@fic_decode
-	jmp	$done$128
-$LN57@fic_decode:
-; Line 525
+	jne	SHORT $LN61@fic_decode
+	jmp	$done$153
+$LN61@fic_decode:
+; Line 531
 	xor	ecx, ecx
 	xor	edx, edx
 	mov	DWORD PTR _total$[ebp], ecx
 	mov	DWORD PTR _total$[ebp+4], edx
-; Line 526
-	mov	DWORD PTR _i$18[ebp], 0
+	mov	eax, DWORD PTR _headerlen$[ebp]
+	xor	ecx, ecx
+	add	eax, 4
+	adc	ecx, 0
+	mov	DWORD PTR _exptotal$[ebp], eax
+	mov	DWORD PTR _exptotal$[ebp+4], ecx
+; Line 532
+	mov	DWORD PTR _i$25[ebp], 0
 	jmp	SHORT $LN13@fic_decode
 $LN11@fic_decode:
-	mov	eax, DWORD PTR _i$18[ebp]
-	add	eax, 1
-	mov	DWORD PTR _i$18[ebp], eax
+	mov	edx, DWORD PTR _i$25[ebp]
+	add	edx, 1
+	mov	DWORD PTR _i$25[ebp], edx
 $LN13@fic_decode:
-	mov	ecx, DWORD PTR _i$18[ebp]
-	cmp	ecx, DWORD PTR _n$[ebp]
+	mov	eax, DWORD PTR _i$25[ebp]
+	cmp	eax, DWORD PTR _n$[ebp]
 	jae	$LN12@fic_decode
-; Line 527
-	lea	edx, DWORD PTR _head$[ebp]
-	push	edx
+; Line 533
+	lea	ecx, DWORD PTR _head$[ebp]
+	push	ecx
 	call	_varint
 	add	esp, 4
-	mov	DWORD PTR _entry$5[ebp], eax
-	mov	DWORD PTR _entry$5[ebp+4], edx
-	mov	eax, DWORD PTR _entry$5[ebp]
-	mov	edx, DWORD PTR _entry$5[ebp+4]
+	mov	DWORD PTR _entry$13[ebp], eax
+	mov	DWORD PTR _entry$13[ebp+4], edx
+; Line 534
+	mov	edx, DWORD PTR _entry$13[ebp]
+	and	edx, 7
+	mov	DWORD PTR _slot$22[ebp], edx
+; Line 535
+	cmp	DWORD PTR _head$[ebp+8], 0
+	jne	$LN63@fic_decode
+	mov	eax, DWORD PTR _entry$13[ebp]
+	and	eax, DWORD PTR _entry$13[ebp+4]
+	cmp	eax, -1
+	je	SHORT $LN63@fic_decode
+	cmp	DWORD PTR _tier$[ebp], 0
+	jne	SHORT $LN131@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 3
+	jbe	SHORT $LN129@fic_decode
+	mov	DWORD PTR tv354[ebp], 1
+	jmp	SHORT $LN130@fic_decode
+$LN129@fic_decode:
+	mov	DWORD PTR tv354[ebp], 0
+$LN130@fic_decode:
+	mov	ecx, DWORD PTR tv354[ebp]
+	mov	DWORD PTR tv355[ebp], ecx
+	jmp	SHORT $LN132@fic_decode
+$LN131@fic_decode:
+	cmp	DWORD PTR _slot$22[ebp], 4
+	jbe	SHORT $LN127@fic_decode
+	mov	DWORD PTR tv353[ebp], 1
+	jmp	SHORT $LN128@fic_decode
+$LN127@fic_decode:
+	mov	DWORD PTR tv353[ebp], 0
+$LN128@fic_decode:
+	mov	edx, DWORD PTR tv353[ebp]
+	mov	DWORD PTR tv355[ebp], edx
+$LN132@fic_decode:
+	cmp	DWORD PTR tv355[ebp], 0
+	jne	SHORT $LN63@fic_decode
+	cmp	DWORD PTR _tier$[ebp], 1
+	jne	SHORT $LN62@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 3
+	jne	SHORT $LN62@fic_decode
+	cmp	DWORD PTR _k$[ebp], 0
+	jne	SHORT $LN62@fic_decode
+$LN63@fic_decode:
+	jmp	$done$153
+$LN62@fic_decode:
+; Line 536
+	cmp	DWORD PTR _tier$[ebp], 0
+	jne	SHORT $LN66@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 2
+	jb	SHORT $LN65@fic_decode
+$LN66@fic_decode:
+	cmp	DWORD PTR _tier$[ebp], 1
+	jne	SHORT $LN67@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 0
+	jne	SHORT $LN67@fic_decode
+$LN65@fic_decode:
+; Line 537
+	cmp	DWORD PTR _w$[ebp], 16			; 00000010H
+	jb	SHORT $LN68@fic_decode
+	cmp	DWORD PTR _w$[ebp], 65536		; 00010000H
+	jbe	SHORT $LN67@fic_decode
+$LN68@fic_decode:
+	jmp	$done$153
+$LN67@fic_decode:
+; Line 538
+	cmp	DWORD PTR _stripcomp$[ebp], 0
+	je	$LN69@fic_decode
+; Line 539
+	mov	eax, DWORD PTR _entry$13[ebp]
+	mov	edx, DWORD PTR _entry$13[ebp+4]
+	mov	cl, 4
+	call	__aullshr
+	mov	DWORD PTR _slen$17[ebp], eax
+	mov	DWORD PTR _slen$17[ebp+4], edx
+; Line 540
+	mov	eax, DWORD PTR _entry$13[ebp]
+	and	eax, 8
+	mov	ecx, DWORD PTR _entry$13[ebp+4]
+	and	ecx, 0
+	mov	DWORD PTR tv919[ebp], eax
+	mov	DWORD PTR tv919[ebp+4], ecx
+	mov	edx, DWORD PTR tv919[ebp]
+	or	edx, DWORD PTR tv919[ebp+4]
+	je	SHORT $LN71@fic_decode
+; Line 541
+	lea	eax, DWORD PTR _head$[ebp]
+	push	eax
+	call	_varint
+	add	esp, 4
+	mov	DWORD PTR _rawlen$21[ebp], eax
+	mov	DWORD PTR _rawlen$21[ebp+4], edx
+; Line 542
+	cmp	DWORD PTR _head$[ebp+8], 0
+	jne	SHORT $LN144@fic_decode
+	mov	ecx, DWORD PTR _rawlen$21[ebp]
+	and	ecx, DWORD PTR _rawlen$21[ebp+4]
+	cmp	ecx, -1
+	je	SHORT $LN144@fic_decode
+	mov	edx, DWORD PTR _rawlen$21[ebp]
+	or	edx, DWORD PTR _rawlen$21[ebp+4]
+	je	SHORT $LN144@fic_decode
+	mov	eax, DWORD PTR _slen$17[ebp]
+	or	eax, DWORD PTR _slen$17[ebp+4]
+	je	SHORT $LN144@fic_decode
+	cmp	DWORD PTR _rawlen$21[ebp+4], 0
+	ja	SHORT $LN144@fic_decode
+	cmp	DWORD PTR _rawlen$21[ebp], -1
+	jbe	SHORT $LN73@fic_decode
+$LN144@fic_decode:
+	jmp	$done$153
+$LN73@fic_decode:
+; Line 543
+	mov	ecx, DWORD PTR _rawlen$21[ebp]
+	mov	edx, DWORD PTR _i$25[ebp]
+	shl	edx, 4
+	mov	eax, DWORD PTR _strips$[ebp]
+	mov	DWORD PTR [eax+edx+4], ecx
+; Line 544
+	jmp	SHORT $LN72@fic_decode
+$LN71@fic_decode:
+; Line 545
+	mov	ecx, DWORD PTR _slen$17[ebp]
+	mov	edx, DWORD PTR _slen$17[ebp+4]
+	mov	DWORD PTR _rawlen$21[ebp], ecx
+	mov	DWORD PTR _rawlen$21[ebp+4], edx
+; Line 546
+	mov	eax, DWORD PTR _i$25[ebp]
+	shl	eax, 4
+	mov	ecx, DWORD PTR _strips$[ebp]
+	mov	DWORD PTR [ecx+eax+4], 0
+$LN72@fic_decode:
+; Line 548
+	mov	edx, DWORD PTR _exptotal$[ebp]
+	add	edx, DWORD PTR _rawlen$21[ebp]
+	mov	eax, DWORD PTR _exptotal$[ebp+4]
+	adc	eax, DWORD PTR _rawlen$21[ebp+4]
+	mov	DWORD PTR _exptotal$[ebp], edx
+	mov	DWORD PTR _exptotal$[ebp+4], eax
+; Line 549
+	cmp	DWORD PTR _exptotal$[ebp+4], 0
+	ja	SHORT $LN145@fic_decode
+	cmp	DWORD PTR _exptotal$[ebp], 268435456	; 10000000H
+	jbe	SHORT $LN75@fic_decode
+$LN145@fic_decode:
+	jmp	$done$153
+$LN75@fic_decode:
+; Line 550
+	jmp	SHORT $LN70@fic_decode
+$LN69@fic_decode:
+; Line 551
+	mov	eax, DWORD PTR _entry$13[ebp]
+	mov	edx, DWORD PTR _entry$13[ebp+4]
 	mov	cl, 3
 	call	__aullshr
-	mov	DWORD PTR _slen$10[ebp], eax
-	mov	DWORD PTR _slen$10[ebp+4], edx
-; Line 528
-	mov	eax, DWORD PTR _entry$5[ebp]
-	and	eax, 7
-	mov	DWORD PTR _slot$19[ebp], eax
-; Line 530
-	cmp	DWORD PTR _head$[ebp+8], 0
-	jne	$LN59@fic_decode
-	mov	ecx, DWORD PTR _entry$5[ebp]
-	and	ecx, DWORD PTR _entry$5[ebp+4]
-	cmp	ecx, -1
-	je	$LN59@fic_decode
-	cmp	DWORD PTR _slen$10[ebp+4], 0
-	ja	SHORT $LN59@fic_decode
-	jb	SHORT $LN122@fic_decode
-	cmp	DWORD PTR _slen$10[ebp], -1
-	ja	SHORT $LN59@fic_decode
-$LN122@fic_decode:
-	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN109@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 3
-	jbe	SHORT $LN107@fic_decode
-	mov	DWORD PTR tv349[ebp], 1
-	jmp	SHORT $LN108@fic_decode
-$LN107@fic_decode:
-	mov	DWORD PTR tv349[ebp], 0
-$LN108@fic_decode:
-	mov	edx, DWORD PTR tv349[ebp]
-	mov	DWORD PTR tv350[ebp], edx
-	jmp	SHORT $LN110@fic_decode
-$LN109@fic_decode:
-	cmp	DWORD PTR _slot$19[ebp], 4
-	jbe	SHORT $LN105@fic_decode
-	mov	DWORD PTR tv348[ebp], 1
-	jmp	SHORT $LN106@fic_decode
-$LN105@fic_decode:
-	mov	DWORD PTR tv348[ebp], 0
-$LN106@fic_decode:
-	mov	eax, DWORD PTR tv348[ebp]
-	mov	DWORD PTR tv350[ebp], eax
-$LN110@fic_decode:
-	cmp	DWORD PTR tv350[ebp], 0
-	jne	SHORT $LN59@fic_decode
-	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN58@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 3
-	jne	SHORT $LN58@fic_decode
-	cmp	DWORD PTR _k$[ebp], 0
-	jne	SHORT $LN58@fic_decode
-$LN59@fic_decode:
-	jmp	$done$128
-$LN58@fic_decode:
-; Line 531
-	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN62@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 2
-	jb	SHORT $LN61@fic_decode
-$LN62@fic_decode:
-	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN63@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 0
-	jne	SHORT $LN63@fic_decode
-$LN61@fic_decode:
-; Line 532
-	cmp	DWORD PTR _w$[ebp], 16			; 00000010H
-	jb	SHORT $LN64@fic_decode
-	cmp	DWORD PTR _w$[ebp], 65536		; 00010000H
-	jbe	SHORT $LN63@fic_decode
-$LN64@fic_decode:
-	jmp	$done$128
-$LN63@fic_decode:
-; Line 533
-	mov	ecx, DWORD PTR _i$18[ebp]
+	mov	DWORD PTR _slen$17[ebp], eax
+	mov	DWORD PTR _slen$17[ebp+4], edx
+; Line 552
+	mov	ecx, DWORD PTR _slen$17[ebp]
+	mov	edx, DWORD PTR _slen$17[ebp+4]
+	mov	DWORD PTR _rawlen$21[ebp], ecx
+	mov	DWORD PTR _rawlen$21[ebp+4], edx
+; Line 553
+	mov	eax, DWORD PTR _i$25[ebp]
+	shl	eax, 4
+	mov	ecx, DWORD PTR _strips$[ebp]
+	mov	DWORD PTR [ecx+eax+4], 0
+$LN70@fic_decode:
+; Line 555
+	cmp	DWORD PTR _slen$17[ebp+4], 0
+	ja	SHORT $LN146@fic_decode
+	cmp	DWORD PTR _slen$17[ebp], -1
+	jbe	SHORT $LN76@fic_decode
+$LN146@fic_decode:
+	jmp	$done$153
+$LN76@fic_decode:
+; Line 556
+	mov	edx, DWORD PTR _i$25[ebp]
+	imul	edx, DWORD PTR _rows$[ebp]
+	mov	eax, DWORD PTR _h$[ebp]
+	sub	eax, edx
+	cmp	eax, DWORD PTR _rows$[ebp]
+	jae	SHORT $LN133@fic_decode
+	mov	ecx, DWORD PTR _i$25[ebp]
 	imul	ecx, DWORD PTR _rows$[ebp]
 	mov	edx, DWORD PTR _h$[ebp]
 	sub	edx, ecx
-	cmp	edx, DWORD PTR _rows$[ebp]
-	jae	SHORT $LN111@fic_decode
-	mov	eax, DWORD PTR _i$18[ebp]
-	imul	eax, DWORD PTR _rows$[ebp]
-	mov	ecx, DWORD PTR _h$[ebp]
-	sub	ecx, eax
-	mov	DWORD PTR tv366[ebp], ecx
-	jmp	SHORT $LN112@fic_decode
-$LN111@fic_decode:
-	mov	edx, DWORD PTR _rows$[ebp]
-	mov	DWORD PTR tv366[ebp], edx
-$LN112@fic_decode:
-	mov	eax, DWORD PTR tv366[ebp]
-	mov	DWORD PTR _srows$4[ebp], eax
-; Line 534
+	mov	DWORD PTR tv396[ebp], edx
+	jmp	SHORT $LN134@fic_decode
+$LN133@fic_decode:
+	mov	eax, DWORD PTR _rows$[ebp]
+	mov	DWORD PTR tv396[ebp], eax
+$LN134@fic_decode:
+	mov	ecx, DWORD PTR tv396[ebp]
+	mov	DWORD PTR _srows$5[ebp], ecx
+; Line 557
 	mov	eax, DWORD PTR _w$[ebp]
-	mul	DWORD PTR _srows$4[ebp]
-	mov	DWORD PTR _px$1[ebp], eax
-	mov	DWORD PTR _px$1[ebp+4], edx
-; Line 535
+	mul	DWORD PTR _srows$5[ebp]
+	mov	DWORD PTR _px$2[ebp], eax
+	mov	DWORD PTR _px$2[ebp+4], edx
+; Line 558
 	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN67@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 3
-	je	SHORT $LN66@fic_decode
-$LN67@fic_decode:
+	jne	SHORT $LN79@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 3
+	je	SHORT $LN78@fic_decode
+$LN79@fic_decode:
 	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN68@fic_decode
-	cmp	DWORD PTR _slot$19[ebp], 4
-	jne	SHORT $LN68@fic_decode
-$LN66@fic_decode:
-; Line 536
-	mov	ecx, DWORD PTR _px$1[ebp]
-	add	ecx, 61					; 0000003dH
-	mov	edx, DWORD PTR _px$1[ebp+4]
-	adc	edx, 0
+	jne	SHORT $LN80@fic_decode
+	cmp	DWORD PTR _slot$22[ebp], 4
+	jne	SHORT $LN80@fic_decode
+$LN78@fic_decode:
+; Line 559
+	mov	edx, DWORD PTR _px$2[ebp]
+	add	edx, 61					; 0000003dH
+	mov	eax, DWORD PTR _px$2[ebp+4]
+	adc	eax, 0
 	push	0
 	push	62					; 0000003eH
+	push	eax
 	push	edx
-	push	ecx
 	call	__aulldiv
-	mov	DWORD PTR tv849[ebp], eax
-	mov	DWORD PTR tv849[ebp+4], edx
-	mov	eax, DWORD PTR _slen$10[ebp+4]
-	cmp	eax, DWORD PTR tv849[ebp+4]
-	ja	SHORT $LN68@fic_decode
-	jb	SHORT $LN123@fic_decode
-	mov	ecx, DWORD PTR _slen$10[ebp]
-	cmp	ecx, DWORD PTR tv849[ebp]
-	jae	SHORT $LN68@fic_decode
-$LN123@fic_decode:
-	jmp	$done$128
-$LN68@fic_decode:
-; Line 537
-	mov	edx, DWORD PTR _slen$10[ebp]
-	imul	eax, DWORD PTR _i$18[ebp], 12
+	mov	DWORD PTR tv1001[ebp], eax
+	mov	DWORD PTR tv1001[ebp+4], edx
+	mov	ecx, DWORD PTR _rawlen$21[ebp+4]
+	cmp	ecx, DWORD PTR tv1001[ebp+4]
+	ja	SHORT $LN80@fic_decode
+	jb	SHORT $LN147@fic_decode
+	mov	edx, DWORD PTR _rawlen$21[ebp]
+	cmp	edx, DWORD PTR tv1001[ebp]
+	jae	SHORT $LN80@fic_decode
+$LN147@fic_decode:
+	jmp	$done$153
+$LN80@fic_decode:
+; Line 560
+	mov	eax, DWORD PTR _slen$17[ebp]
+	mov	ecx, DWORD PTR _i$25[ebp]
+	shl	ecx, 4
+	mov	edx, DWORD PTR _strips$[ebp]
+	mov	DWORD PTR [edx+ecx], eax
+	mov	eax, DWORD PTR _i$25[ebp]
+	shl	eax, 4
 	mov	ecx, DWORD PTR _strips$[ebp]
-	mov	DWORD PTR [ecx+eax], edx
-	imul	edx, DWORD PTR _i$18[ebp], 12
-	mov	eax, DWORD PTR _strips$[ebp]
-	mov	ecx, DWORD PTR _slot$19[ebp]
-	mov	DWORD PTR [eax+edx+4], ecx
-	imul	edx, DWORD PTR _i$18[ebp], 12
-	mov	eax, DWORD PTR _strips$[ebp]
-	mov	ecx, DWORD PTR _srows$4[ebp]
-	mov	DWORD PTR [eax+edx+8], ecx
-; Line 538
-	mov	edx, DWORD PTR _total$[ebp]
-	add	edx, DWORD PTR _slen$10[ebp]
-	mov	eax, DWORD PTR _total$[ebp+4]
-	adc	eax, DWORD PTR _slen$10[ebp+4]
-	mov	DWORD PTR _total$[ebp], edx
-	mov	DWORD PTR _total$[ebp+4], eax
-; Line 539
+	mov	edx, DWORD PTR _slot$22[ebp]
+	mov	DWORD PTR [ecx+eax+8], edx
+	mov	eax, DWORD PTR _i$25[ebp]
+	shl	eax, 4
+	mov	ecx, DWORD PTR _strips$[ebp]
+	mov	edx, DWORD PTR _srows$5[ebp]
+	mov	DWORD PTR [ecx+eax+12], edx
+; Line 561
+	mov	eax, DWORD PTR _total$[ebp]
+	add	eax, DWORD PTR _slen$17[ebp]
+	mov	ecx, DWORD PTR _total$[ebp+4]
+	adc	ecx, DWORD PTR _slen$17[ebp+4]
+	mov	DWORD PTR _total$[ebp], eax
+	mov	DWORD PTR _total$[ebp+4], ecx
+; Line 562
 	jmp	$LN11@fic_decode
 $LN12@fic_decode:
-; Line 540
+; Line 563
 	mov	eax, DWORD PTR _head$[ebp+4]
 	sub	eax, DWORD PTR _head$[ebp]
 	cdq
-	mov	DWORD PTR tv873[ebp], eax
-	mov	DWORD PTR tv873[ebp+4], edx
-	mov	ecx, DWORD PTR _total$[ebp]
-	cmp	ecx, DWORD PTR tv873[ebp]
-	jne	SHORT $LN124@fic_decode
-	mov	edx, DWORD PTR _total$[ebp+4]
-	cmp	edx, DWORD PTR tv873[ebp+4]
-	je	SHORT $LN69@fic_decode
-$LN124@fic_decode:
-	jmp	$done$128
-$LN69@fic_decode:
-; Line 541
-	mov	eax, DWORD PTR _h0$[ebp+4]
-	push	eax
-	mov	ecx, DWORD PTR _h0$[ebp]
-	push	ecx
-	mov	edx, DWORD PTR _w0$[ebp+4]
+	mov	DWORD PTR tv1028[ebp], eax
+	mov	DWORD PTR tv1028[ebp+4], edx
+	mov	edx, DWORD PTR _total$[ebp]
+	cmp	edx, DWORD PTR tv1028[ebp]
+	jne	SHORT $LN148@fic_decode
+	mov	eax, DWORD PTR _total$[ebp+4]
+	cmp	eax, DWORD PTR tv1028[ebp+4]
+	je	SHORT $LN81@fic_decode
+$LN148@fic_decode:
+	jmp	$done$153
+$LN81@fic_decode:
+; Line 564
+	cmp	DWORD PTR _stripcomp$[ebp], 0
+	je	SHORT $LN82@fic_decode
+	mov	ecx, DWORD PTR _expected$[ebp]
+	xor	edx, edx
+	mov	DWORD PTR tv1036[ebp], ecx
+	mov	DWORD PTR tv1036[ebp+4], edx
+	mov	eax, DWORD PTR _exptotal$[ebp]
+	cmp	eax, DWORD PTR tv1036[ebp]
+	jne	SHORT $LN149@fic_decode
+	mov	ecx, DWORD PTR _exptotal$[ebp+4]
+	cmp	ecx, DWORD PTR tv1036[ebp+4]
+	je	SHORT $LN82@fic_decode
+$LN149@fic_decode:
+	jmp	$done$153
+$LN82@fic_decode:
+; Line 565
+	mov	edx, DWORD PTR _h0$[ebp+4]
 	push	edx
-	mov	eax, DWORD PTR _w0$[ebp]
+	mov	eax, DWORD PTR _h0$[ebp]
 	push	eax
+	mov	ecx, DWORD PTR _w0$[ebp+4]
+	push	ecx
+	mov	edx, DWORD PTR _w0$[ebp]
+	push	edx
 	call	__allmul
 	mov	ecx, DWORD PTR _ch$[ebp]
 	xor	esi, esi
@@ -1311,15 +1477,15 @@ $LN69@fic_decode:
 	call	__allmul
 	mov	DWORD PTR _outputbytes$[ebp], eax
 	mov	DWORD PTR _outputbytes$[ebp+4], edx
-; Line 542
+; Line 566
 	cmp	DWORD PTR _destination$[ebp], 0
-	jne	SHORT $LN70@fic_decode
-; Line 543
+	jne	SHORT $LN83@fic_decode
+; Line 567
 	cmp	DWORD PTR _capacity$[ebp], 0
-	je	SHORT $LN71@fic_decode
-	jmp	$done$128
-$LN71@fic_decode:
-; Line 544
+	je	SHORT $LN84@fic_decode
+	jmp	$done$153
+$LN84@fic_decode:
+; Line 568
 	mov	edx, DWORD PTR _info$[ebp]
 	mov	eax, DWORD PTR _w$[ebp]
 	mov	DWORD PTR [edx], eax
@@ -1332,37 +1498,44 @@ $LN71@fic_decode:
 	mov	edx, DWORD PTR _info$[ebp]
 	mov	eax, DWORD PTR _tier$[ebp]
 	mov	DWORD PTR [edx+12], eax
-; Line 545
+; Line 569
 	mov	ecx, DWORD PTR _info$[ebp]
 	mov	edx, DWORD PTR _exif$[ebp]
 	mov	DWORD PTR [ecx+16], edx
 	mov	eax, DWORD PTR _info$[ebp]
 	mov	ecx, DWORD PTR _exiflen$[ebp]
 	mov	DWORD PTR [eax+20], ecx
-; Line 546
+; Line 570
 	mov	DWORD PTR _ok$[ebp], 1
-; Line 547
-	jmp	$done$128
-$LN70@fic_decode:
-; Line 549
+; Line 571
+	jmp	$done$153
+$LN83@fic_decode:
+; Line 573
+	cmp	DWORD PTR _stripcomp$[ebp], 0
+	je	SHORT $LN85@fic_decode
+	cmp	DWORD PTR _decompress$[ebp], 0
+	jne	SHORT $LN85@fic_decode
+	jmp	$done$153
+$LN85@fic_decode:
+; Line 574
 	mov	edx, DWORD PTR _capacity$[ebp]
 	xor	eax, eax
-	mov	DWORD PTR tv921[ebp], edx
-	mov	DWORD PTR tv921[ebp+4], eax
+	mov	DWORD PTR tv1084[ebp], edx
+	mov	DWORD PTR tv1084[ebp+4], eax
 	mov	ecx, DWORD PTR _outputbytes$[ebp+4]
-	cmp	ecx, DWORD PTR tv921[ebp+4]
-	ja	SHORT $LN127@fic_decode
-	jb	SHORT $LN125@fic_decode
+	cmp	ecx, DWORD PTR tv1084[ebp+4]
+	ja	SHORT $LN152@fic_decode
+	jb	SHORT $LN150@fic_decode
 	mov	edx, DWORD PTR _outputbytes$[ebp]
-	cmp	edx, DWORD PTR tv921[ebp]
-	ja	SHORT $LN127@fic_decode
-$LN125@fic_decode:
+	cmp	edx, DWORD PTR tv1084[ebp]
+	ja	SHORT $LN152@fic_decode
+$LN150@fic_decode:
 	cmp	DWORD PTR _outputbytes$[ebp+4], 0
-	ja	SHORT $LN127@fic_decode
-	jb	SHORT $LN126@fic_decode
+	ja	SHORT $LN152@fic_decode
+	jb	SHORT $LN151@fic_decode
 	cmp	DWORD PTR _outputbytes$[ebp], -1
-	ja	SHORT $LN127@fic_decode
-$LN126@fic_decode:
+	ja	SHORT $LN152@fic_decode
+$LN151@fic_decode:
 	mov	eax, DWORD PTR _h0$[ebp+4]
 	push	eax
 	mov	ecx, DWORD PTR _h0$[ebp]
@@ -1372,25 +1545,25 @@ $LN126@fic_decode:
 	mov	eax, DWORD PTR _w0$[ebp]
 	push	eax
 	call	__allmul
-	mov	DWORD PTR tv945[ebp], eax
-	mov	DWORD PTR tv945[ebp+4], edx
-	cmp	DWORD PTR tv945[ebp+4], 0
-	ja	SHORT $LN127@fic_decode
-	cmp	DWORD PTR tv945[ebp], 1073741823	; 3fffffffH
-	jbe	SHORT $LN72@fic_decode
-$LN127@fic_decode:
-	jmp	$done$128
-$LN72@fic_decode:
-; Line 551
+	mov	DWORD PTR tv1108[ebp], eax
+	mov	DWORD PTR tv1108[ebp+4], edx
+	cmp	DWORD PTR tv1108[ebp+4], 0
+	ja	SHORT $LN152@fic_decode
+	cmp	DWORD PTR tv1108[ebp], 1073741823	; 3fffffffH
+	jbe	SHORT $LN86@fic_decode
+$LN152@fic_decode:
+	jmp	$done$153
+$LN86@fic_decode:
+; Line 576
 	cmp	DWORD PTR _ch$[ebp], 4
-	jne	SHORT $LN74@fic_decode
-; Line 552
+	jne	SHORT $LN88@fic_decode
+; Line 577
 	mov	ecx, DWORD PTR _destination$[ebp]
 	mov	DWORD PTR _target$[ebp], ecx
-; Line 553
-	jmp	SHORT $LN75@fic_decode
-$LN74@fic_decode:
-; Line 554
+; Line 578
+	jmp	SHORT $LN89@fic_decode
+$LN88@fic_decode:
+; Line 579
 	mov	edx, DWORD PTR _h0$[ebp+4]
 	push	edx
 	mov	eax, DWORD PTR _h0$[ebp]
@@ -1405,176 +1578,254 @@ $LN74@fic_decode:
 	call	_malloc
 	add	esp, 4
 	mov	DWORD PTR _pixels$[ebp], eax
-; Line 555
+; Line 580
 	cmp	DWORD PTR _pixels$[ebp], 0
-	jne	SHORT $LN76@fic_decode
-	jmp	$done$128
-$LN76@fic_decode:
-; Line 556
+	jne	SHORT $LN90@fic_decode
+	jmp	$done$153
+$LN90@fic_decode:
+; Line 581
 	mov	eax, DWORD PTR _pixels$[ebp]
 	mov	DWORD PTR _target$[ebp], eax
-$LN75@fic_decode:
-; Line 558
+$LN89@fic_decode:
+; Line 583
 	mov	ecx, DWORD PTR _head$[ebp]
 	mov	DWORD PTR _payload$[ebp], ecx
-; Line 559
+; Line 584
 	mov	DWORD PTR _offset$[ebp], 0
 	mov	DWORD PTR _pos$[ebp], 0
-; Line 560
-	mov	DWORD PTR _i$22[ebp], 0
+; Line 585
+	mov	DWORD PTR _i$26[ebp], 0
 	jmp	SHORT $LN16@fic_decode
 $LN14@fic_decode:
-	mov	edx, DWORD PTR _i$22[ebp]
+	mov	edx, DWORD PTR _i$26[ebp]
 	add	edx, 1
-	mov	DWORD PTR _i$22[ebp], edx
+	mov	DWORD PTR _i$26[ebp], edx
 $LN16@fic_decode:
-	mov	eax, DWORD PTR _i$22[ebp]
+	mov	eax, DWORD PTR _i$26[ebp]
 	cmp	eax, DWORD PTR _n$[ebp]
 	jae	$LN15@fic_decode
-; Line 561
+; Line 586
 	mov	ecx, DWORD PTR _payload$[ebp]
 	add	ecx, DWORD PTR _offset$[ebp]
-	mov	DWORD PTR _sr$2[ebp], ecx
-	mov	edx, DWORD PTR _payload$[ebp]
-	add	edx, DWORD PTR _offset$[ebp]
-	imul	eax, DWORD PTR _i$22[ebp], 12
+	mov	DWORD PTR _sp$20[ebp], ecx
+; Line 587
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
+	mov	eax, DWORD PTR _strips$[ebp]
+	mov	ecx, DWORD PTR [eax+edx]
+	mov	DWORD PTR _slen$16[ebp], ecx
+; Line 588
+	mov	DWORD PTR _sbuf$15[ebp], 0
+; Line 589
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
+	mov	eax, DWORD PTR _strips$[ebp]
+	cmp	DWORD PTR [eax+edx+4], 0
+	je	$LN91@fic_decode
+; Line 590
+	mov	ecx, DWORD PTR _i$26[ebp]
+	shl	ecx, 4
+	mov	edx, DWORD PTR _strips$[ebp]
+	mov	eax, DWORD PTR [edx+ecx+4]
+	push	eax
+	call	_malloc
+	add	esp, 4
+	mov	DWORD PTR _sbuf$15[ebp], eax
+; Line 591
+	cmp	DWORD PTR _sbuf$15[ebp], 0
+	jne	SHORT $LN92@fic_decode
+	jmp	$done$153
+$LN92@fic_decode:
+; Line 592
+	mov	ecx, DWORD PTR _i$26[ebp]
+	shl	ecx, 4
+	mov	edx, DWORD PTR _strips$[ebp]
+	mov	eax, DWORD PTR [edx+ecx+4]
+	mov	DWORD PTR _actual$4[ebp], eax
+; Line 593
+	mov	ecx, DWORD PTR _context$[ebp]
+	push	ecx
+	lea	edx, DWORD PTR _actual$4[ebp]
+	push	edx
+	mov	eax, DWORD PTR _i$26[ebp]
+	shl	eax, 4
 	mov	ecx, DWORD PTR _strips$[ebp]
-	add	edx, DWORD PTR [ecx+eax]
-	mov	DWORD PTR _sr$2[ebp+4], edx
-	mov	DWORD PTR _sr$2[ebp+8], 0
-; Line 562
-	imul	edx, DWORD PTR _i$22[ebp], 12
+	mov	edx, DWORD PTR [ecx+eax+4]
+	push	edx
+	mov	eax, DWORD PTR _sbuf$15[ebp]
+	push	eax
+	mov	ecx, DWORD PTR _slen$16[ebp]
+	push	ecx
+	mov	edx, DWORD PTR _sp$20[ebp]
+	push	edx
+	mov	eax, DWORD PTR _stripcomp$[ebp]
+	push	eax
+	call	DWORD PTR _decompress$[ebp]
+	add	esp, 28					; 0000001cH
+	test	eax, eax
+	je	SHORT $LN94@fic_decode
+	mov	ecx, DWORD PTR _i$26[ebp]
+	shl	ecx, 4
+	mov	edx, DWORD PTR _strips$[ebp]
+	mov	eax, DWORD PTR _actual$4[ebp]
+	cmp	eax, DWORD PTR [edx+ecx+4]
+	je	SHORT $LN93@fic_decode
+$LN94@fic_decode:
+; Line 594
+	mov	ecx, DWORD PTR _sbuf$15[ebp]
+	push	ecx
+	call	_free
+	add	esp, 4
+	jmp	$done$153
+$LN93@fic_decode:
+; Line 596
+	mov	edx, DWORD PTR _sbuf$15[ebp]
+	mov	DWORD PTR _sp$20[ebp], edx
+	mov	eax, DWORD PTR _i$26[ebp]
+	shl	eax, 4
+	mov	ecx, DWORD PTR _strips$[ebp]
+	mov	edx, DWORD PTR [ecx+eax+4]
+	mov	DWORD PTR _slen$16[ebp], edx
+$LN91@fic_decode:
+; Line 598
+	mov	eax, DWORD PTR _sp$20[ebp]
+	mov	DWORD PTR _sr$1[ebp], eax
+	mov	ecx, DWORD PTR _sp$20[ebp]
+	add	ecx, DWORD PTR _slen$16[ebp]
+	mov	DWORD PTR _sr$1[ebp+4], ecx
+	mov	DWORD PTR _sr$1[ebp+8], 0
+; Line 599
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
 	mov	eax, DWORD PTR _strips$[ebp]
 	mov	ecx, DWORD PTR _w$[ebp]
-	imul	ecx, DWORD PTR [eax+edx+8]
-	mov	DWORD PTR _count$12[ebp], ecx
-; Line 563
-	imul	edx, DWORD PTR _i$22[ebp], 12
+	imul	ecx, DWORD PTR [eax+edx+12]
+	mov	DWORD PTR _count$11[ebp], ecx
+; Line 600
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
 	mov	eax, DWORD PTR _strips$[ebp]
-	mov	ecx, DWORD PTR [eax+edx+4]
-	mov	DWORD PTR _slot$17[ebp], ecx
-; Line 564
-	mov	DWORD PTR _decoded$16[ebp], 0
-; Line 565
+	mov	ecx, DWORD PTR [eax+edx+8]
+	mov	DWORD PTR _slot$19[ebp], ecx
+; Line 601
+	mov	DWORD PTR _decoded$18[ebp], 0
+; Line 602
 	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN80@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 3
-	je	SHORT $LN79@fic_decode
-$LN80@fic_decode:
+	jne	SHORT $LN98@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 3
+	je	SHORT $LN97@fic_decode
+$LN98@fic_decode:
 	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN77@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 4
-	jne	SHORT $LN77@fic_decode
-$LN79@fic_decode:
-; Line 566
+	jne	SHORT $LN95@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 4
+	jne	SHORT $LN95@fic_decode
+$LN97@fic_decode:
+; Line 603
 	mov	edx, DWORD PTR _ch$[ebp]
 	push	edx
-	mov	eax, DWORD PTR _count$12[ebp]
+	mov	eax, DWORD PTR _count$11[ebp]
 	push	eax
 	mov	ecx, DWORD PTR _pos$[ebp]
 	mov	edx, DWORD PTR _target$[ebp]
 	lea	eax, DWORD PTR [edx+ecx*4]
 	push	eax
-	lea	ecx, DWORD PTR _sr$2[ebp]
+	lea	ecx, DWORD PTR _sr$1[ebp]
 	push	ecx
 	call	_literal
 	add	esp, 16					; 00000010H
-	mov	DWORD PTR _decoded$16[ebp], eax
-	jmp	$LN88@fic_decode
-$LN77@fic_decode:
-; Line 567
+	mov	DWORD PTR _decoded$18[ebp], eax
+	jmp	$LN106@fic_decode
+$LN95@fic_decode:
+; Line 604
 	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN81@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 0
-	jne	SHORT $LN81@fic_decode
-; Line 568
+	jne	SHORT $LN99@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 0
+	jne	SHORT $LN99@fic_decode
+; Line 605
 	mov	edx, DWORD PTR _pos$[ebp]
 	mov	eax, DWORD PTR _target$[ebp]
 	lea	ecx, DWORD PTR [eax+edx*4]
 	push	ecx
 	mov	edx, DWORD PTR _planes$[ebp]
 	push	edx
-	imul	eax, DWORD PTR _i$22[ebp], 12
+	mov	eax, DWORD PTR _i$26[ebp]
+	shl	eax, 4
 	mov	ecx, DWORD PTR _strips$[ebp]
-	mov	edx, DWORD PTR [ecx+eax+8]
+	mov	edx, DWORD PTR [ecx+eax+12]
 	push	edx
 	mov	eax, DWORD PTR _w$[ebp]
 	push	eax
-	imul	ecx, DWORD PTR _i$22[ebp], 12
-	mov	edx, DWORD PTR _strips$[ebp]
-	mov	eax, DWORD PTR [edx+ecx]
-	push	eax
-	mov	ecx, DWORD PTR _sr$2[ebp]
+	mov	ecx, DWORD PTR _slen$16[ebp]
 	push	ecx
+	mov	edx, DWORD PTR _sp$20[ebp]
+	push	edx
 	call	_nfor
 	add	esp, 24					; 00000018H
-	mov	DWORD PTR _decoded$16[ebp], eax
-	jmp	$LN88@fic_decode
-$LN81@fic_decode:
-; Line 569
+	mov	DWORD PTR _decoded$18[ebp], eax
+	jmp	$LN106@fic_decode
+$LN99@fic_decode:
+; Line 606
 	cmp	DWORD PTR _tier$[ebp], 0
-	jne	SHORT $LN83@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 1
-	jne	SHORT $LN83@fic_decode
-; Line 570
-	mov	edx, DWORD PTR _pos$[ebp]
-	mov	eax, DWORD PTR _target$[ebp]
-	lea	ecx, DWORD PTR [eax+edx*4]
-	push	ecx
-	mov	edx, DWORD PTR _planes$[ebp]
+	jne	SHORT $LN101@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 1
+	jne	SHORT $LN101@fic_decode
+; Line 607
+	mov	eax, DWORD PTR _pos$[ebp]
+	mov	ecx, DWORD PTR _target$[ebp]
+	lea	edx, DWORD PTR [ecx+eax*4]
 	push	edx
-	imul	eax, DWORD PTR _i$22[ebp], 12
-	mov	ecx, DWORD PTR _strips$[ebp]
-	mov	edx, DWORD PTR [ecx+eax+8]
-	push	edx
-	mov	eax, DWORD PTR _w$[ebp]
+	mov	eax, DWORD PTR _planes$[ebp]
 	push	eax
-	imul	ecx, DWORD PTR _i$22[ebp], 12
+	mov	ecx, DWORD PTR _i$26[ebp]
+	shl	ecx, 4
 	mov	edx, DWORD PTR _strips$[ebp]
-	mov	eax, DWORD PTR [edx+ecx]
+	mov	eax, DWORD PTR [edx+ecx+12]
 	push	eax
-	mov	ecx, DWORD PTR _sr$2[ebp]
+	mov	ecx, DWORD PTR _w$[ebp]
 	push	ecx
+	mov	edx, DWORD PTR _slen$16[ebp]
+	push	edx
+	mov	eax, DWORD PTR _sp$20[ebp]
+	push	eax
 	call	_f0c
 	add	esp, 24					; 00000018H
-	mov	DWORD PTR _decoded$16[ebp], eax
-	jmp	$LN88@fic_decode
-$LN83@fic_decode:
-; Line 571
+	mov	DWORD PTR _decoded$18[ebp], eax
+	jmp	$LN106@fic_decode
+$LN101@fic_decode:
+; Line 608
 	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN85@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 0
-	jne	SHORT $LN85@fic_decode
-; Line 572
-	mov	edx, DWORD PTR _pos$[ebp]
-	mov	eax, DWORD PTR _target$[ebp]
-	lea	ecx, DWORD PTR [eax+edx*4]
+	jne	SHORT $LN103@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 0
+	jne	SHORT $LN103@fic_decode
+; Line 609
+	mov	ecx, DWORD PTR _pos$[ebp]
+	mov	edx, DWORD PTR _target$[ebp]
+	lea	eax, DWORD PTR [edx+ecx*4]
+	push	eax
+	mov	ecx, DWORD PTR _planes$[ebp]
 	push	ecx
-	mov	edx, DWORD PTR _planes$[ebp]
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
+	mov	eax, DWORD PTR _strips$[ebp]
+	mov	ecx, DWORD PTR [eax+edx+12]
+	push	ecx
+	mov	edx, DWORD PTR _w$[ebp]
 	push	edx
-	imul	eax, DWORD PTR _i$22[ebp], 12
-	mov	ecx, DWORD PTR _strips$[ebp]
-	mov	edx, DWORD PTR [ecx+eax+8]
-	push	edx
-	mov	eax, DWORD PTR _w$[ebp]
+	mov	eax, DWORD PTR _slen$16[ebp]
 	push	eax
-	imul	ecx, DWORD PTR _i$22[ebp], 12
-	mov	edx, DWORD PTR _strips$[ebp]
-	mov	eax, DWORD PTR [edx+ecx]
-	push	eax
-	mov	ecx, DWORD PTR _sr$2[ebp]
+	mov	ecx, DWORD PTR _sp$20[ebp]
 	push	ecx
 	call	_r0
 	add	esp, 24					; 00000018H
-	mov	DWORD PTR _decoded$16[ebp], eax
-	jmp	$LN88@fic_decode
-$LN85@fic_decode:
-; Line 573
+	mov	DWORD PTR _decoded$18[ebp], eax
+	jmp	$LN106@fic_decode
+$LN103@fic_decode:
+; Line 610
 	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN87@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 3
-	jne	SHORT $LN87@fic_decode
-; Line 574
+	jne	SHORT $LN105@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 3
+	jne	SHORT $LN105@fic_decode
+; Line 611
 	lea	edx, DWORD PTR _shorts$[ebp]
 	push	edx
 	mov	eax, DWORD PTR _k$[ebp]
@@ -1583,198 +1834,204 @@ $LN85@fic_decode:
 	push	ecx
 	mov	edx, DWORD PTR _w$[ebp]
 	push	edx
-	mov	eax, DWORD PTR _count$12[ebp]
+	mov	eax, DWORD PTR _count$11[ebp]
 	push	eax
 	mov	ecx, DWORD PTR _pos$[ebp]
 	mov	edx, DWORD PTR _target$[ebp]
 	lea	eax, DWORD PTR [edx+ecx*4]
 	push	eax
-	lea	ecx, DWORD PTR _sr$2[ebp]
+	lea	ecx, DWORD PTR _sr$1[ebp]
 	push	ecx
 	call	_palette
 	add	esp, 28					; 0000001cH
-	mov	DWORD PTR _decoded$16[ebp], eax
-	jmp	SHORT $LN88@fic_decode
-$LN87@fic_decode:
-; Line 575
+	mov	DWORD PTR _decoded$18[ebp], eax
+	jmp	SHORT $LN106@fic_decode
+$LN105@fic_decode:
+; Line 612
 	cmp	DWORD PTR _tier$[ebp], 1
-	jne	SHORT $LN113@fic_decode
-	cmp	DWORD PTR _slot$17[ebp], 2
-	jne	SHORT $LN113@fic_decode
-	mov	DWORD PTR tv541[ebp], 1
-	jmp	SHORT $LN114@fic_decode
-$LN113@fic_decode:
-	mov	DWORD PTR tv541[ebp], 0
-$LN114@fic_decode:
-	mov	edx, DWORD PTR tv541[ebp]
+	jne	SHORT $LN135@fic_decode
+	cmp	DWORD PTR _slot$19[ebp], 2
+	jne	SHORT $LN135@fic_decode
+	mov	DWORD PTR tv602[ebp], 1
+	jmp	SHORT $LN136@fic_decode
+$LN135@fic_decode:
+	mov	DWORD PTR tv602[ebp], 0
+$LN136@fic_decode:
+	mov	edx, DWORD PTR tv602[ebp]
 	push	edx
 	mov	eax, DWORD PTR _ch$[ebp]
 	push	eax
 	mov	ecx, DWORD PTR _w$[ebp]
 	push	ecx
-	mov	edx, DWORD PTR _count$12[ebp]
+	mov	edx, DWORD PTR _count$11[ebp]
 	push	edx
 	mov	eax, DWORD PTR _pos$[ebp]
 	mov	ecx, DWORD PTR _target$[ebp]
 	lea	edx, DWORD PTR [ecx+eax*4]
 	push	edx
-	lea	eax, DWORD PTR _sr$2[ebp]
+	lea	eax, DWORD PTR _sr$1[ebp]
 	push	eax
 	call	_qpmode
 	add	esp, 24					; 00000018H
-	mov	DWORD PTR _decoded$16[ebp], eax
-$LN88@fic_decode:
-; Line 576
-	cmp	DWORD PTR _decoded$16[ebp], 0
-	jne	SHORT $LN89@fic_decode
-	jmp	$done$128
-$LN89@fic_decode:
-; Line 577
-	imul	ecx, DWORD PTR _i$22[ebp], 12
-	mov	edx, DWORD PTR _strips$[ebp]
-	mov	eax, DWORD PTR _offset$[ebp]
-	add	eax, DWORD PTR [edx+ecx]
-	mov	DWORD PTR _offset$[ebp], eax
-	mov	ecx, DWORD PTR _pos$[ebp]
-	add	ecx, DWORD PTR _count$12[ebp]
-	mov	DWORD PTR _pos$[ebp], ecx
-; Line 578
+	mov	DWORD PTR _decoded$18[ebp], eax
+$LN106@fic_decode:
+; Line 613
+	mov	ecx, DWORD PTR _sbuf$15[ebp]
+	push	ecx
+	call	_free
+	add	esp, 4
+; Line 614
+	cmp	DWORD PTR _decoded$18[ebp], 0
+	jne	SHORT $LN107@fic_decode
+	jmp	$done$153
+$LN107@fic_decode:
+; Line 615
+	mov	edx, DWORD PTR _i$26[ebp]
+	shl	edx, 4
+	mov	eax, DWORD PTR _strips$[ebp]
+	mov	ecx, DWORD PTR _offset$[ebp]
+	add	ecx, DWORD PTR [eax+edx]
+	mov	DWORD PTR _offset$[ebp], ecx
+	mov	edx, DWORD PTR _pos$[ebp]
+	add	edx, DWORD PTR _count$11[ebp]
+	mov	DWORD PTR _pos$[ebp], edx
+; Line 616
 	jmp	$LN14@fic_decode
 $LN15@fic_decode:
-; Line 579
+; Line 617
 	cmp	DWORD PTR _ch$[ebp], 3
 	jne	$LN18@fic_decode
-; Line 580
-	mov	DWORD PTR _i$11[ebp], 0
-	mov	DWORD PTR _j$21[ebp], 0
+; Line 618
+	mov	DWORD PTR _i$10[ebp], 0
+	mov	DWORD PTR _j$24[ebp], 0
 	jmp	SHORT $LN19@fic_decode
 $LN17@fic_decode:
-	mov	edx, DWORD PTR _i$11[ebp]
-	add	edx, 1
-	mov	DWORD PTR _i$11[ebp], edx
+	mov	eax, DWORD PTR _i$10[ebp]
+	add	eax, 1
+	mov	DWORD PTR _i$10[ebp], eax
 $LN19@fic_decode:
-	mov	eax, DWORD PTR _h0$[ebp+4]
-	push	eax
-	mov	ecx, DWORD PTR _h0$[ebp]
+	mov	ecx, DWORD PTR _h0$[ebp+4]
 	push	ecx
-	mov	edx, DWORD PTR _w0$[ebp+4]
+	mov	edx, DWORD PTR _h0$[ebp]
 	push	edx
-	mov	eax, DWORD PTR _w0$[ebp]
+	mov	eax, DWORD PTR _w0$[ebp+4]
 	push	eax
+	mov	ecx, DWORD PTR _w0$[ebp]
+	push	ecx
 	call	__allmul
-	cmp	DWORD PTR _i$11[ebp], eax
+	cmp	DWORD PTR _i$10[ebp], eax
 	jae	SHORT $LN18@fic_decode
-; Line 581
-	mov	ecx, DWORD PTR _i$11[ebp]
-	mov	edx, DWORD PTR _pixels$[ebp]
-	mov	eax, DWORD PTR [edx+ecx*4]
-	mov	DWORD PTR _v$9[ebp], eax
-	mov	ecx, DWORD PTR _destination$[ebp]
-	add	ecx, DWORD PTR _j$21[ebp]
-	mov	dl, BYTE PTR _v$9[ebp]
-	mov	BYTE PTR [ecx], dl
-	mov	eax, DWORD PTR _j$21[ebp]
-	add	eax, 1
-	mov	DWORD PTR _j$21[ebp], eax
-; Line 582
-	mov	ecx, DWORD PTR _v$9[ebp]
-	shr	ecx, 8
+; Line 619
+	mov	edx, DWORD PTR _i$10[ebp]
+	mov	eax, DWORD PTR _pixels$[ebp]
+	mov	ecx, DWORD PTR [eax+edx*4]
+	mov	DWORD PTR _v$6[ebp], ecx
 	mov	edx, DWORD PTR _destination$[ebp]
-	add	edx, DWORD PTR _j$21[ebp]
-	mov	BYTE PTR [edx], cl
-	mov	eax, DWORD PTR _j$21[ebp]
-	add	eax, 1
-	mov	DWORD PTR _j$21[ebp], eax
-	mov	ecx, DWORD PTR _v$9[ebp]
-	shr	ecx, 16					; 00000010H
-	mov	edx, DWORD PTR _destination$[ebp]
-	add	edx, DWORD PTR _j$21[ebp]
-	mov	BYTE PTR [edx], cl
-	mov	eax, DWORD PTR _j$21[ebp]
-	add	eax, 1
-	mov	DWORD PTR _j$21[ebp], eax
-; Line 583
+	add	edx, DWORD PTR _j$24[ebp]
+	mov	al, BYTE PTR _v$6[ebp]
+	mov	BYTE PTR [edx], al
+	mov	ecx, DWORD PTR _j$24[ebp]
+	add	ecx, 1
+	mov	DWORD PTR _j$24[ebp], ecx
+; Line 620
+	mov	edx, DWORD PTR _v$6[ebp]
+	shr	edx, 8
+	mov	eax, DWORD PTR _destination$[ebp]
+	add	eax, DWORD PTR _j$24[ebp]
+	mov	BYTE PTR [eax], dl
+	mov	ecx, DWORD PTR _j$24[ebp]
+	add	ecx, 1
+	mov	DWORD PTR _j$24[ebp], ecx
+	mov	edx, DWORD PTR _v$6[ebp]
+	shr	edx, 16					; 00000010H
+	mov	eax, DWORD PTR _destination$[ebp]
+	add	eax, DWORD PTR _j$24[ebp]
+	mov	BYTE PTR [eax], dl
+	mov	ecx, DWORD PTR _j$24[ebp]
+	add	ecx, 1
+	mov	DWORD PTR _j$24[ebp], ecx
+; Line 621
 	jmp	$LN17@fic_decode
 $LN18@fic_decode:
-; Line 586
-	lea	ecx, DWORD PTR _ctab$[ebp]
-	push	ecx
+; Line 624
+	lea	edx, DWORD PTR _ctab$[ebp]
+	push	edx
 	call	_crc32c_init
 	add	esp, 4
-; Line 587
-	mov	edx, DWORD PTR _headerlen$[ebp]
-	push	edx
-	mov	eax, DWORD PTR _q$[ebp]
+; Line 625
+	mov	eax, DWORD PTR _headerlen$[ebp]
 	push	eax
+	mov	ecx, DWORD PTR _q$[ebp]
+	push	ecx
 	push	0
-	lea	ecx, DWORD PTR _ctab$[ebp]
-	push	ecx
-	call	_crc32c_tab
-	add	esp, 16					; 00000010H
-	mov	DWORD PTR _crc$[ebp], eax
-; Line 588
-	mov	edx, DWORD PTR _outputbytes$[ebp]
-	push	edx
-	mov	eax, DWORD PTR _destination$[ebp]
-	push	eax
-	mov	ecx, DWORD PTR _crc$[ebp]
-	push	ecx
 	lea	edx, DWORD PTR _ctab$[ebp]
 	push	edx
 	call	_crc32c_tab
 	add	esp, 16					; 00000010H
 	mov	DWORD PTR _crc$[ebp], eax
-; Line 589
-	mov	eax, DWORD PTR _qlen$[ebp]
-	mov	ecx, DWORD PTR _q$[ebp]
-	lea	edx, DWORD PTR [ecx+eax-4]
+; Line 626
+	mov	eax, DWORD PTR _outputbytes$[ebp]
+	push	eax
+	mov	ecx, DWORD PTR _destination$[ebp]
+	push	ecx
+	mov	edx, DWORD PTR _crc$[ebp]
 	push	edx
+	lea	eax, DWORD PTR _ctab$[ebp]
+	push	eax
+	call	_crc32c_tab
+	add	esp, 16					; 00000010H
+	mov	DWORD PTR _crc$[ebp], eax
+; Line 627
+	mov	ecx, DWORD PTR _qlen$[ebp]
+	mov	edx, DWORD PTR _q$[ebp]
+	lea	eax, DWORD PTR [edx+ecx-4]
+	push	eax
 	call	_u32
 	add	esp, 4
 	cmp	DWORD PTR _crc$[ebp], eax
-	je	SHORT $LN91@fic_decode
-	jmp	SHORT $done$128
-$LN91@fic_decode:
-; Line 590
-	mov	eax, DWORD PTR _info$[ebp]
-	mov	ecx, DWORD PTR _w$[ebp]
-	mov	DWORD PTR [eax], ecx
-	mov	edx, DWORD PTR _info$[ebp]
-	mov	eax, DWORD PTR _h$[ebp]
-	mov	DWORD PTR [edx+4], eax
+	je	SHORT $LN109@fic_decode
+	jmp	SHORT $done$153
+$LN109@fic_decode:
+; Line 628
 	mov	ecx, DWORD PTR _info$[ebp]
-	mov	edx, DWORD PTR _ch$[ebp]
-	mov	DWORD PTR [ecx+8], edx
+	mov	edx, DWORD PTR _w$[ebp]
+	mov	DWORD PTR [ecx], edx
 	mov	eax, DWORD PTR _info$[ebp]
-	mov	ecx, DWORD PTR _tier$[ebp]
-	mov	DWORD PTR [eax+12], ecx
-; Line 591
+	mov	ecx, DWORD PTR _h$[ebp]
+	mov	DWORD PTR [eax+4], ecx
 	mov	edx, DWORD PTR _info$[ebp]
-	mov	eax, DWORD PTR _exif$[ebp]
-	mov	DWORD PTR [edx+16], eax
+	mov	eax, DWORD PTR _ch$[ebp]
+	mov	DWORD PTR [edx+8], eax
 	mov	ecx, DWORD PTR _info$[ebp]
-	mov	edx, DWORD PTR _exiflen$[ebp]
-	mov	DWORD PTR [ecx+20], edx
-; Line 592
+	mov	edx, DWORD PTR _tier$[ebp]
+	mov	DWORD PTR [ecx+12], edx
+; Line 629
+	mov	eax, DWORD PTR _info$[ebp]
+	mov	ecx, DWORD PTR _exif$[ebp]
+	mov	DWORD PTR [eax+16], ecx
+	mov	edx, DWORD PTR _info$[ebp]
+	mov	eax, DWORD PTR _exiflen$[ebp]
+	mov	DWORD PTR [edx+20], eax
+; Line 630
 	mov	DWORD PTR _ok$[ebp], 1
-$done$128:
-; Line 594
-	mov	eax, DWORD PTR _pixels$[ebp]
-	push	eax
-	call	_free
-	add	esp, 4
-	mov	ecx, DWORD PTR _strips$[ebp]
+$done$153:
+; Line 632
+	mov	ecx, DWORD PTR _pixels$[ebp]
 	push	ecx
 	call	_free
 	add	esp, 4
-	mov	edx, DWORD PTR _owned$[ebp]
+	mov	edx, DWORD PTR _strips$[ebp]
 	push	edx
 	call	_free
 	add	esp, 4
-; Line 595
+	mov	eax, DWORD PTR _owned$[ebp]
+	push	eax
+	call	_free
+	add	esp, 4
+; Line 633
 	mov	eax, DWORD PTR _ok$[ebp]
 $LN1@fic_decode:
-; Line 596
+; Line 634
 	pop	esi
 	mov	esp, ebp
 	pop	ebp
@@ -6575,16 +6832,16 @@ _i$ = 12						; size = 4
 _ch$ = 16						; size = 4
 _loadpixel PROC
 ; File fic_native.c
-; Line 598
+; Line 636
 	push	ebp
 	mov	ebp, esp
 	sub	esp, 8
-; Line 599
+; Line 637
 	mov	eax, DWORD PTR _i$[ebp]
 	imul	eax, DWORD PTR _ch$[ebp]
 	add	eax, DWORD PTR _src$[ebp]
 	mov	DWORD PTR _p$[ebp], eax
-; Line 600
+; Line 638
 	cmp	DWORD PTR _ch$[ebp], 4
 	jne	SHORT $LN3@loadpixel
 	mov	ecx, 1
@@ -6614,7 +6871,7 @@ $LN4@loadpixel:
 	shl	ecx, 16					; 00000010H
 	or	eax, ecx
 	or	eax, DWORD PTR tv84[ebp]
-; Line 602
+; Line 640
 	mov	esp, ebp
 	pop	ebp
 	ret	0
@@ -6633,16 +6890,16 @@ _ch$ = 16						; size = 4
 _dst$ = 20						; size = 4
 _encodeliteral PROC
 ; File fic_native.c
-; Line 603
+; Line 641
 	push	ebp
 	mov	ebp, esp
 	sub	esp, 20					; 00000014H
-; Line 604
+; Line 642
 	mov	DWORD PTR _prev$[ebp], -16777216	; ff000000H
-; Line 605
+; Line 643
 	mov	DWORD PTR _written$[ebp], 0
 	mov	DWORD PTR _run$[ebp], 0
-; Line 606
+; Line 644
 	mov	DWORD PTR _i$1[ebp], 0
 	jmp	SHORT $LN4@encodelite
 $LN2@encodelite:
@@ -6653,7 +6910,7 @@ $LN4@encodelite:
 	mov	ecx, DWORD PTR _i$1[ebp]
 	cmp	ecx, DWORD PTR _n$[ebp]
 	jae	$LN3@encodelite
-; Line 607
+; Line 645
 	mov	edx, DWORD PTR _ch$[ebp]
 	push	edx
 	mov	eax, DWORD PTR _i$1[ebp]
@@ -6663,11 +6920,11 @@ $LN4@encodelite:
 	call	_loadpixel
 	add	esp, 12					; 0000000cH
 	mov	DWORD PTR _v$2[ebp], eax
-; Line 608
+; Line 646
 	mov	edx, DWORD PTR _v$2[ebp]
 	cmp	edx, DWORD PTR _prev$[ebp]
 	jne	SHORT $LN5@encodelite
-; Line 609
+; Line 647
 	mov	eax, DWORD PTR _run$[ebp]
 	add	eax, 1
 	mov	DWORD PTR _run$[ebp], eax
@@ -6692,10 +6949,10 @@ $LN8@encodelite:
 	mov	DWORD PTR _written$[ebp], ecx
 	mov	DWORD PTR _run$[ebp], 0
 $LN6@encodelite:
-; Line 610
+; Line 648
 	jmp	SHORT $LN2@encodelite
 $LN5@encodelite:
-; Line 612
+; Line 650
 	cmp	DWORD PTR _run$[ebp], 0
 	je	SHORT $LN9@encodelite
 	cmp	DWORD PTR _dst$[ebp], 0
@@ -6712,14 +6969,14 @@ $LN10@encodelite:
 	mov	DWORD PTR _written$[ebp], ecx
 	mov	DWORD PTR _run$[ebp], 0
 $LN9@encodelite:
-; Line 613
+; Line 651
 	cmp	DWORD PTR _ch$[ebp], 4
 	jne	SHORT $LN11@encodelite
 	mov	edx, DWORD PTR _v$2[ebp]
 	xor	edx, DWORD PTR _prev$[ebp]
 	and	edx, -16777216				; ff000000H
 	je	SHORT $LN11@encodelite
-; Line 614
+; Line 652
 	cmp	DWORD PTR _dst$[ebp], 0
 	je	SHORT $LN13@encodelite
 	mov	eax, DWORD PTR _dst$[ebp]
@@ -6734,14 +6991,14 @@ $LN9@encodelite:
 	call	_put32
 	add	esp, 8
 $LN13@encodelite:
-; Line 615
+; Line 653
 	mov	edx, DWORD PTR _written$[ebp]
 	add	edx, 5
 	mov	DWORD PTR _written$[ebp], edx
-; Line 616
+; Line 654
 	jmp	SHORT $LN12@encodelite
 $LN11@encodelite:
-; Line 617
+; Line 655
 	cmp	DWORD PTR _dst$[ebp], 0
 	je	SHORT $LN14@encodelite
 	mov	eax, DWORD PTR _dst$[ebp]
@@ -6751,7 +7008,7 @@ $LN11@encodelite:
 	add	ecx, DWORD PTR _written$[ebp]
 	mov	dl, BYTE PTR _v$2[ebp]
 	mov	BYTE PTR [ecx+1], dl
-; Line 618
+; Line 656
 	mov	eax, DWORD PTR _v$2[ebp]
 	shr	eax, 8
 	mov	ecx, DWORD PTR _dst$[ebp]
@@ -6763,20 +7020,20 @@ $LN11@encodelite:
 	add	eax, DWORD PTR _written$[ebp]
 	mov	BYTE PTR [eax+3], dl
 $LN14@encodelite:
-; Line 619
+; Line 657
 	mov	ecx, DWORD PTR _written$[ebp]
 	add	ecx, 4
 	mov	DWORD PTR _written$[ebp], ecx
 $LN12@encodelite:
-; Line 621
+; Line 659
 	mov	edx, DWORD PTR _v$2[ebp]
 	mov	DWORD PTR _prev$[ebp], edx
-; Line 622
+; Line 660
 	jmp	$LN2@encodelite
 $LN3@encodelite:
-; Line 623
+; Line 661
 	mov	eax, DWORD PTR _written$[ebp]
-; Line 624
+; Line 662
 	mov	esp, ebp
 	pop	ebp
 	ret	0

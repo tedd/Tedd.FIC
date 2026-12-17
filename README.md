@@ -81,40 +81,40 @@ The [browser converter](http://tedd.no/Tedd.FIC/#convert) accepts JPEG, PNG, Web
 | Offset | Field |
 | ---: | --- |
 | 0–3 | ASCII `FIC` followed by NUL (`00`) |
-| 4 | Container version: `00`, `01`, or `02` |
-| 5 | Versions `01`/`02`: compression type |
-| 5–8 (`00`), 6–9 (`01`/`02`) | EXIF payload length, unsigned little-endian 32-bit integer |
-| 10–13 (`02`) | Expanded FICQ payload length, unsigned little-endian 32-bit integer |
-| 9… (`00`), 10… (`01`), 14… (`02`) | Raw EXIF TIFF payload, at most 16 MiB |
+| 4 | Container version: `00`, `01`, `02`, or `03` |
+| 5 | Versions `01`/`02`/`03`: compression type |
+| 5–8 (`00`), 6–9 (`01`/`02`/`03`) | EXIF payload length, unsigned little-endian 32-bit integer |
+| 10–13 (`02`/`03`) | Expanded FICQ payload length, unsigned little-endian 32-bit integer |
+| 9… (`00`), 10… (`01`), 14… (`02`/`03`) | Raw EXIF TIFF payload, at most 16 MiB |
 | next… | Lossless image payload with strip table and pixel CRC-32C |
 
-EXIF is optional (`length = 0`). Version `00` stores FICQ uncompressed. The decoder also accepts version `01` with `0` = none and `1` = Zstandard under the FIC signature. Version `02` assigns `0` = none, `1` = raw Deflate, `2` = GZip, `3` = Zstandard, `4` = Brotli. Compression covers only FICQ; EXIF bytes precede it. The expanded FICQ length is checked against the configurable 256 MiB default limit before allocation. The decoder rejects unknown versions, compression types, and malformed lengths. The pixel checksum covers decoded pixels, not EXIF bytes.
+EXIF is optional (`length = 0`). Version `00` stores FICQ uncompressed. The decoder remains 100% backwards-compatible with version `01` (`0` = none, `1` = Zstandard) and version `02` (whole-payload compression: `0` = none, `1` = raw Deflate, `2` = GZip, `3` = Zstandard, `4` = Brotli). Version `03` uses the same compression IDs for **per-strip embedded compression** inside FICQ (setting `FlagStripCompression = 8` in FICQ flags), so each strip compresses and decompresses in parallel while hot in CPU cache, incompressible strips are automatically stored raw, and `TryGetInfo` reads dimensions without decompressing any strip. The expanded length is checked against the configurable 256 MiB default limit before allocation. The pixel checksum covers decoded pixels, not EXIF bytes.
 
 ## Benchmarks
 
 ### Outer compression on real images
 
-The span-based `Fic.TryEncode` and `Fic.TryDecode` APIs were measured on 58 losslessly decoded RGBA images: six large camera photos, 32 COCO images, and 20 distinct graphics. Every effort was tested with no outer compression and all four codecs. Deflate and GZip used quality 6, explicit Zstandard used quality 1 at Fast and quality 2 at Default/Max, and Brotli used quality 5. A separate run tested Zstandard quality 3 on the photos. Source decoding, file I/O, and caller-owned output buffer allocation were excluded. Each image/setting had one warmup and three timed runs; times below sum per-image medians. Every output was decoded and compared byte for byte with its input. Measurements used an AMD Ryzen 9 5950X, Windows, and .NET 11 RC1.
+The span-based `Fic.TryEncode` and `Fic.TryDecode` APIs (FIC v3 per-strip embedded compression) were measured single-threaded on 38 losslessly decoded RGBA photos (six large camera photos and 32 COCO images). Deflate and GZip used quality 6, explicit Zstandard used quality 1 at Fast and quality 2 at Default/Max, and Brotli used quality 4. Source decoding, file I/O, and caller-owned output buffer allocation were excluded. Each image/setting had one warmup and three timed runs; times below sum per-image medians. Every output was decoded and compared byte for byte with its input. Measurements used an AMD Ryzen 9 5950X, Windows, and .NET 11.0.1.
 
-| FIC effort | Outer codec | Output MB | Saved vs none | Encode ms | Decode ms |
+| FIC effort | Strip codec | Output MB | Saved vs none | Encode ms (1T) | Decode ms (1T) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Fast | None | 59.821 | — | 255 | 146 |
-| Fast | Deflate | 54.258 | 9.30% | 2,012 | 300 |
-| Fast | GZip | 54.259 | 9.30% | 2,013 | 306 |
-| Fast | Zstandard q1 | 54.755 | 8.47% | 324 | 196 |
-| Fast | Brotli q5 | 53.857 | 9.97% | 2,186 | 462 |
-| Default | None | 45.638 | — | 331 | 230 |
-| Default | Deflate | 43.981 | 3.63% | 1,666 | 355 |
-| Default | GZip | 43.982 | 3.63% | 1,670 | 359 |
-| Default | Zstandard q2 | 44.493 | 2.51% | 388 | 248 |
-| Default | Brotli q5 | 43.712 | 4.22% | 996 | 449 |
-| Max | None | 45.635 | — | 339 | 224 |
-| Max | Deflate | 43.978 | 3.63% | 1,692 | 355 |
-| Max | GZip | 43.979 | 3.63% | 1,691 | 359 |
-| Max | Zstandard q2 | 44.492 | 2.50% | 411 | 248 |
-| Max | Brotli q5 | 43.709 | 4.22% | 1,028 | 449 |
+| Fast | None | 58.920 | — | 217 | 114 |
+| Fast | Deflate | 53.519 | 9.17% | 2,106 | 311 |
+| Fast | GZip | 53.536 | 9.14% | 2,051 | 306 |
+| Fast | Zstandard q1 | 53.920 | 8.49% | 315 | 185 |
+| Fast | Brotli q4 | 53.810 | 8.67% | 944 | 462 |
+| Default | None | 44.836 | — | 251 | 243 |
+| Default | Deflate | 43.176 | 3.70% | 1,801 | 361 |
+| Default | GZip | 43.185 | 3.68% | 1,712 | 356 |
+| Default | Zstandard q2 | 43.714 | 2.50% | 345 | 245 |
+| Default | Brotli q4 | 42.932 | 4.25% | 844 | 481 |
+| Max | None | 44.796 | — | 548 | 224 |
+| Max | Deflate | 43.040 | 3.92% | 3,506 | 340 |
+| Max | GZip | 43.041 | 3.92% | 3,582 | 368 |
+| Max | Zstandard q2 | 43.208 | 3.55% | 782 | 266 |
+| Max | Brotli q4 | 42.861 | 4.32% | 1,666 | 496 |
 
-On the six large photos with Fast FICQ, Zstandard q1 saved 9.67% in 237 ms, Zstandard q3 saved **10.34% in 469 ms**, Deflate q6 saved 10.78% in 1,482 ms, and Brotli q5 saved 11.60% in 1,961 ms. Zstandard q3 was the fastest measured option to exceed 10% on that photo subset. The 10% threshold was not reached by any tested codec on the full 58-image set. `FicEffort.Fast` defaults to no outer compression.
+On 80 large real images (688.0 MP, 8 threads), per-strip embedded compression reaches **866 MP/s** encode / **1,977 MP/s** decode for `Fast + Zstd q1` (-11.33%), **871 MP/s** encode / **1,476 MP/s** decode for `Default + Zstd q1` (-3.40%), and **478 MP/s** encode / **898 MP/s** decode for `Default + Brotli q4` (-5.48%, 6× faster than whole-image Brotli). `FicEffort.Fast` defaults to no compression.
 
 The outer compressors use .NET 11 span APIs and write into caller-owned buffers. The whole encoder is not allocation-free: the FICQ strip encoders still allocate internal scratch. The local CSV retains per-image sizes, timings, and measured thread allocations. The selection manifest remains local because it contains private file names. Re-run with `tools/OuterCompressionStudy` and a corpus selection manifest.
 

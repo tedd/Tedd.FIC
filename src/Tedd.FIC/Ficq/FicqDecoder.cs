@@ -9,11 +9,17 @@ internal static unsafe class FicqDecoder
     /// <remarks>Sets info once the header and destination are valid, even if a later strip or checksum fails.</remarks>
     public static bool TryDecode(ReadOnlySpan<byte> data, Span<byte> dst, int threads, bool verifyCrc, out FicImageInfo info, bool simd = true)
     {
-        simd = Isa.Use(simd && Isa.Simd);
         info = default;
         using var hd = FicqHeader.TryParse(data);
         if (hd == null || dst.Length < hd.OutputBytes) return false;
         info = new FicImageInfo(hd.W, hd.H, hd.Ch, hd.Tier == Ficq.TierFast ? FicTier.Fast : FicTier.Compact);
+        return TryDecode(data, hd, dst, threads, verifyCrc, simd);
+    }
+
+    internal static bool TryDecode(ReadOnlySpan<byte> data, FicqHeader hd, Span<byte> dst, int threads, bool verifyCrc, bool simd = true)
+    {
+        simd = Isa.Use(simd && Isa.Simd);
+        if (dst.Length < hd.OutputBytes) return false;
         uint[] crcs = ArrayPool<uint>.Shared.Rent(hd.N);
         try
         {

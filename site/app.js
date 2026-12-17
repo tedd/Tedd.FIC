@@ -11,8 +11,18 @@ document.querySelectorAll('[data-copy]').forEach(button => {
   });
 });
 
-const codecNames = ['FIC Fast', 'FIC Default', 'ImageSharp PNG', 'SkiaSharp PNG', 'ImageSharp JPEG q90', 'SkiaSharp JPEG q90'];
-const chartColors = ['fic-fast', 'fic-default', 'imagesharp', 'skia', 'imagesharp-jpeg', 'skia-jpeg'];
+const codecs = [
+  { name: 'FIC Fast', lossless: true, color: 'fic-fast' },
+  { name: 'FIC Default', lossless: true, color: 'fic-default' },
+  { name: 'ImageSharp PNG', lossless: true, color: 'imagesharp' },
+  { name: 'SkiaSharp PNG', lossless: true, color: 'skia' },
+  { name: 'ImageSharp WebP lossless', lossless: true, color: 'imagesharp-webp' },
+  { name: 'SkiaSharp WebP lossless', lossless: true, color: 'skia-webp' },
+  { name: 'ImageSharp JPEG q90', lossless: false, color: 'imagesharp-jpeg' },
+  { name: 'SkiaSharp JPEG q90', lossless: false, color: 'skia-jpeg' },
+  { name: 'ImageSharp WebP q90', lossless: false, color: 'imagesharp-webp-lossy' },
+  { name: 'SkiaSharp WebP q90', lossless: false, color: 'skia-webp-lossy' }
+];
 const formatBytes = bytes => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : `${(bytes / 1e6).toFixed(1)} MB`;
 
 async function loadCorpusCharts() {
@@ -31,14 +41,14 @@ async function loadCorpusCharts() {
 
     const render = () => {
       const rows = data.rows.filter(row => select.value === 'all' || row.folder === select.value);
-      const groups = codecNames.map(codec => rows.filter(row => row.codec === codec).reduce((sum, row) => ({
-        codec,
+      const groups = codecs.filter(codec => rows.some(row => row.codec === codec.name)).map(codec => rows.filter(row => row.codec === codec.name).reduce((sum, row) => ({
+        ...codec,
         images: sum.images + row.images,
         pixels: sum.pixels + row.megapixels * 1e6,
         bytes: sum.bytes + row.encoded_bytes,
         encode: sum.encode + row.encode_seconds,
         decode: sum.decode + row.decode_seconds
-      }), { codec, images: 0, pixels: 0, bytes: 0, encode: 0, decode: 0 }));
+      }), { ...codec, images: 0, pixels: 0, bytes: 0, encode: 0, decode: 0 }));
       const reference = groups[0];
       document.querySelector('#corpus-summary').textContent = `${reference.images.toLocaleString()} images · ${(reference.pixels / 1e6).toFixed(0)} megapixels`;
       for (const [metric, value, label] of [
@@ -48,18 +58,18 @@ async function loadCorpusCharts() {
       ]) {
         const container = document.querySelector(`[data-chart="${metric}"]`);
         container.replaceChildren();
-        const shown = metric === 'size' ? groups.slice(0, 4) : groups;
+        const shown = metric === 'size' ? groups.filter(codec => codec.lossless) : groups;
         const max = Math.max(...shown.map(value));
-        for (const [index, item] of shown.entries()) {
+        for (const item of shown) {
           const row = document.createElement('div');
           row.className = 'chart-row';
           const name = document.createElement('span');
           name.className = 'chart-label';
-          name.textContent = item.codec;
+          name.textContent = item.name;
           const track = document.createElement('span');
           track.className = 'chart-track';
           const bar = document.createElement('span');
-          bar.className = `chart-bar ${chartColors[index]}`;
+          bar.className = `chart-bar ${item.color}`;
           bar.style.width = `${Math.max(1, value(item) / max * 100)}%`;
           track.append(bar);
           const amount = document.createElement('span');

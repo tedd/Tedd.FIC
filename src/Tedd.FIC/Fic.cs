@@ -155,16 +155,18 @@ public static class Fic
     private static byte[] EncodeContainer(ReadOnlySpan<byte> pixels, int width, int height, int channels,
         FicEffort effort, int threads, ReadOnlySpan<byte> exif, CompactSettings settings, FicCompression selected, int quality)
     {
+        if (selected == FicCompression.None)
+        {
+            int legacyPrefix = checked(FicContainer.LegacyHeaderSize + exif.Length);
+            byte[] legacy = effort == FicEffort.Fast
+                ? FastEncoder.Encode(pixels, width, height, channels, FastSettings.Default, threads, legacyPrefix)
+                : CompactEncoder.Encode(pixels, width, height, channels, settings, threads, legacyPrefix);
+            FicContainer.Write(legacy, exif, FicCompression.None, version1: false);
+            return legacy;
+        }
         byte[] payload = effort == FicEffort.Fast
             ? FastEncoder.Encode(pixels, width, height, channels, FastSettings.Default, threads)
             : CompactEncoder.Encode(pixels, width, height, channels, settings, threads);
-        if (selected == FicCompression.None)
-        {
-            byte[] legacy = GC.AllocateUninitializedArray<byte>(checked(FicContainer.LegacyHeaderSize + exif.Length + payload.Length));
-            FicContainer.Write(legacy, exif, FicCompression.None, version1: false);
-            payload.CopyTo(legacy.AsSpan(FicContainer.LegacyHeaderSize + exif.Length));
-            return legacy;
-        }
         byte[] scratch = ArrayPool<byte>.Shared.Rent(payload.Length);
         int prefix = FicContainer.CurrentHeaderSize + exif.Length;
         try
@@ -354,7 +356,7 @@ public static class Fic
         var info = new FicImageInfo(hd.W, hd.H, hd.Ch, hd.Tier == Ficq.TierFast ? FicTier.Fast : FicTier.Compact);
         if ((long)info.Width * info.Height > maxPixels) throw new InvalidDataException("FIC image exceeds maxPixels.");
         var pixels = GC.AllocateUninitializedArray<byte>((int)info.DecodedLength);
-        if (!FicqDecoder.TryDecode(payload, pixels, threads, true, out _)) throw new InvalidDataException("Corrupt FIC image.");
+        if (!FicqDecoder.TryDecode(payload, hd, pixels, threads, true)) throw new InvalidDataException("Corrupt FIC image.");
         width = info.Width;
         height = info.Height;
         channels = info.Channels;

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
@@ -16,70 +17,163 @@ internal static class PalCodec
         ch == 4 ? MemoryMarshal.Read<uint>(p[(i * 4)..]) : p[i * 3] | (uint)p[i * 3 + 1] << 8 | (uint)p[i * 3 + 2] << 16 | 0xFF000000u;
 
     /// <summary>Counts distinct colors and frequencies, stopping all workers when the palette limit is exceeded.</summary>
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static (uint[] K, int[] C)? Counts(ReadOnlySpan<byte> px, int n, int ch, ref int stop, int max = MaxK)
     {
         Span<uint> key = stackalloc uint[512];
         Span<int> cnt = stackalloc int[512];
-        Span<bool> used = stackalloc bool[512];
-        cnt.Clear(); used.Clear();
+        Span<byte> used = stackalloc byte[512];
+        used.Clear();
         int distinct = 0;
         uint last = 0; int lastSlot = -1;
-        for (int i = 0; i < n; i++)
+        if (ch == 4)
         {
-            if ((i & 4095) == 0 && Volatile.Read(ref stop) != 0) return null;
-            uint v = Px(px, i, ch);
-            if (lastSlot >= 0 && v == last) { cnt[lastSlot]++; continue; }
-            int h = (int)((v * 0x9E3779B1u) >> 23);
-            while (used[h] && key[h] != v) h = (h + 1) & 511;
-            if (!used[h])
+            ref uint pRef = ref Unsafe.As<byte, uint>(ref MemoryMarshal.GetReference(px));
+            int i = 0;
+            while (i < n)
             {
-                if (++distinct > max) { Volatile.Write(ref stop, 1); return null; }
-                used[h] = true; key[h] = v;
+                if ((i & 4095) == 0 && Volatile.Read(ref stop) != 0) return null;
+                uint v = Unsafe.Add(ref pRef, (nint)i);
+                if (lastSlot >= 0 && v == last)
+                {
+                    int start = i++;
+                    if (Vector256.IsHardwareAccelerated && i + 8 <= n)
+                    {
+                        var vLast = Vector256.Create(last);
+                        while (i + 8 <= n && Vector256.LoadUnsafe(ref pRef, (nuint)i) == vLast)
+                            i += 8;
+                    }
+                    while (i < n && Unsafe.Add(ref pRef, (nint)i) == last) i++;
+                    cnt[lastSlot] += i - start;
+                    continue;
+                }
+                int h = (int)((v * 0x9E3779B1u) >> 23);
+                while (used[h] != 0 && key[h] != v) h = (h + 1) & 511;
+                if (used[h] == 0)
+                {
+                    if (++distinct > max) { Volatile.Write(ref stop, 1); return null; }
+                    used[h] = 1; key[h] = v; cnt[h] = 1;
+                }
+                else cnt[h]++;
+                last = v; lastSlot = h;
+                i++;
             }
-            cnt[h]++;
-            last = v; lastSlot = h;
+        }
+        else
+        {
+            ref byte pRef = ref MemoryMarshal.GetReference(px);
+            for (int i = 0; i < n; i++)
+            {
+                if ((i & 4095) == 0 && Volatile.Read(ref stop) != 0) return null;
+                nint off = (nint)i * 3;
+                uint v = Unsafe.Add(ref pRef, off) | (uint)Unsafe.Add(ref pRef, off + 1) << 8 | (uint)Unsafe.Add(ref pRef, off + 2) << 16 | 0xFF000000u;
+                if (lastSlot >= 0 && v == last) { cnt[lastSlot]++; continue; }
+                int h = (int)((v * 0x9E3779B1u) >> 23);
+                while (used[h] != 0 && key[h] != v) h = (h + 1) & 511;
+                if (used[h] == 0)
+                {
+                    if (++distinct > max) { Volatile.Write(ref stop, 1); return null; }
+                    used[h] = 1; key[h] = v; cnt[h] = 1;
+                }
+                else cnt[h]++;
+                last = v; lastSlot = h;
+            }
         }
         var k = new uint[distinct]; var c = new int[distinct];
         int j = 0;
-        for (int h = 0; h < 512; h++) if (used[h]) { k[j] = key[h]; c[j++] = cnt[h]; }
+        for (int h = 0; h < 512; h++) if (used[h] != 0) { k[j] = key[h]; c[j++] = cnt[h]; }
         return (k, c);
     }
 
     /// <summary>Parses a strip into palette literals, runs, and spatial copies.</summary>
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static List<(int Cls, int L)> Parse(ReadOnlySpan<byte> px, int w, int rows, int ch, uint[] pal, Dictionary<uint, byte> idx)
     {
         int n = w * rows;
-        var u = new uint[n];
-        for (int i = 0; i < n; i++) u[i] = Px(px, i, ch);
-        Span<int> dist = stackalloc int[9];
-        for (int j = 0; j < 9; j++) dist[j] = Cls[j].Dy * w - Cls[j].Dx;
-        var ops = new List<(int, int)>(n / 4 + 16);
-        uint prev = pal[0];
-        int maxL = QpCodec.EncoderRunCap;
-        for (int k = 0; k < n;)
+        uint[]? rented = null;
+        ReadOnlySpan<uint> u;
+        if (ch == 4)
         {
-            uint p = u[k];
-            int bestL = 0, bestC = -1;
-            if (p == prev)
-            {
-                int L = 1;
-                while (k + L < n && L < maxL && u[k + L] == prev) L++;
-                bestL = L; bestC = 0;
-            }
-            for (int j = 0; j < 9; j++)
-            {
-                int d = dist[j];
-                if (d < 1 || k < d || u[k - d] != p) continue;
-                int L = 1;
-                while (k + L < n && L < maxL && u[k + L] == u[k + L - d]) L++;
-                if (L > bestL) { bestL = L; bestC = 1 + j; }
-            }
-            if (bestL == 0) { ops.Add((-1, idx[p])); k++; prev = p; continue; }
-            ops.Add((bestC, bestL));
-            k += bestL;
-            prev = u[k - 1];
+            u = MemoryMarshal.Cast<byte, uint>(px)[..n];
         }
-        return ops;
+        else
+        {
+            rented = ArrayPool<uint>.Shared.Rent(n);
+            ref byte pRef = ref MemoryMarshal.GetReference(px);
+            for (int i = 0; i < n; i++)
+            {
+                nint off = (nint)i * 3;
+                rented[i] = Unsafe.Add(ref pRef, off) | (uint)Unsafe.Add(ref pRef, off + 1) << 8 | (uint)Unsafe.Add(ref pRef, off + 2) << 16 | 0xFF000000u;
+            }
+            u = rented.AsSpan(0, n);
+        }
+        try
+        {
+            Span<uint> lutKey = stackalloc uint[512];
+            Span<byte> lutVal = stackalloc byte[512];
+            Span<byte> lutUsed = stackalloc byte[512];
+            lutUsed.Clear();
+            for (int i = 0; i < pal.Length; i++)
+            {
+                uint pv = pal[i];
+                int h = (int)((pv * 0x9E3779B1u) >> 23);
+                while (lutUsed[h] != 0) h = (h + 1) & 511;
+                lutUsed[h] = 1;
+                lutKey[h] = pv;
+                lutVal[h] = (byte)i;
+            }
+            Span<int> dist = stackalloc int[9];
+            for (int j = 0; j < 9; j++) dist[j] = Cls[j].Dy * w - Cls[j].Dx;
+            var ops = new List<(int, int)>(Math.Min(n / 4 + 16, 4096));
+            ref uint uRef = ref MemoryMarshal.GetReference(u);
+            uint prev = pal[0];
+            int maxL = QpCodec.EncoderRunCap;
+            for (int k = 0; k < n;)
+            {
+                uint p = Unsafe.Add(ref uRef, (nint)k);
+                int maxRem = Math.Min(maxL, n - k);
+                int bestL = 0, bestC = -1;
+                if (p == prev)
+                {
+                    int L = u.Slice(k, maxRem).IndexOfAnyExcept(prev);
+                    if (L < 0) L = maxRem;
+                    bestL = L; bestC = 0;
+                }
+                if (bestL < maxRem)
+                {
+                    for (int j = 0; j < 9; j++)
+                    {
+                        int d = dist[j];
+                        if (d < 1 || k < d) continue;
+                        if (Unsafe.Add(ref uRef, (nint)(k - d)) != p) continue;
+                        if (bestL > 0 && Unsafe.Add(ref uRef, (nint)(k + bestL)) != Unsafe.Add(ref uRef, (nint)(k + bestL - d))) continue;
+                        int L = 1 + u.Slice(k + 1, maxRem - 1).CommonPrefixLength(u.Slice(k + 1 - d, maxRem - 1));
+                        if (L > bestL)
+                        {
+                            bestL = L; bestC = 1 + j;
+                            if (bestL == maxRem) break;
+                        }
+                    }
+                }
+                if (bestL == 0)
+                {
+                    int h = (int)((p * 0x9E3779B1u) >> 23);
+                    while (lutKey[h] != p) h = (h + 1) & 511;
+                    ops.Add((-1, lutVal[h]));
+                    k++; prev = p; continue;
+                }
+                ops.Add((bestC, bestL));
+                k += bestL;
+                prev = Unsafe.Add(ref uRef, (nint)(k - 1));
+            }
+            return ops;
+        }
+        finally
+        {
+            if (rented != null) ArrayPool<uint>.Shared.Return(rented);
+        }
     }
 
     private static int Leb(int v) { int n = 1; while (v >= 0x80) { v >>= 7; n++; } return n; }

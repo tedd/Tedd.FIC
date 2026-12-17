@@ -4,10 +4,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
-using SkiaSharp;
 
 namespace Tedd.FIC.Benchmark;
 
@@ -16,7 +13,6 @@ internal static class CorpusBenchmark
     private static readonly string[] Folders = ["Google Photos", "test2017", "train2017", "unlabeled2017", "val2017"];
     private static readonly string[] Extensions = [".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"];
 
-    private sealed record Codec(string Name, bool Lossless, Func<byte[], int, int, byte[]> Encode, Func<byte[], byte[]> Decode);
     private sealed class Totals
     {
         public long Images, Pixels, SourceBytes, EncodedBytes;
@@ -79,15 +75,7 @@ internal static class CorpusBenchmark
         Console.WriteLine($"Manifest: {manifestPath}");
         Console.WriteLine($"Manifest SHA-256: {manifestHash}");
 
-        Codec[] codecs =
-        [
-            new("FIC Fast", true, (p, w, h) => Fic.Encode(p, w, h, 4, FicEffort.Fast, compression: FicCompression.None), b => Fic.Decode(b, out _, out _, out _)),
-            new("FIC Default", true, (p, w, h) => Fic.Encode(p, w, h, 4, compression: FicCompression.None), b => Fic.Decode(b, out _, out _, out _)),
-            new("ImageSharp PNG", true, (p, w, h) => ImageSharpEncode(p, w, h, false), ImageSharpDecode),
-            new("SkiaSharp PNG", true, (p, w, h) => SkiaEncode(p, w, h, SKEncodedImageFormat.Png), SkiaDecode),
-            new("ImageSharp JPEG q90", false, (p, w, h) => ImageSharpEncode(p, w, h, true), ImageSharpDecode),
-            new("SkiaSharp JPEG q90", false, (p, w, h) => SkiaEncode(p, w, h, SKEncodedImageFormat.Jpeg), SkiaDecode),
-        ];
+        Codec[] codecs = BenchmarkCodecs.All;
         Dictionary<(string Folder, string Codec), Totals> totals = [];
         using StreamWriter csv = new(Path.Combine(output, "results.csv"), false, Encoding.UTF8);
         csv.WriteLine("folder,image_index,codec,width,height,source_bytes,encoded_bytes,encode_ms,decode_ms");
@@ -164,40 +152,5 @@ internal static class CorpusBenchmark
             }
         }
         Console.WriteLine($"Summary: {summaryPath}");
-    }
-
-    private static byte[] ImageSharpEncode(byte[] pixels, int width, int height, bool jpeg)
-    {
-        using Image<Rgba32> image = Image.LoadPixelData<Rgba32>(pixels, width, height);
-        using MemoryStream stream = new();
-        if (jpeg) image.Save(stream, new JpegEncoder { Quality = 90 });
-        else image.Save(stream, new PngEncoder());
-        return stream.ToArray();
-    }
-
-    private static byte[] ImageSharpDecode(byte[] encoded)
-    {
-        using Image<Rgba32> image = Image.Load<Rgba32>(encoded);
-        byte[] pixels = new byte[checked(image.Width * image.Height * 4)];
-        image.CopyPixelDataTo(pixels);
-        return pixels;
-    }
-
-    private static byte[] SkiaEncode(byte[] pixels, int width, int height, SKEncodedImageFormat format)
-    {
-        using SKBitmap bitmap = new(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        Marshal.Copy(pixels, 0, bitmap.GetPixels(), pixels.Length);
-        using SKImage image = SKImage.FromBitmap(bitmap);
-        using SKData data = image.Encode(format, 90);
-        return data.ToArray();
-    }
-
-    private static byte[] SkiaDecode(byte[] encoded)
-    {
-        using SKBitmap bitmap = SKBitmap.Decode(encoded) ?? throw new InvalidDataException("Skia decode failed");
-        using SKBitmap rgba = bitmap.Copy(SKColorType.Rgba8888);
-        byte[] pixels = new byte[checked(bitmap.Width * bitmap.Height * 4)];
-        Marshal.Copy(rgba.GetPixels(), pixels, 0, pixels.Length);
-        return pixels;
     }
 }

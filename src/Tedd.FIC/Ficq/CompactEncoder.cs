@@ -50,32 +50,42 @@ internal static unsafe class CompactEncoder
         public uint Crc;
     }
 
-    /// <summary>Encodes the image payload into a newly allocated FICQ byte array.</summary>
-    public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, CompactSettings s, int threads)
+    /// <summary>Encodes the image payload into a newly allocated FICQ byte array, optionally reserving leading prefix bytes.</summary>
+    public static byte[] Encode(ReadOnlySpan<byte> pixels, int w, int h, int ch, CompactSettings s, int threads, int prefix = 0)
     {
-        var parts = EncodeParts(pixels, w, h, ch, s, threads, out var header, out var results, out long total);
+        var arena = threads <= 1 ? StripArena.Rent() : null;
         try
         {
-            var o = GC.AllocateUninitializedArray<byte>((int)total);
-            Assemble(header, results, parts, o);
-            return o;
+            var parts = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out var results, out long total);
+            try
+            {
+                var o = GC.AllocateUninitializedArray<byte>(checked((int)total + prefix));
+                Assemble(header, results, parts, o.AsSpan(prefix));
+                return o;
+            }
+            finally { Free(results); }
         }
-        finally { Free(results); }
+        finally { if (arena != null) StripArena.Return(arena); }
     }
 
     /// <summary>Assembles a FICQ payload in dst when it fits; reports zero bytes on failure.</summary>
     public static bool TryEncode(ReadOnlySpan<byte> pixels, int w, int h, int ch, CompactSettings s, int threads, Span<byte> dst, out int written)
     {
-        var parts = EncodeParts(pixels, w, h, ch, s, threads, out var header, out var results, out long total);
+        var arena = threads <= 1 ? StripArena.Rent() : null;
         try
         {
-            written = 0;
-            if (total > dst.Length) return false;
-            Assemble(header, results, parts, dst);
-            written = (int)total;
-            return true;
+            var parts = EncodeParts(pixels, w, h, ch, s, threads, arena, out var header, out var results, out long total);
+            try
+            {
+                written = 0;
+                if (total > dst.Length) return false;
+                Assemble(header, results, parts, dst);
+                written = (int)total;
+                return true;
+            }
+            finally { Free(results); }
         }
-        finally { Free(results); }
+        finally { if (arena != null) StripArena.Return(arena); }
     }
 
     private static void Free(StripResult[] results)
@@ -95,7 +105,7 @@ internal static unsafe class CompactEncoder
     }
 
     /// <summary>Selects each strip mode and determines whether palette savings cover its shared header.</summary>
-    private static Parts EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, CompactSettings s, int threads,
+    private static Parts EncodeParts(ReadOnlySpan<byte> pixelsSpan, int w, int h, int ch, CompactSettings s, int threads, StripArena? arena,
         out byte[] header, out StripResult[] results, out long total)
     {
         int rows = FastEncoder.StripRows(w, h, s.Rows, s.MinStripPixels);
@@ -114,8 +124,8 @@ internal static unsafe class CompactEncoder
                 {
                     int r = Math.Min(rows, h - i * rows);
                     var span = new ReadOnlySpan<byte>((byte*)pix + i * rows * stride, (int)(r * stride));
-                    if (ch == 4 && Volatile.Read(ref alpha) == 0)
-                        for (int j = 3; j < span.Length; j += 4) if (span[j] != 255) { Volatile.Write(ref alpha, 1); break; }
+                    if (ch == 4 && Volatile.Read(ref alpha) == 0 && FastEncoder.HasTransparentAlpha((byte*)pix + i * rows * stride, (int)(r * stride)))
+                        Volatile.Write(ref alpha, 1);
                     counts[i] = PalCodec.Counts(span, w * r, ch, ref stop);
                 });
                 int P = alpha != 0 ? 4 : 3;
@@ -148,7 +158,7 @@ internal static unsafe class CompactEncoder
                 {
                     int r = Math.Min(rows, h - i * rows);
                     byte* sp = (byte*)pix + i * rows * stride;
-                    res[i] = StripBest(sp, w, r, ch, P, s, lambda, pops2?[i], shorts, sc);
+                    res[i] = StripBest(sp, w, r, ch, P, s, lambda, pops2?[i], shorts, sc, arena);
                     res[i].Crc = Crc32C.Compute(new ReadOnlySpan<byte>(sp, (int)(r * stride)));
                 });
                 if (parts.Palette != null && (s.Force == null || s.Force == StripCodec.Pal))
@@ -173,22 +183,32 @@ internal static unsafe class CompactEncoder
                         EncScratch.ForStrips(N, threads, (i, _) =>
                         {
                             if (!(s.Force == StripCodec.Pal || palOk[i])) return;
-                            var buf = (byte*)NativeMemory.Alloc((nuint)(res[i].PalLen + 16));
-                            try
+                            if (arena != null)
                             {
+                                byte* buf = arena.Alloc(res[i].PalLen + 16);
                                 int n = PalCodec.Emit(pops2![i], shorts!, palette.Length, new Span<byte>(buf, res[i].PalLen + 16));
                                 res[i].Payload.Dispose();
-                                res[i].Payload = NativePayload.Copy(buf, n);
+                                res[i].Payload = new NativePayload { Ptr = buf, Len = n, Owned = false };
                             }
-                            finally { NativeMemory.Free(buf); }
+                            else
+                            {
+                                var buf = (byte*)NativeMemory.Alloc((nuint)(res[i].PalLen + 16));
+                                try
+                                {
+                                    int n = PalCodec.Emit(pops2![i], shorts!, palette.Length, new Span<byte>(buf, res[i].PalLen + 16));
+                                    res[i].Payload.Dispose();
+                                    res[i].Payload = NativePayload.Copy(buf, n);
+                                }
+                                finally { NativeMemory.Free(buf); }
+                            }
                             res[i].Mode = StripCodec.Pal;
                             res[i].Cost = res[i].PalCost;
                         });
                     }
                 }
-                var hb = new byte[Ficq.MaxHeaderSize];
+                Span<byte> hb = stackalloc byte[Ficq.MaxHeaderSize];
                 int hl = Ficq.WriteHeader(hb, Ficq.TierCompact, w, h, ch, P, rows, parts.UsePalette ? parts.Palette : null, parts.UsePalette ? shorts : null);
-                header = hb.AsSpan(0, hl).ToArray();
+                header = hb[..hl].ToArray();
                 uint crc = 0;
                 for (int i = 0; i < N; i++) crc = Crc32C.Combine(crc, res[i].Crc, Math.Min(rows, h - i * rows) * stride);
                 parts.PixelCrc = crc;
@@ -222,7 +242,7 @@ internal static unsafe class CompactEncoder
 
     /// <summary>Chooses the lowest weighted-cost candidate for one strip, retaining its payload.</summary>
     private static StripResult StripBest(byte* sp, int w, int r, int ch, int P, CompactSettings s, double lambda, List<(int, int)>? pops, byte[]? shorts,
-        EncScratch sc)
+        EncScratch sc, StripArena? arena)
     {
         long stride = (long)w * ch;
         long px = (long)w * r;
@@ -321,7 +341,7 @@ internal static unsafe class CompactEncoder
             best = n; bm = StripCodec.Literal; bestCost = n + lambda * TimeNs(StripCodec.Literal, px, n);
             byte* t = cur; cur = free; free = t;
         }
-        res.Payload = NativePayload.Copy(cur, best); res.Mode = bm; res.Cost = bestCost;
+        res.Payload = arena != null ? arena.Copy(cur, best) : NativePayload.Copy(cur, best); res.Mode = bm; res.Cost = bestCost;
         if (pops != null)
         {
             int n = PalCodec.Size(pops, shorts!);

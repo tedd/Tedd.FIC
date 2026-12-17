@@ -69,6 +69,7 @@ if ($Regenerate) {
     foreach ($symbol in 'copies', 'thresholds') {
         $x64 = $x64.Replace('OFFSET ' + $symbol, '[rip+' + $symbol + ']')
     }
+    $x64 = [regex]::Replace($x64, 'XMMWORD PTR (__xmm@[0-9a-fA-F]+)', 'XMMWORD PTR [rip+$1]')
     $x64 = [regex]::Replace($x64, '(?m)[ \t]+(?=\r?$)', '').TrimEnd()
     Set-Content -LiteralPath (Join-Path $root 'fic_x64.asm') -Value $x64 -Encoding ascii
 }

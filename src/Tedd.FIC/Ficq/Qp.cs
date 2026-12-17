@@ -692,15 +692,19 @@ internal static class QpCodec
             int classes = 2 + nc;
             int words = (n + 63) >> 6;
             int mw = classes + 1;
-            var u = new Span<uint>(sc.Get(EncScratch.QpPixels, 4L * (n + 64)), n + 64);
             var pred = TB.Med ? new Span<uint>(sc.Get(EncScratch.QpPred, 4L * (n + 64)), n + 64) : Span<uint>.Empty;
             var masks = new Span<ulong>(sc.Get(EncScratch.QpMasks, 8L * (mw * (words + 2) + 64)), mw * (words + 2) + 64);
             {
-                ref uint U = ref MemoryMarshal.GetReference(u);
-                ref byte src = ref MemoryMarshal.GetReference(pixels);
-                if (c == 4) Unsafe.CopyBlockUnaligned(ref Unsafe.As<uint, byte>(ref U), ref src, (uint)(n * 4));
+                ReadOnlySpan<uint> u;
+                if (c == 4)
+                {
+                    u = MemoryMarshal.Cast<byte, uint>(pixels)[..n];
+                }
                 else
                 {
+                    var uMut = new Span<uint>(sc.Get(EncScratch.QpPixels, 4L * (n + 64)), n + 64);
+                    ref uint UMut = ref MemoryMarshal.GetReference(uMut);
+                    ref byte src = ref MemoryMarshal.GetReference(pixels);
                     int i = 0;
                     var shuf = Vector256.Create((byte)0, 1, 2, 0x80, 3, 4, 5, 0x80, 6, 7, 8, 0x80, 9, 10, 11, 0x80, 0, 1, 2, 0x80, 3, 4, 5, 0x80, 6, 7, 8, 0x80, 9, 10, 11, 0x80);
                     var perm = Vector256.Create(0, 1, 2, 0, 3, 4, 5, 0);
@@ -710,14 +714,14 @@ internal static class QpCodec
                         var raw = Unsafe.ReadUnaligned<Vector256<byte>>(ref Unsafe.Add(ref src, i * 3));
                         var spread = Avx2.PermuteVar8x32(raw.AsInt32(), perm).AsByte();
                         var pxv = Avx2.Or(Avx2.Shuffle(spread, shuf), am);
-                        Unsafe.WriteUnaligned(ref Unsafe.As<uint, byte>(ref Unsafe.Add(ref U, i)), pxv);
+                        Unsafe.WriteUnaligned(ref Unsafe.As<uint, byte>(ref Unsafe.Add(ref UMut, i)), pxv);
                     }
                     for (; i < n; i++)
-                        Unsafe.Add(ref U, i) = Unsafe.Add(ref src, i * 3) | (uint)Unsafe.Add(ref src, i * 3 + 1) << 8 | (uint)Unsafe.Add(ref src, i * 3 + 2) << 16 | 0xFF000000u;
+                        Unsafe.Add(ref UMut, i) = Unsafe.Add(ref src, i * 3) | (uint)Unsafe.Add(ref src, i * 3 + 1) << 8 | (uint)Unsafe.Add(ref src, i * 3 + 2) << 16 | 0xFF000000u;
+                    u = uMut[..n];
                 }
-                for (int i = n; i < n + 16; i++) Unsafe.Add(ref U, i) = 0; // padding
+                ref uint U = ref MemoryMarshal.GetReference(u);
 
-                masks[..(mw * (words + 2))].Clear();
                 Span<int> dist = stackalloc int[16];
                 for (int j = 0; j < nc; j++) { long d = (long)lay.Dy[j] * w - lay.Dx[j]; dist[j] = d >= 1 && d <= n ? (int)d : 0; }
                 bool hasZ = lay.ZRunShort > 0;
@@ -749,7 +753,8 @@ internal static class QpCodec
             public long Limit;
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [SkipLocalsInit]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static nint Parse2(ref PCtx pc, ref uint U, ref uint P, ref ulong M, int n, int w, ref byte dst)
         {
             int mw = pc.Mw;
@@ -757,6 +762,12 @@ internal static class QpCodec
             ixSpan.Clear();
             ref uint ix = ref MemoryMarshal.GetReference(ixSpan);
             ref uint L2 = ref Unsafe.Add(ref ix, 64);
+            ref int ordRef = ref MemoryMarshal.GetReference(pc.Order);
+            int ordLen = pc.Order.Length;
+            ref int cmaxRef = ref MemoryMarshal.GetReference(pc.Cmax);
+            ref int cshortRef = ref MemoryMarshal.GetReference(pc.Cshort);
+            ref int cstartRef = ref MemoryMarshal.GetReference(pc.Cstart);
+            ref int clongRef = ref MemoryMarshal.GetReference(pc.Clong);
             uint prev = 0xFF000000u;
             nint o = 0;
             int k = 0;
@@ -777,111 +788,78 @@ internal static class QpCodec
                         kCheck = k + (n >> 3);
                     }
                 }
-                if (((anyBits >> (k & 63)) & 1) == 0)
+                int sh = k & 63;
+                ulong rem = anyBits >> sh;
+                if ((rem & 1) == 0)
                 {
-                    uint px = Unsafe.Add(ref U, k);
-                    int hs = LiteralOps.Hash(px);
-                    ref uint slot = ref Unsafe.Add(ref ix, hs);
-                    if (slot == px)
+                    int litEnd = rem == 0 ? Math.Min(n, (wi + 1) << 6) : Math.Min(n, k + BitOperations.TrailingZeroCount(rem));
+                    for (; k < litEnd; k++)
                     {
-                        Unsafe.Add(ref dst, o++) = (byte)hs;
+                        uint px = Unsafe.Add(ref U, k);
+                        int hs = LiteralOps.Hash(px);
+                        ref uint slot = ref Unsafe.Add(ref ix, hs);
+                        if (slot == px)
+                        {
+                            Unsafe.Add(ref dst, o++) = (byte)hs;
+                            prev = px;
+                            continue;
+                        }
+                        slot = px;
+                        uint b = TB.Med ? Unsafe.Add(ref P, k) : prev;
+                        if (((px ^ b) >> 24) == 0)
+                        {
+                            // H-002: use the emitted code length for the L2 decision instead of recomputing color deltas.
+                            // The validated MaxEncodedSize buffer permits up to four speculative bytes; only o bytes are published.
+                            nint next = Colour(ref dst, o, px, b);
+                            if (next - o > 2)
+                            {
+                                int sl = L2Slot(px);
+                                ref uint l2 = ref Unsafe.Add(ref L2, sl);
+                                if (l2 == px)
+                                {
+                                    Unsafe.Add(ref dst, o) = (byte)(QpLayout.L2Start + (sl >> 8));
+                                    Unsafe.Add(ref dst, o + 1) = (byte)sl;
+                                    o += 2;
+                                }
+                                else { o = next; l2 = px; }
+                            }
+                            else o = next;
+                        }
+                        else
+                        {
+                            o = EmitAlphaLiteral(ref dst, o, ref U, ref L2, k, w, px, b);
+                        }
                         prev = px;
-                        k++;
-                        continue;
                     }
-                    slot = px;
-                    uint b = TB.Med ? Unsafe.Add(ref P, k) : prev;
-                    if (((px ^ b) >> 24) == 0)
-                    {
-                        // H-002: use the emitted code length for the L2 decision instead of recomputing color deltas.
-                        // The validated MaxEncodedSize buffer permits up to four speculative bytes; only o bytes are published.
-                        nint next = Colour(ref dst, o, px, b);
-                        if (next - o > 2)
-                        {
-                            int sl = L2Slot(px);
-                            ref uint l2 = ref Unsafe.Add(ref L2, sl);
-                            if (l2 == px)
-                            {
-                                Unsafe.Add(ref dst, o) = (byte)(QpLayout.L2Start + (sl >> 8));
-                                Unsafe.Add(ref dst, o + 1) = (byte)sl;
-                                o += 2;
-                            }
-                            else { o = next; l2 = px; }
-                        }
-                        else o = next;
-                    }
-                    else
-                    {
-                        uint a = px >> 24;
-                        bool done = false;
-                        int acode, extra = 0, cost = 5;
-                        if (a == 0) acode = 0;
-                        else if (a == 255) acode = 1;
-                        else if (k >= w && (Unsafe.Add(ref U, k - w) >> 24) == a) acode = 2;
-                        else { acode = 3; extra = 1; }
-                        uint b2 = (b & 0x00FFFFFFu) | a << 24;
-                        int c2 = 1 + extra + ColourCost(px, b2);
-                        if (c2 < 5) cost = c2; else acode = -1;
-                        if (cost > 2)
-                        {
-                            int sl = L2Slot(px);
-                            ref uint l2 = ref Unsafe.Add(ref L2, sl);
-                            if (l2 == px)
-                            {
-                                Unsafe.Add(ref dst, o) = (byte)(QpLayout.L2Start + (sl >> 8));
-                                Unsafe.Add(ref dst, o + 1) = (byte)sl;
-                                o += 2;
-                                done = true;
-                            }
-                            else l2 = px; // cost >= 3: the literal below enters the L2
-                        }
-                        if (!done && acode >= 0)
-                        {
-                            Unsafe.Add(ref dst, o++) = (byte)(QpLayout.AlphaStart + acode);
-                            if (extra == 1) Unsafe.Add(ref dst, o++) = (byte)a;
-                            o = Colour(ref dst, o, px, b2);
-                            done = true;
-                        }
-                        if (!done)
-                        {
-                            Unsafe.Add(ref dst, o) = 0xFF;
-                            Unsafe.WriteUnaligned(ref Unsafe.Add(ref dst, o + 1), px);
-                            o += 5;
-                        }
-                    }
-                    prev = px;
-                    k++;
                     continue;
                 }
-                var order = pc.Order;
-                int sh = k & 63;
-                ref ulong Mk = ref Unsafe.Add(ref M, (k >> 6) * mw);
+                ref ulong Mk = ref Unsafe.Add(ref M, wi * mw);
                 int bestKey = 0;
-                for (int oi = 0; oi < order.Length; oi++)
+                for (int oi = 0; oi < ordLen; oi++)
                 {
-                    int Lw = BitOperations.TrailingZeroCount(~(Unsafe.Add(ref Mk, order[oi]) >> sh));
+                    int Lw = BitOperations.TrailingZeroCount(~(Unsafe.Add(ref Mk, Unsafe.Add(ref ordRef, oi)) >> sh));
                     bestKey = Math.Max(bestKey, Lw << 4 | (15 - oi));
                 }
                 int bestL = bestKey >> 4, bestC;
-                if (bestL < 64 - sh) bestC = order[15 - (bestKey & 15)];
+                if (bestL < 64 - sh) bestC = Unsafe.Add(ref ordRef, 15 - (bestKey & 15));
                 else
                 {
                     bestL = 0; bestC = 0;
-                    for (int oi = 0; oi < order.Length; oi++)
+                    for (int oi = 0; oi < ordLen; oi++)
                     {
-                        int cls = order[oi];
+                        int cls = Unsafe.Add(ref ordRef, oi);
                         int t = k + bestL; // a class can only beat bestL if its bit at k + bestL is set
                         if (t >= n || ((Unsafe.Add(ref M, (t >> 6) * mw + cls) >> (t & 63)) & 1) == 0) continue;
-                        int L = RunLen(ref Mk, cls, sh, pc.Cmax[cls], mw);
+                        int L = RunLen(ref Mk, cls, sh, Unsafe.Add(ref cmaxRef, cls), mw);
                         if (L > bestL) { bestL = L; bestC = cls; }
                     }
                 }
-                bestL = Math.Min(bestL, pc.Cmax[bestC]);
-                int sc = pc.Cshort[bestC];
-                if (bestL <= sc) Unsafe.Add(ref dst, o++) = (byte)(pc.Cstart[bestC] + bestL - 1);
+                bestL = Math.Min(bestL, Unsafe.Add(ref cmaxRef, bestC));
+                int sc = Unsafe.Add(ref cshortRef, bestC);
+                if (bestL <= sc) Unsafe.Add(ref dst, o++) = (byte)(Unsafe.Add(ref cstartRef, bestC) + bestL - 1);
                 else
                 {
-                    Unsafe.Add(ref dst, o++) = (byte)pc.Clong[bestC];
+                    Unsafe.Add(ref dst, o++) = (byte)Unsafe.Add(ref clongRef, bestC);
                     int v = bestL - sc - 1;
                     while (v >= 0x80) { Unsafe.Add(ref dst, o++) = (byte)(v | 0x80); v >>= 7; }
                     Unsafe.Add(ref dst, o++) = (byte)v;
@@ -889,6 +867,48 @@ internal static class QpCodec
                 k += bestL;
                 prev = Unsafe.Add(ref U, k - 1);
                 Unsafe.Add(ref ix, LiteralOps.Hash(prev)) = prev;
+            }
+            return o;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static nint EmitAlphaLiteral(ref byte dst, nint o, ref uint U, ref uint L2, int k, int w, uint px, uint b)
+        {
+            uint a = px >> 24;
+            bool done = false;
+            int acode, extra = 0, cost = 5;
+            if (a == 0) acode = 0;
+            else if (a == 255) acode = 1;
+            else if (k >= w && (Unsafe.Add(ref U, k - w) >> 24) == a) acode = 2;
+            else { acode = 3; extra = 1; }
+            uint b2 = (b & 0x00FFFFFFu) | a << 24;
+            int c2 = 1 + extra + ColourCost(px, b2);
+            if (c2 < 5) cost = c2; else acode = -1;
+            if (cost > 2)
+            {
+                int sl = L2Slot(px);
+                ref uint l2 = ref Unsafe.Add(ref L2, sl);
+                if (l2 == px)
+                {
+                    Unsafe.Add(ref dst, o) = (byte)(QpLayout.L2Start + (sl >> 8));
+                    Unsafe.Add(ref dst, o + 1) = (byte)sl;
+                    o += 2;
+                    done = true;
+                }
+                else l2 = px;
+            }
+            if (!done && acode >= 0)
+            {
+                Unsafe.Add(ref dst, o++) = (byte)(QpLayout.AlphaStart + acode);
+                if (extra == 1) Unsafe.Add(ref dst, o++) = (byte)a;
+                o = Colour(ref dst, o, px, b2);
+                done = true;
+            }
+            if (!done)
+            {
+                Unsafe.Add(ref dst, o) = 0xFF;
+                Unsafe.WriteUnaligned(ref Unsafe.Add(ref dst, o + 1), px);
+                o += 5;
             }
             return o;
         }
@@ -951,7 +971,7 @@ internal static class QpCodec
             return 4;
         }
 
-        private static void BuildMasks(Span<uint> u, Span<uint> pred, Span<ulong> masks, int words, int mw, int n, int w, Span<int> dist, bool hasZ, bool simd)
+        private static void BuildMasks(ReadOnlySpan<uint> u, Span<uint> pred, Span<ulong> masks, int words, int mw, int n, int w, Span<int> dist, bool hasZ, bool simd)
         {
             int nc = dist.Length;
             int anyCls = 2 + nc;
@@ -960,6 +980,9 @@ internal static class QpCodec
             int maxD = w + 1;
             for (int j = 0; j < nc; j++) maxD = Math.Max(maxD, dist[j]);
             int headEnd = simd ? Math.Min(n, (maxD + 8 + 63) & ~63) : n;
+            int headWords = (headEnd + 63) >> 6;
+            masks[..(mw * headWords)].Clear();
+            masks.Slice(mw * words, mw * 2).Clear();
             for (int p = 0; p < headEnd; p++)
             {
                 uint px = Unsafe.Add(ref U, p);
@@ -990,7 +1013,8 @@ internal static class QpCodec
                 ulong mW = 0, mZ = 0, mAny = 0;
                 mc.Clear();
                 int cnt = Math.Min(64, n - p0);
-                for (int g = 0; g < cnt; g += 8)
+                int g = 0;
+                for (; g + 8 <= cnt; g += 8)
                 {
                     int p = p0 + g;
                     var cur = Unsafe.ReadUnaligned<Vector256<uint>>(ref Unsafe.As<uint, byte>(ref Unsafe.Add(ref U, p)));
@@ -1024,11 +1048,26 @@ internal static class QpCodec
                     }
                     mAny |= (ulong)anyV.ExtractMostSignificantBits() << g;
                 }
-                if (cnt < 64)
+                for (; g < cnt; g++)
                 {
-                    ulong keep = (1UL << cnt) - 1;
-                    mW &= keep; mZ &= keep; mAny &= keep;
-                    for (int j = 0; j < nc; j++) mc[j] &= keep;
+                    int p = p0 + g;
+                    uint px = Unsafe.Add(ref U, p);
+                    uint prevpx = Unsafe.Add(ref U, p - 1);
+                    ulong bit = 1UL << g;
+                    bool any = false;
+                    if (px == prevpx) { mW |= bit; any = true; }
+                    if (TB.Med)
+                    {
+                        uint pr = Med(prevpx, Unsafe.Add(ref U, p - w), Unsafe.Add(ref U, p - w - 1));
+                        Unsafe.Add(ref P, p) = pr;
+                        if (hasZ && px == pr) { mZ |= bit; any = true; }
+                    }
+                    for (int j = 0; j < nc; j++)
+                    {
+                        int d = dist[j];
+                        if (d > 0 && px == Unsafe.Add(ref U, p - d)) { mc[j] |= bit; any = true; }
+                    }
+                    if (any) mAny |= bit;
                 }
                 ref ulong Mw = ref Unsafe.Add(ref M, wi * mw);
                 Mw = mW;

@@ -267,6 +267,7 @@ internal static unsafe class LiteralStrip
         var five = Vector256.Create(5);
         var one = Vector256.Create(1);
         var h63 = Vector256.Create(63);
+        var laneBits = Vector256.Create(1, 2, 4, 8, 16, 32, 64, 128);
         var acc = Vector256<int>.Zero;
         long runLen = st.RunLen, cost = 0;
         for (; p <= vend; p += 8)
@@ -282,22 +283,25 @@ internal static unsafe class LiteralStrip
             if (ch == 4) c = Vector256.ConditionalSelect(Vector256.Equals(d.AsUInt32() & alphaMask, Vector256<uint>.Zero).AsInt32(), c, five);
             c = Vector256.AndNot(c, eq.AsInt32()); // run lanes cost nothing here
             var hsh = Avx2.MultiplyAddAdjacent(Avx2.MultiplyAddAdjacent(cur.AsByte(), weights), ones16) & h63;
-            var old = Avx2.GatherVector256((int*)ix, hsh, 4).AsUInt32();
-            for (int k = 7; k >= 1; k--)
-            {
-                var sameSlot = Vector256.Equals(hsh, Avx2.PermuteVar8x32(hsh, ShiftIdx[k]) | ShiftInvalid[k]).AsUInt32();
-                old = Vector256.ConditionalSelect(sameSlot, Avx2.PermuteVar8x32(cur.AsInt32(), ShiftIdx[k]).AsUInt32(), old);
-            }
-            var hit = Vector256.Equals(old, cur).AsInt32();
-            acc += Vector256.ConditionalSelect(hit, Vector256.Min(c, one), c);
             var e16 = Avx2.PackUnsignedSaturate(hsh, hsh).AsUInt64();
             ulong eLo = e16.GetElement(0), eHi = e16.GetElement(2);
             var cu = cur.AsUInt64();
             ulong q0 = cu.GetElement(0), q1 = cu.GetElement(1), q2 = cu.GetElement(2), q3 = cu.GetElement(3);
-            ix[eLo & 63] = (uint)q0; ix[(eLo >> 16) & 63] = (uint)(q0 >> 32);
-            ix[(eLo >> 32) & 63] = (uint)q1; ix[eLo >> 48] = (uint)(q1 >> 32);
-            ix[eHi & 63] = (uint)q2; ix[(eHi >> 16) & 63] = (uint)(q2 >> 32);
-            ix[(eHi >> 32) & 63] = (uint)q3; ix[eHi >> 48] = (uint)(q3 >> 32);
+            uint hitMask = 0;
+            nuint h0 = (nuint)(eLo & 63); uint v0 = (uint)q0; if (ix[h0] == v0) hitMask |= 1; else ix[h0] = v0;
+            nuint h1 = (nuint)((eLo >> 16) & 63); uint v1 = (uint)(q0 >> 32); if (ix[h1] == v1) hitMask |= 2; else ix[h1] = v1;
+            nuint h2 = (nuint)((eLo >> 32) & 63); uint v2 = (uint)q1; if (ix[h2] == v2) hitMask |= 4; else ix[h2] = v2;
+            nuint h3 = (nuint)(eLo >> 48); uint v3 = (uint)(q1 >> 32); if (ix[h3] == v3) hitMask |= 8; else ix[h3] = v3;
+            nuint h4 = (nuint)(eHi & 63); uint v4 = (uint)q2; if (ix[h4] == v4) hitMask |= 16; else ix[h4] = v4;
+            nuint h5 = (nuint)((eHi >> 16) & 63); uint v5 = (uint)(q2 >> 32); if (ix[h5] == v5) hitMask |= 32; else ix[h5] = v5;
+            nuint h6 = (nuint)((eHi >> 32) & 63); uint v6 = (uint)q3; if (ix[h6] == v6) hitMask |= 64; else ix[h6] = v6;
+            nuint h7 = (nuint)(eHi >> 48); uint v7 = (uint)(q3 >> 32); if (ix[h7] == v7) hitMask |= 128; else ix[h7] = v7;
+            if (hitMask == 0) acc += c;
+            else
+            {
+                var hit = Vector256.Equals(Vector256.Create((int)hitMask) & laneBits, laneBits);
+                acc += Vector256.ConditionalSelect(hit, Vector256.Min(c, one), c);
+            }
             uint eqm = eq.ExtractMostSignificantBits();
             uint ne = ~eqm & 0xFFu;
             if (ne == 0) { runLen += 8; continue; }

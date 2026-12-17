@@ -7,6 +7,14 @@ from collections import defaultdict
 from pathlib import Path
 
 
+CODECS = {
+    "FIC Fast", "FIC Default", "ImageSharp PNG", "SkiaSharp PNG",
+    "ImageSharp WebP lossless", "SkiaSharp WebP lossless",
+    "ImageSharp JPEG q90", "SkiaSharp JPEG q90",
+    "ImageSharp WebP q90", "SkiaSharp WebP q90",
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("run_directory", type=Path)
@@ -36,13 +44,18 @@ def main() -> None:
     for row in rows:
         by_folder[row["folder"]].append(row)
     expected_count = int(metadata["count-per-folder"])
-    if len(by_folder) != 5 or any(len(group) != 6 for group in by_folder.values()):
-        raise ValueError("Expected five folders and six codecs per folder")
+    if len(by_folder) != 5 or any(
+        len(group) != len(CODECS) or {row["codec"] for row in group} != CODECS
+        for group in by_folder.values()
+    ):
+        raise ValueError("Expected five folders and all ten codecs exactly once per folder")
     for folder, group in by_folder.items():
         if any(row["images"] != expected_count for row in group):
             raise ValueError(f"Incomplete sample: {folder}")
         if len({row["source_bytes"] for row in group}) != 1:
             raise ValueError(f"Codecs did not use the same source images: {folder}")
+        if len({row["megapixels"] for row in group}) != 1:
+            raise ValueError(f"Codecs did not use the same pixel count: {folder}")
 
     data = {
         "sample_per_folder": expected_count,

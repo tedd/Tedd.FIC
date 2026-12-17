@@ -30,7 +30,7 @@
       <div class="hero-inner">
         <p class="eyebrow"><span></span> .NET 10/11 · TypeScript/JavaScript · C · x86/x64 assembly</p>
         <h1>A new image format<br>for <em>smaller, faster</em> files.</h1>
-        <p class="lede">Tedd.FIC is a lossless image format with .NET 10 and 11, TypeScript/JavaScript, C, and x86/x64 assembly implementations. Across 5,000 selected images, the .NET FIC Fast encoder produced <strong>24.6% fewer bytes</strong> than SkiaSharp PNG and used <strong>53× less summed encode time</strong> under the measured eight-worker workload. Optional Deflate, GZip, Zstandard, and Brotli compression can reduce FIC files further.</p>
+        <p class="lede">Tedd.FIC is a lossless image format with .NET 10 and 11, TypeScript/JavaScript, C, and x86/x64 assembly implementations. Across 5,000 selected images, the .NET FIC Fast encoder produced <strong>24.6% fewer bytes</strong> than SkiaSharp PNG and used <strong>57× less summed encode time</strong> under the measured eight-worker workload. Optional Deflate, GZip, Zstandard, and Brotli compression can reduce FIC files further.</p>
         <div class="hero-actions">
           <a class="button primary" href="https://www.nuget.org/packages/Tedd.FIC">Get the NuGet package ↗</a>
           <a class="button secondary" href="#convert">Try the converter</a>
@@ -47,20 +47,20 @@
         <div class="panel-top"><span>REAL IMAGE CORPUS</span><span>5,000 images</span></div>
         <p class="panel-intro">FIC Fast compared with SkiaSharp PNG on 11.88 gigapixels</p>
         <div class="metric"><span>LOSSLESS OUTPUT SIZE</span><strong>10.61 GB <small>vs 14.07 GB</small></strong><div class="bar-track"><i class="fic-bar"></i></div><p>24.6% fewer bytes</p></div>
-        <div class="metric"><span>SUMMED ENCODE TIME</span><strong>62.1 s <small>vs 3,312.8 s</small></strong><div class="bar-track"><i class="time-bar"></i></div><p>53× less time</p></div>
+        <div class="metric"><span>SUMMED ENCODE TIME</span><strong>54.8 s <small>vs 3,115.1 s</small></strong><div class="bar-track"><i class="time-bar"></i></div><p>57× less time</p></div>
         <p class="panel-foot">Eight concurrent images · source decoding excluded</p>
       </div>
     </section>
 
     <section class="section corpus" id="corpus">
-      <div class="section-heading"><p class="eyebrow">REAL IMAGE CORPUS</p><h2>Size and speed across 5,000 images</h2><p>We randomly selected 1,000 images from each of five folders, then ran every codec on the same original-resolution pixels. The size chart compares lossless output; the speed charts also show JPEG at quality 90. Select a folder to inspect its results.</p></div>
+      <div class="section-heading"><p class="eyebrow">REAL IMAGE CORPUS</p><h2>Size and speed across 5,000 images</h2><p>We randomly selected 1,000 images from each of five folders, then ran every codec on the same original-resolution pixels. The size chart compares lossless FIC, PNG, and WebP output; the speed charts also show JPEG and WebP at quality 90. Select a folder to inspect its results.</p></div>
       <div class="chart-controls"><label for="corpus-folder">Image set</label><select id="corpus-folder" aria-label="Image set"><option value="all">All five folders</option></select><span id="corpus-summary" aria-live="polite">Loading benchmark data…</span></div>
       <div class="chart-grid">
         <section class="chart-card"><h3>Encoded size</h3><p>Aggregate output size · lower is better</p><div data-chart="size" class="chart-rows"></div></section>
-        <section class="chart-card"><h3>Encode speed</h3><p>Megapixels per second · higher is better · JPEG q90 is lossy</p><div data-chart="encode" class="chart-rows"></div></section>
-        <section class="chart-card"><h3>Decode speed</h3><p>Megapixels per second · higher is better · JPEG q90 is lossy</p><div data-chart="decode" class="chart-rows"></div></section>
+        <section class="chart-card"><h3>Encode speed</h3><p>Megapixels per second · higher is better · JPEG and WebP q90 are lossy</p><div data-chart="encode" class="chart-rows"></div></section>
+        <section class="chart-card"><h3>Decode speed</h3><p>Megapixels per second · higher is better · JPEG and WebP q90 are lossy</p><div data-chart="decode" class="chart-rows"></div></section>
       </div>
-      <p class="caption">Seed 20260926; 1,000 images per folder. AMD Ryzen 9 5950X, Windows, .NET 11 preview, eight independent image workers. These historical FIC measurements used uncompressed outer payloads. Times are summed per-image codec times, not wall-clock duration. Original JPEG files were decoded outside the timings; source metadata was omitted from all output formats. PNG and FIC were verified pixel for pixel. JPEG q90 is lossy; its speed is shown for context, while the size graph compares lossless formats only. <a href="https://github.com/tedd/Tedd.FIC#benchmarks">Full benchmark table and method →</a></p>
+      <p class="caption">Measured 2026-10-08; seed 20260926; 1,000 images per folder. AMD Ryzen 9 5950X, Windows, .NET 11 preview, eight independent image workers. FIC used uncompressed outer payloads. Times are summed per-image codec times, not wall-clock duration. Original JPEG files were decoded outside the timings; source metadata was omitted from all output formats. FIC, PNG, and lossless WebP were verified pixel for pixel. WebP uses explicit lossless or lossy mode with encoder quality 90; ImageSharp uses method 4. JPEG and WebP q90 are lossy; their speed is shown for context, while the size graph compares lossless formats only. <a href="https://github.com/tedd/Tedd.FIC#benchmarks">Full benchmark table and method →</a></p>
     </section>
 
     <section class="section benchmark" id="outer-compression">
@@ -89,25 +89,31 @@
     </section>
 
     <section class="section benchmark" id="benchmark">
-      <div class="section-heading"><p class="eyebrow">SYNTHETIC REFERENCE</p><h2>Controlled examples</h2><p>Lossless codecs were checked for exact pixel round trips. JPEG is shown for speed context; it is lossy at quality 90, so its file size is not an equivalent-quality comparison.</p></div>
+      <div class="section-heading"><p class="eyebrow">SYNTHETIC REFERENCE</p><h2>Controlled examples</h2><p>Lossless codecs were checked for exact pixel round trips. Lossless WebP is included alongside FIC and PNG. JPEG and WebP at quality 90 are lossy; their results appear in the full benchmark table.</p></div>
       <div class="table-wrap"><table>
         <thead><tr><th>Image</th><th>Codec</th><th>Bytes</th><th>Encode</th><th>Decode</th></tr></thead>
         <tbody>
-          <tr class="highlight"><td>Gradient</td><td>FIC Fast</td><td>292,045</td><td>1.92 ms</td><td>0.68 ms</td></tr>
-          <tr class="highlight"><td>Gradient</td><td>FIC Default</td><td>235,802</td><td>1.15 ms</td><td>1.05 ms</td></tr>
-          <tr><td>Gradient</td><td>ImageSharp PNG</td><td>391,293</td><td>112.32 ms</td><td>5.76 ms</td></tr>
-          <tr><td>Gradient</td><td>SkiaSharp PNG</td><td>353,053</td><td>88.31 ms</td><td>6.40 ms</td></tr>
-          <tr class="highlight"><td>Graphics</td><td>FIC Fast</td><td>1,977</td><td>1.42 ms</td><td>0.08 ms</td></tr>
-          <tr class="highlight"><td>Graphics</td><td>FIC Default</td><td>1,633</td><td>2.74 ms</td><td>0.08 ms</td></tr>
-          <tr><td>Graphics</td><td>ImageSharp PNG</td><td>2,368</td><td>7.55 ms</td><td>1.26 ms</td></tr>
-          <tr><td>Graphics</td><td>SkiaSharp PNG</td><td>2,426</td><td>15.74 ms</td><td>2.57 ms</td></tr>
-          <tr class="highlight"><td>Noise</td><td>FIC Fast</td><td>835,271</td><td>1.90 ms</td><td>0.66 ms</td></tr>
-          <tr class="highlight"><td>Noise</td><td>FIC Default</td><td>934,915</td><td>7.54 ms</td><td>2.30 ms</td></tr>
-          <tr><td>Noise</td><td>ImageSharp PNG</td><td>900,102</td><td>64.60 ms</td><td>5.59 ms</td></tr>
-          <tr><td>Noise</td><td>SkiaSharp PNG</td><td>918,060</td><td>50.23 ms</td><td>8.07 ms</td></tr>
+          <tr class="highlight"><td>Gradient</td><td>FIC Fast</td><td>292,045</td><td>1.53 ms</td><td>0.85 ms</td></tr>
+          <tr class="highlight"><td>Gradient</td><td>FIC Default</td><td>235,802</td><td>1.13 ms</td><td>1.19 ms</td></tr>
+          <tr><td>Gradient</td><td>ImageSharp PNG</td><td>391,293</td><td>104.19 ms</td><td>5.17 ms</td></tr>
+          <tr><td>Gradient</td><td>SkiaSharp PNG</td><td>353,053</td><td>80.32 ms</td><td>3.39 ms</td></tr>
+          <tr><td>Gradient</td><td>ImageSharp WebP lossless</td><td>218,720</td><td>263.24 ms</td><td>5.46 ms</td></tr>
+          <tr><td>Gradient</td><td>SkiaSharp WebP lossless</td><td>271,150</td><td>54.55 ms</td><td>5.04 ms</td></tr>
+          <tr class="highlight"><td>Graphics</td><td>FIC Fast</td><td>1,977</td><td>1.45 ms</td><td>0.18 ms</td></tr>
+          <tr class="highlight"><td>Graphics</td><td>FIC Default</td><td>1,633</td><td>0.39 ms</td><td>0.18 ms</td></tr>
+          <tr><td>Graphics</td><td>ImageSharp PNG</td><td>2,368</td><td>5.88 ms</td><td>1.18 ms</td></tr>
+          <tr><td>Graphics</td><td>SkiaSharp PNG</td><td>2,426</td><td>11.10 ms</td><td>0.39 ms</td></tr>
+          <tr><td>Graphics</td><td>ImageSharp WebP lossless</td><td>220</td><td>24.61 ms</td><td>1.09 ms</td></tr>
+          <tr><td>Graphics</td><td>SkiaSharp WebP lossless</td><td>298</td><td>3.01 ms</td><td>0.39 ms</td></tr>
+          <tr class="highlight"><td>Noise</td><td>FIC Fast</td><td>835,271</td><td>2.06 ms</td><td>0.80 ms</td></tr>
+          <tr class="highlight"><td>Noise</td><td>FIC Default</td><td>934,915</td><td>4.43 ms</td><td>1.30 ms</td></tr>
+          <tr><td>Noise</td><td>ImageSharp PNG</td><td>900,102</td><td>57.04 ms</td><td>5.15 ms</td></tr>
+          <tr><td>Noise</td><td>SkiaSharp PNG</td><td>918,060</td><td>38.87 ms</td><td>4.99 ms</td></tr>
+          <tr><td>Noise</td><td>ImageSharp WebP lossless</td><td>786,512</td><td>144.70 ms</td><td>7.86 ms</td></tr>
+          <tr><td>Noise</td><td>SkiaSharp WebP lossless</td><td>786,684</td><td>13.85 ms</td><td>5.79 ms</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">Synthetic 512×512 RGBA images on AMD Ryzen 9 5950X, Windows 10.0.26200, .NET 11 RC1. FIC used no outer compression. Each cell is the median of three launches, each with 100 warmups and seven timed repetitions per operation. ImageSharp 3.1.12 and SkiaSharp 4.151.2. <a href="https://github.com/tedd/Tedd.FIC#benchmarks">Full results, including JPEG, and reproduction steps →</a></p>
+      <p class="caption">Synthetic 512×512 RGBA images on AMD Ryzen 9 5950X, Windows 10.0.26200, .NET 11.0.1. FIC used no outer compression. Each cell is the median of three launches, each with 100 warmups and seven timed repetitions per operation. ImageSharp 3.1.12 and SkiaSharp 4.151.2. <a href="https://github.com/tedd/Tedd.FIC#benchmarks">Full results, including JPEG and lossy WebP, and reproduction steps →</a></p>
     </section>
 
     <section class="section use" id="use">

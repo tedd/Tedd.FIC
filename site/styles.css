@@ -45,7 +45,7 @@ h1 em{font-style:normal;color:var(--aqua)}
 .metric small{font:400 .78rem var(--body);color:#a9c5c0}
 .bar-track{height:8px;overflow:hidden;border-radius:10px;background:#ffffff30}
 .bar-track i{display:block;height:100%;border-radius:10px;background:#64d0b7}
-.fic-bar{width:75%}.time-bar{width:2%}
+.fic-bar{width:75.4%}.time-bar{width:1.8%}
 .metric p{margin:.45rem 0 0;color:#9de2d1;font-size:.78rem}
 .panel-foot{margin:1rem 0 0;color:#97b8b3;font-size:.73rem}
 .section{padding:clamp(4rem,7vw,6.5rem) clamp(1.25rem,6vw,7rem);scroll-margin-top:72px}
@@ -69,6 +69,8 @@ h2{font:700 clamp(2rem,3.5vw,3rem)/1.15 var(--display);letter-spacing:-.04em}
 .chart-bar{display:block;height:100%;border-radius:6px}
 .chart-bar.fic-fast{background:#087f78}.chart-bar.fic-default{background:#57b39d}.chart-bar.imagesharp{background:#de9364}.chart-bar.skia{background:#8a9ca0}
 .chart-bar.imagesharp-jpeg{background:#d2b26b}.chart-bar.skia-jpeg{background:#9b8bc2}
+.chart-bar.imagesharp-webp{background:#477ca8}.chart-bar.skia-webp{background:#6e91be}
+.chart-bar.imagesharp-webp-lossy{background:#a4768d}.chart-bar.skia-webp-lossy{background:#b39a76}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #183b3d0c}
 table{width:100%;border-collapse:collapse;min-width:640px;font-size:.88rem}
 th{text-align:left;padding:.95rem 1.1rem;background:var(--night);color:#dcefe9;font:600 .75rem var(--display);letter-spacing:.04em}

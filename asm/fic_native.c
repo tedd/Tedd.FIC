@@ -55,8 +55,16 @@ static uint8_t *putvar(uint8_t *p, uint64_t v) {
     return p;
 }
 static unsigned bitread(bits *b, unsigned n) {
-    unsigned v=0;
+    if (n==0) return 0;
     if (n>24 || b->used>b->size || n>b->size-b->used) { b->error=1; return 0; }
+    size_t bo=(size_t)(b->used>>3);
+    unsigned sh=(unsigned)(b->used&7);
+    if (bo+4<=(size_t)(b->size>>3)) {
+        uint32_t w=u32(b->p+bo);
+        b->used+=n;
+        return (w>>sh)&((1u<<n)-1u);
+    }
+    unsigned v=0;
     for (unsigned i=0;i<n;i++,b->used++) v|=((b->p[b->used>>3]>>(b->used&7))&1u)<<i;
     return v;
 }
@@ -70,12 +78,23 @@ static int bitsdone(bits *b) {
     while (b->used<b->size) if (bitread(b,1)) return 0;
     return !b->error;
 }
-static uint32_t crc32c(uint32_t seed, const uint8_t *p, size_t n) {
-    uint32_t c=~seed;
-    for (size_t i=0;i<n;i++) {
-        c^=p[i];
+static void crc32c_init(uint32_t *tab) {
+    for (unsigned i=0;i<256;i++) {
+        uint32_t c=i;
         for (unsigned k=0;k<8;k++) c=(c>>1)^((c&1)?0x82f63b78u:0);
+        tab[i]=c;
     }
+}
+static uint32_t crc32c_tab(const uint32_t *tab, uint32_t seed, const uint8_t *p, size_t n) {
+    uint32_t c=~seed;
+    size_t i=0;
+    for (;i+4<=n;i+=4) {
+        c=tab[(c^p[i])&255u]^(c>>8);
+        c=tab[(c^p[i+1])&255u]^(c>>8);
+        c=tab[(c^p[i+2])&255u]^(c>>8);
+        c=tab[(c^p[i+3])&255u]^(c>>8);
+    }
+    for (;i<n;i++) c=tab[(c^p[i])&255u]^(c>>8);
     return ~c;
 }
 static unsigned hash(uint32_t v) {
@@ -214,21 +233,23 @@ static int palette(reader *r, uint32_t *out, size_t n, unsigned w,
     return !r->error && r->p==r->end;
 }
 
-static void colour(const uint16_t *planes, unsigned w, unsigned count,
-    unsigned stride, uint32_t *out) {
+static void colour8(const uint8_t *planes, unsigned w, unsigned count,
+    size_t stride, uint32_t *out, unsigned bias) {
+    const uint8_t *p0=planes, *p1=planes+stride, *p2=planes+2*stride;
+    const uint8_t *p3=count==4?planes+3*stride:0;
     for (unsigned x=0;x<w;x++) {
-        unsigned g=planes[x], r=(planes[stride+x]+g)&255;
-        unsigned b=(planes[2*stride+x]+((r+g)>>1))&255;
-        unsigned a=count==4?planes[3*stride+x]:255;
+        unsigned g=p0[x], r=(p1[x]+g+bias)&255;
+        unsigned b=(p2[x]+((r+g)>>1)+bias)&255;
+        unsigned a=p3?p3[x]:255;
         out[x]=r|(g<<8)|(b<<16)|(a<<24);
     }
 }
 static int nfor(const uint8_t *data, size_t len, unsigned w, unsigned rows,
     unsigned count, uint32_t *out) {
     size_t cells=(size_t)4*w;
-    uint16_t *cur=(uint16_t*)calloc(cells*3,sizeof(uint16_t));
+    uint8_t *cur=(uint8_t*)calloc(cells*3,1);
     if (!cur) return 0;
-    uint16_t *prev=cur+cells, *z=prev+cells;
+    uint8_t *prev=cur+cells, *z=prev+cells;
     bits b={data,0,(uint64_t)len*8,0};
     unsigned full=w/8, tail=w%8;
     for (unsigned y=0;y<rows && !b.error;y++) {
@@ -239,28 +260,45 @@ static int nfor(const uint8_t *data, size_t len, unsigned w, unsigned rows,
                 unsigned count0=n0==9?1:bitread(&b,4)+2;
                 if (g+count0>full) { b.error=1; break; }
                 for (unsigned p=0;p<count;p++)
-                    memset(z+(size_t)p*w+(size_t)g*8,0,(size_t)count0*8*sizeof(uint16_t));
+                    memset(z+(size_t)p*w+(size_t)g*8,0,(size_t)count0*8);
                 g+=count0; continue;
             }
             if (n0>8) { b.error=1; break; }
             for (unsigned p=0;p<count;p++) {
+                uint8_t *zp=z+(size_t)p*w+(size_t)g*8;
                 unsigned wd=p?bitread(&b,4):n0;
                 if (wd>8) { b.error=1; break; }
-                for (unsigned i=0;i<8;i++) z[(size_t)p*w+(size_t)g*8+i]=(uint16_t)bitread(&b,wd);
+                if (wd==0) memset(zp,0,8);
+                else for (unsigned i=0;i<8;i++) zp[i]=(uint8_t)bitread(&b,wd);
             }
             g++;
         }
         if (tail) for (unsigned p=0;p<count && !b.error;p++) {
             unsigned wd=bitread(&b,4);
             if (wd>8) { b.error=1; break; }
-            for (unsigned i=0;i<tail;i++) z[(size_t)p*w+(size_t)full*8+i]=(uint16_t)bitread(&b,wd);
+            for (unsigned i=0;i<tail;i++) z[(size_t)p*w+(size_t)full*8+i]=(uint8_t)bitread(&b,wd);
         }
-        for (unsigned p=0;p<count;p++) for (unsigned x=0;x<w;x++) {
-            unsigned pred=y?prev[(size_t)p*w+x]:x?cur[(size_t)p*w+x-1]:0;
-            cur[(size_t)p*w+x]=(uint16_t)((pred+unzz(z[(size_t)p*w+x]))&255);
+        if (y==0) {
+            for (unsigned p=0;p<count;p++) {
+                uint8_t *cp=cur+(size_t)p*w;
+                const uint8_t *zp=z+(size_t)p*w;
+                unsigned acc=0;
+                for (unsigned x=0;x<w;x++) {
+                    acc=(acc+(unsigned)unzz(zp[x]))&255u;
+                    cp[x]=(uint8_t)acc;
+                }
+            }
+        } else {
+            for (unsigned p=0;p<count;p++) {
+                uint8_t *cp=cur+(size_t)p*w;
+                const uint8_t *pp=prev+(size_t)p*w;
+                const uint8_t *zp=z+(size_t)p*w;
+                for (unsigned x=0;x<w;x++)
+                    cp[x]=(uint8_t)((pp[x]+unzz(zp[x]))&255);
+            }
         }
-        colour(cur,w,count,w,out+(size_t)y*w);
-        uint16_t *tmp=cur; cur=prev; prev=tmp;
+        colour8(cur,w,count,w,out+(size_t)y*w,0);
+        uint8_t *tmp=cur; cur=prev; prev=tmp;
     }
     int ok=bitsdone(&b);
     free(cur<prev?cur:prev);
@@ -270,8 +308,8 @@ static int nfor(const uint8_t *data, size_t len, unsigned w, unsigned rows,
 static int f0c(const uint8_t *data, size_t len, unsigned w, unsigned rows,
     unsigned count, uint32_t *out) {
     size_t per=(size_t)w*rows;
-    if (per>SIZE_MAX/(4*sizeof(uint16_t))) return 0;
-    uint16_t *v=(uint16_t*)calloc(4*per,sizeof(uint16_t));
+    if (per>SIZE_MAX/4) return 0;
+    uint8_t *v=(uint8_t*)calloc(4*per,1);
     if (!v) return 0;
     bits b={data,0,(uint64_t)len*8,0};
     unsigned lb[4]={0}, up1[4]={0};
@@ -289,10 +327,12 @@ static int f0c(const uint8_t *data, size_t len, unsigned w, unsigned rows,
                 int copyup=n0==9 || n0==11;
                 if ((copyup && !by) || (!copyup && !bx && !by)) { b.error=1; break; }
                 for (unsigned p=0;p<count;p++) {
-                    uint16_t *plane=v+(size_t)p*per;
+                    uint8_t *plane=v+(size_t)p*per;
                     unsigned ref=copyup?0:bx?plane[(size_t)y0*w+x0-1]:plane[(size_t)(y0-1)*w+x0];
-                    for (unsigned r=0;r<4;r++) for (unsigned x=x0;x<x0+4*repeat;x++)
-                        plane[(size_t)(y0+r)*w+x]=(uint16_t)(copyup?plane[(size_t)(y0-4+r)*w+x]:ref);
+                    for (unsigned r=0;r<4;r++) {
+                        if (copyup) memcpy(plane+(size_t)(y0+r)*w+x0,plane+(size_t)(y0-4+r)*w+x0,(size_t)4*repeat);
+                        else memset(plane+(size_t)(y0+r)*w+x0,(int)ref,(size_t)4*repeat);
+                    }
                     lb[p]=plane[(size_t)y0*w+x0+4*(repeat-1)];
                     if (!bx) up1[p]=plane[(size_t)y0*w];
                 }
@@ -307,9 +347,9 @@ static int f0c(const uint8_t *data, size_t len, unsigned w, unsigned rows,
                     if (zb>255) { b.error=1; break; }
                     base=(pred+unzz(zb))&255;
                 }
-                uint16_t *plane=v+(size_t)p*per;
+                uint8_t *plane=v+(size_t)p*per;
                 for (unsigned r=0;r<chh;r++) for (unsigned x=0;x<cw;x++)
-                    plane[(size_t)(y0+r)*w+x0+x]=(uint16_t)((base+bitread(&b,wd))&255);
+                    plane[(size_t)(y0+r)*w+x0+x]=(uint8_t)((base+bitread(&b,wd))&255);
                 unsigned newbase=wd<8?base:plane[(size_t)y0*w+x0];
                 lb[p]=newbase;
                 if (!bx) up1[p]=newbase;
@@ -318,11 +358,7 @@ static int f0c(const uint8_t *data, size_t len, unsigned w, unsigned rows,
         }
     }
     if (!b.error) for (unsigned y=0;y<rows;y++) {
-        uint16_t *row=(uint16_t*)malloc((size_t)4*w*sizeof(uint16_t));
-        if (!row) { b.error=1; break; }
-        for (unsigned p=0;p<count;p++) memcpy(row+(size_t)p*w,v+(size_t)p*per+(size_t)y*w,(size_t)w*sizeof(uint16_t));
-        colour(row,w,count,w,out+(size_t)y*w);
-        free(row);
+        colour8(v+(size_t)y*w,w,count,per,out+(size_t)y*w,0);
     }
     int ok=bitsdone(&b);
     free(v);
@@ -350,48 +386,53 @@ static int r0(const uint8_t *data, size_t len, unsigned w, unsigned rows,
     const uint8_t *ex=rd.p, *rp=ex+le, *mp=rp+lr, *qp=mp+lm;
     bits R={rp,0,lr*8,0}, M={mp,0,lm*8,0}, Q={qp,0,(uint64_t)(rd.end-qp)*8,0};
     size_t ei=0, per=(size_t)w*count;
-    uint16_t *buf=(uint16_t*)calloc(per*5,sizeof(uint16_t));
+    uint8_t *buf=(uint8_t*)calloc(per*5,1);
     uint8_t *skip=(uint8_t*)malloc((w+7)/8);
     if (!buf || !skip) { free(buf); free(skip); return 0; }
-    uint16_t *z=buf, *prev=buf+3*per, *cur=buf+4*per;
+    uint8_t *z=buf, *prev=buf+3*per, *cur=buf+4*per;
     for (unsigned y=0;y<rows && !Q.error;y++) {
         for (unsigned p=0;p<count && !Q.error;p++) {
-            uint16_t *zc=z+((size_t)(y%3)*count+p)*w;
-            uint16_t *zn=y?z+((size_t)((y-1)%3)*count+p)*w:0;
-            uint16_t *znn=y>=2?z+((size_t)((y-2)%3)*count+p)*w:zn;
+            uint8_t *zc=z+((size_t)(y%3)*count+p)*w;
+            const uint8_t *zn=y?z+((size_t)((y-1)%3)*count+p)*w:0;
+            const uint8_t *znn=y>=2?z+((size_t)((y-2)%3)*count+p)*w:zn;
+            unsigned t0=thresholds[p][0], t1=thresholds[p][1], t2=thresholds[p][2],
+                     t3=thresholds[p][3], t4=thresholds[p][4];
+            uint8_t *cp=cur+(size_t)p*w;
+            const uint8_t *pp=prev+(size_t)p*w;
             int masked=masks && bitread(&M,1);
-            memset(skip,0,(w+7)/8);
             if (masked) for (unsigned g=0;g<(w+7)/8;g++) skip[g]=(uint8_t)bitread(&M,1);
             for (unsigned x=0;x<w && !Q.error;x++) {
-                unsigned k=0;
+                if (masked && skip[x>>3]) { zc[x]=0; continue; }
+                unsigned k;
                 if (!y) k=plain?kplain[p]:0;
                 else {
                     unsigned xm=x?x-1:0, xp=x+1<w?x+1:w-1;
-                    unsigned act=2*zn[x]+zn[xm]+zn[xp]+znn[x];
-                    if (act>255) act=255;
-                    for (unsigned t=0;t<5;t++) if (act>=thresholds[p][t]) k++;
+                    unsigned act=2u*zn[x]+zn[xm]+zn[xp]+znn[x];
+                    k=(unsigned)(act>=t0)+(unsigned)(act>=t1)+(unsigned)(act>=t2)+
+                      (unsigned)(act>=t3)+(unsigned)(act>=t4);
                 }
-                if (skip[x>>3]) { zc[x]=0; continue; }
                 unsigned q=0;
-                while (!bitread(&Q,1) && !Q.error) if (++q>16) { Q.error=1; break; }
+                while (1) {
+                    if (Q.used>=Q.size) { Q.error=1; break; }
+                    if ((Q.p[Q.used>>3]>>(Q.used&7))&1u) { Q.used++; break; }
+                    Q.used++;
+                    if (++q>16) { Q.error=1; break; }
+                }
+                if (Q.error) break;
                 if (q==16) { if (ei>=le) { Q.error=1; break; } q=ex[ei++]; if (q<16) { Q.error=1; break; } }
-                unsigned zz=q*(1u<<k)+bitread(&R,k);
+                unsigned zz=(q<<k)+bitread(&R,k);
                 if (zz>255) { Q.error=1; break; }
-                zc[x]=(uint16_t)zz;
+                zc[x]=(uint8_t)zz;
             }
-            for (unsigned x=0;x<w;x++) {
-                unsigned N=prev[(size_t)p*w+x], W=x?cur[(size_t)p*w+x-1]:N;
-                unsigned NW=x?prev[(size_t)p*w+x-1]:N;
-                cur[(size_t)p*w+x]=(uint16_t)((med(W,N,NW)+unzz(zc[x]))&255);
+            if (w>0) {
+                unsigned n0=pp[0];
+                cp[0]=(uint8_t)((n0+unzz(zc[0]))&255);
+                for (unsigned x=1;x<w;x++)
+                    cp[x]=(uint8_t)((med(cp[x-1],pp[x],pp[x-1])+unzz(zc[x]))&255);
             }
         }
-        for (unsigned x=0;x<w;x++) {
-            unsigned g=cur[x], rv=(cur[w+x]+g+128)&255;
-            unsigned bl=(cur[2*w+x]+((rv+g)>>1)+128)&255;
-            unsigned a=count==4?cur[3*w+x]:255;
-            out[(size_t)y*w+x]=rv|(g<<8)|(bl<<16)|(a<<24);
-        }
-        uint16_t *tmp=cur; cur=prev; prev=tmp;
+        colour8(cur,w,count,w,out+(size_t)y*w,128);
+        uint8_t *tmp=cur; cur=prev; prev=tmp;
     }
     int ok=ei==le && bitsdone(&R) && bitsdone(&M) && bitsdone(&Q);
     free(buf); free(skip);
@@ -487,8 +528,14 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
         goto done;
     }
     if (outputbytes>capacity || outputbytes>UINT32_MAX || w0*h0>SIZE_MAX/sizeof(uint32_t)) goto done;
-    pixels=(uint32_t*)malloc((size_t)(w0*h0)*sizeof(uint32_t));
-    if (!pixels) goto done;
+    uint32_t *target;
+    if (ch==4) {
+        target=(uint32_t*)destination;
+    } else {
+        pixels=(uint32_t*)malloc((size_t)(w0*h0)*sizeof(uint32_t));
+        if (!pixels) goto done;
+        target=pixels;
+    }
     const uint8_t *payload=head.p;
     size_t offset=0, pos=0;
     for (unsigned i=0;i<n;i++) {
@@ -497,26 +544,29 @@ int __cdecl fic_decode(const uint8_t *source, uint32_t length,
         unsigned slot=strips[i].slot;
         int decoded=0;
         if ((tier==0 && slot==3) || (tier==1 && slot==4))
-            decoded=literal(&sr,pixels+pos,count,ch);
+            decoded=literal(&sr,target+pos,count,ch);
         else if (tier==0 && slot==0)
-            decoded=nfor(sr.p,strips[i].len,w,strips[i].rows,planes,pixels+pos);
+            decoded=nfor(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
         else if (tier==0 && slot==1)
-            decoded=f0c(sr.p,strips[i].len,w,strips[i].rows,planes,pixels+pos);
+            decoded=f0c(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
         else if (tier==1 && slot==0)
-            decoded=r0(sr.p,strips[i].len,w,strips[i].rows,planes,pixels+pos);
+            decoded=r0(sr.p,strips[i].len,w,strips[i].rows,planes,target+pos);
         else if (tier==1 && slot==3)
-            decoded=palette(&sr,pixels+pos,count,w,palettecolours,k,shorts);
-        else decoded=qpmode(&sr,pixels+pos,count,w,ch,tier==1 && slot==2);
+            decoded=palette(&sr,target+pos,count,w,palettecolours,k,shorts);
+        else decoded=qpmode(&sr,target+pos,count,w,ch,tier==1 && slot==2);
         if (!decoded) goto done;
         offset+=strips[i].len; pos+=count;
     }
-    for (size_t i=0,j=0;i<(size_t)(w0*h0);i++) {
-        uint32_t v=pixels[i]; destination[j++]=(uint8_t)v;
-        destination[j++]=(uint8_t)(v>>8); destination[j++]=(uint8_t)(v>>16);
-        if (ch==4) destination[j++]=(uint8_t)(v>>24);
+    if (ch==3) {
+        for (size_t i=0,j=0;i<(size_t)(w0*h0);i++) {
+            uint32_t v=pixels[i]; destination[j++]=(uint8_t)v;
+            destination[j++]=(uint8_t)(v>>8); destination[j++]=(uint8_t)(v>>16);
+        }
     }
-    uint32_t crc=crc32c(0,q,headerlen);
-    crc=crc32c(crc,destination,(size_t)outputbytes);
+    uint32_t ctab[256];
+    crc32c_init(ctab);
+    uint32_t crc=crc32c_tab(ctab,0,q,headerlen);
+    crc=crc32c_tab(ctab,crc,destination,(size_t)outputbytes);
     if (crc!=u32(q+qlen-4)) goto done;
     info->width=w; info->height=h; info->channels=ch; info->tier=tier;
     info->exif=exif; info->exif_length=exiflen;
@@ -573,11 +623,13 @@ int __cdecl fic_encode(const uint8_t *pixels, uint32_t width,
     put32(d,0x51434946u); d[4]=2; d[5]=0; d+=6;
     d=putvar(d,width); d=putvar(d,height); *d++=(uint8_t)(channels==4);
     d=putvar(d,height);
-    uint32_t crc=crc32c(0,header,(size_t)(d-header));
+    uint32_t ctab[256];
+    crc32c_init(ctab);
+    uint32_t crc=crc32c_tab(ctab,0,header,(size_t)(d-header));
     d=putvar(d,entry);
     if (encodeliteral(pixels,n,channels,d)!=slen) return 0;
     d+=slen;
-    crc=crc32c(crc,pixels,n*channels);
+    crc=crc32c_tab(ctab,crc,pixels,n*channels);
     put32(d,crc); d+=4;
     *written=(uint32_t)(d-destination);
     return 1;

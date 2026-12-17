@@ -71,7 +71,7 @@ internal static unsafe class BlkCodec
     /// <summary>Decodes one planar strip, rejecting malformed dimensions, lengths, or coding.</summary>
     public static bool Decode(StripCodec k, byte* s, long len, long avail, byte* dst, long dstStride, int w, int h, int ch, int P, bool simd = true)
     {
-        _ = PdM;
+        _ = PdM; _ = PdM64;
         if (w <= 0 || h <= 0 || w > Ficq.MaxPlanarWidth || len < 1 || avail < len) return false;
         return Isa.Use(simd) ? Dec<KSimd>(k, s, len, avail, dst, dstStride, w, h, ch, P) : Dec<KScalar>(k, s, len, avail, dst, dstStride, w, h, ch, P);
     }
@@ -221,6 +221,39 @@ internal static unsafe class BlkCodec
         }
         else
         {
+            if (Avx2.IsSupported)
+            {
+                var de256 = Vector256.Create(De4, De4);
+                var one256 = Vector256.Create((byte)1);
+                for (; x + 32 <= w; x += 32)
+                {
+                    byte* s = src + x * 4;
+                    // Each 32-byte load holds 8 RGBA pixels (4 in low 128, 4 in high 128).
+                    // Shuffle groups each 4-pixel lane into [R0..3, G0..3, B0..3, A0..3] (uint32 per channel).
+                    var a0 = Avx2.Shuffle(Vector256.Load(s), de256).AsUInt32();       // [p0..3 | p4..7]
+                    var a1 = Avx2.Shuffle(Vector256.Load(s + 32), de256).AsUInt32();  // [p8..11 | p12..15]
+                    var a2 = Avx2.Shuffle(Vector256.Load(s + 64), de256).AsUInt32();  // [p16..19 | p20..23]
+                    var a3 = Avx2.Shuffle(Vector256.Load(s + 96), de256).AsUInt32();  // [p24..27 | p28..31]
+                    // Reorder 128-bit lanes so low128 has first 16 pixels and high128 has last 16 pixels:
+                    var t0 = Avx2.Permute2x128(a0, a2, 0x20); // [p0..3 | p16..19]
+                    var t1 = Avx2.Permute2x128(a0, a2, 0x31); // [p4..7 | p20..23]
+                    var t2 = Avx2.Permute2x128(a1, a3, 0x20); // [p8..11 | p24..27]
+                    var t3 = Avx2.Permute2x128(a1, a3, 0x31); // [p12..15 | p28..31]
+                    var u0 = Avx2.UnpackLow(t0, t1).AsUInt64();
+                    var u1 = Avx2.UnpackHigh(t0, t1).AsUInt64();
+                    var u2 = Avx2.UnpackLow(t2, t3).AsUInt64();
+                    var u3 = Avx2.UnpackHigh(t2, t3).AsUInt64();
+                    var r = Avx2.UnpackLow(u0, u2).AsByte();
+                    var g = Avx2.UnpackHigh(u0, u2).AsByte();
+                    var bb = Avx2.UnpackLow(u1, u3).AsByte();
+                    var al = Avx2.UnpackHigh(u1, u3).AsByte();
+                    var avg = Avx2.Average(r, g) - ((r ^ g) & one256);
+                    g.Store(p0 + x);
+                    (r - g).Store(p1 + x);
+                    (bb - avg).Store(p2 + x);
+                    if (pa != null) al.Store(pa + x);
+                }
+            }
             var de = De4;
             for (; x + 16 <= w; x += 16)
             {
@@ -704,11 +737,22 @@ internal static unsafe class BlkCodec
     }
 
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Residual(byte* v, byte* up, byte* z, int W, bool first, bool simd)
     {
         int x = 0;
         if (!first)
         {
+            if (Avx2.IsSupported)
+            {
+                var zero256 = Vector256<sbyte>.Zero;
+                for (; x + 32 <= W; x += 32)
+                {
+                    var e = Vector256.Load(v + x) - Vector256.Load(up + x);
+                    var neg = Avx2.CompareGreaterThan(zero256, e.AsSByte()).AsByte();
+                    ((e + e) ^ neg).Store(z + x);
+                }
+            }
             for (; x + 16 <= W; x += 16)
             {
                 var e = Vector128.Load(v + x) - Vector128.Load(up + x);
@@ -741,13 +785,7 @@ internal static unsafe class BlkCodec
                     if (marks != null) marks[y] = (w.O - dst) * 8 + w.N;
                     PlaneRow(src + y * srcStride, pa, pa + stride, pa + 2 * stride, TA.A ? pa + 3 * stride : null, W, ch, TK.Simd);
                     for (int p = 0; p < P; p++) Residual(pa + p * stride, pb + p * stride, zz + p * stride, W, y == 0, TK.Simd);
-                    for (int bx = 0; bx < nfull; bx++)
-                    {
-                        ulong o = *(ulong*)(zz + bx * 8) | *(ulong*)(zz + stride + bx * 8) | *(ulong*)(zz + 2 * stride + bx * 8);
-                        if (TA.A) o |= *(ulong*)(zz + 3 * stride + bx * 8);
-                        flags[bx] = (byte)(o == 0 ? 1 : 0);
-                    }
-                    w.O = RowGroups<TA, TK>(zz, stride, flags, nfull, w.O, ref w.Acc, ref w.N);
+                    w.O = RowGroups<TA, TK>(zz, stride, nfull, w.O, ref w.Acc, ref w.N);
                     if (nfull < nbx)
                     {
                         int x0 = nfull << 3, gw = W - x0;
@@ -797,8 +835,15 @@ internal static unsafe class BlkCodec
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ulong UnZig64(ulong z)
+    {
+        ulong lsb = z & 0x0101010101010101UL;
+        return ((z >> 1) & 0x7F7F7F7F7F7F7F7FUL) ^ ((lsb << 8) - lsb);
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-    private static byte* RowGroups<TA, TK>(byte* zz, long stride, byte* flags, int nfull, byte* o, ref ulong accRef, ref int nRef) where TA : struct, IAl where TK : struct, IKn
+    private static byte* RowGroups<TA, TK>(byte* zz, long stride, int nfull, byte* o, ref ulong accRef, ref int nRef) where TA : struct, IAl where TK : struct, IKn
     {
         ulong acc = accRef;
         int n = nRef;
@@ -806,20 +851,32 @@ internal static unsafe class BlkCodec
         ulong* m64 = PdM64;
         for (int bx = 0; bx < nfull;)
         {
-            if (flags[bx] != 0)
+            long x0 = (long)bx << 3;
+            ulong q0 = *(ulong*)(zz + x0);
+            ulong q1 = *(ulong*)(z1 + x0);
+            ulong q2 = *(ulong*)(z2 + x0);
+            ulong q3 = TA.A ? *(ulong*)(z3 + x0) : 0;
+            if ((q0 | q1 | q2 | q3) == 0)
             {
                 int k = 1;
-                while (bx + k < nfull && k < RunMax && flags[bx + k] != 0) k++;
+                int limit = Math.Min(nfull - bx, RunMax);
+                while (k < limit)
+                {
+                    long xk = (long)(bx + k) << 3;
+                    ulong ok = *(ulong*)(zz + xk) | *(ulong*)(z1 + xk) | *(ulong*)(z2 + xk);
+                    if (TA.A) ok |= *(ulong*)(z3 + xk);
+                    if (ok != 0) break;
+                    k++;
+                }
                 if (k >= 2) Put(ref o, ref acc, ref n, MZeroRun | (ulong)(k - 2) << 4, 8);
                 else Put(ref o, ref acc, ref n, MZero, 4);
                 bx += k;
                 continue;
             }
-            long x0 = (long)bx << 3;
-            Group<TK>(ref o, ref acc, ref n, *(ulong*)(zz + x0), m64);
-            Group<TK>(ref o, ref acc, ref n, *(ulong*)(z1 + x0), m64);
-            Group<TK>(ref o, ref acc, ref n, *(ulong*)(z2 + x0), m64);
-            if (TA.A) Group<TK>(ref o, ref acc, ref n, *(ulong*)(z3 + x0), m64);
+            Group<TK>(ref o, ref acc, ref n, q0, m64);
+            Group<TK>(ref o, ref acc, ref n, q1, m64);
+            Group<TK>(ref o, ref acc, ref n, q2, m64);
+            if (TA.A) Group<TK>(ref o, ref acc, ref n, q3, m64);
             bx++;
         }
         accRef = acc;
@@ -828,32 +885,61 @@ internal static unsafe class BlkCodec
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool GroupPlane<TK>(byte* s, ref long pos, int wd, byte* d) where TK : struct, IKn
+    private static void ZeroGroups(byte* p, int n)
+    {
+        if (n == 1) { *(ulong*)p = 0; return; }
+        int bytes = n << 3;
+        if (Vector256.IsHardwareAccelerated && bytes >= 32)
+        {
+            var zero = Vector256<byte>.Zero;
+            int i = 0;
+            for (; i <= bytes - 32; i += 32) zero.Store(p + i);
+            if (i < bytes) zero.Store(p + bytes - 32);
+            return;
+        }
+        for (int i = 0; i < bytes; i += 8) *(ulong*)(p + i) = 0;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool GroupPlane<TK>(byte* s, ref long pos, ulong pk, int wd, byte* d, ulong* m64) where TK : struct, IKn
     {
         if ((uint)wd > 8) return false;
-        pos += 4;
-        uint z0, z1;
         if (TK.Simd)
         {
-            uint m = PdM[wd];
-            z0 = Bmi2.ParallelBitDeposit((uint)Peek(s, pos), m);
-            z1 = Bmi2.ParallelBitDeposit((uint)Peek(s, pos + 4 * wd), m);
+            ulong z;
+            if (wd <= 6)
+            {
+                z = Bmi2.X64.ParallelBitDeposit(pk >> 4, m64[wd]);
+            }
+            else if (wd == 7)
+            {
+                z = Bmi2.X64.ParallelBitDeposit(Peek(s, pos + 4), m64[7]);
+            }
+            else
+            {
+                long p4 = pos + 4;
+                long bo = p4 >> 3;
+                int sh = (int)(p4 & 7);
+                z = (*(ulong*)(s + bo) >> sh) | ((ulong)s[bo + 8] << (63 - sh) << 1);
+            }
+            *(ulong*)d = UnZig64(z);
+            pos += 4 + (wd << 3);
+            return true;
         }
-        else
-        {
-            z0 = PdepB4(Peek(s, pos), wd);
-            z1 = PdepB4(Peek(s, pos + 4 * wd), wd);
-        }
+        pos += 4;
+        uint z0 = PdepB4(Peek(s, pos), wd);
+        uint z1 = PdepB4(Peek(s, pos + 4 * wd), wd);
         *(uint*)d = UnZig(z0);
         *(uint*)(d + 4) = UnZig(z1);
         pos += 8 * wd;
         return true;
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
     private static long RowFull<TA, TK>(byte* s, long pos, int nfull, byte* e, long stride) where TA : struct, IAl where TK : struct, IKn
     {
         byte* e1 = e + stride, e2 = e1 + stride, e3 = e2 + stride;
+        ulong* m64 = PdM64;
         for (int bx = 0; bx < nfull;)
         {
             long x0 = (long)bx << 3;
@@ -866,23 +952,29 @@ internal static unsafe class BlkCodec
                 pos += 4;
                 if (wd == MZeroRun) { n = (int)((pk >> 4) & 15) + 2; pos += 4; }
                 if (bx + n > nfull) return -1;
-                uint nb = (uint)(8 * n);
-                Unsafe.InitBlockUnaligned(e + x0, 0, nb);
-                Unsafe.InitBlockUnaligned(e1 + x0, 0, nb);
-                Unsafe.InitBlockUnaligned(e2 + x0, 0, nb);
-                if (TA.A) Unsafe.InitBlockUnaligned(e3 + x0, 0, nb);
+                ZeroGroups(e + x0, n);
+                ZeroGroups(e1 + x0, n);
+                ZeroGroups(e2 + x0, n);
+                if (TA.A) ZeroGroups(e3 + x0, n);
                 bx += n;
                 continue;
             }
-            if (!GroupPlane<TK>(s, ref pos, wd, e + x0)) return -1;
-            if (!GroupPlane<TK>(s, ref pos, (int)(Peek(s, pos) & 15), e1 + x0)) return -1;
-            if (!GroupPlane<TK>(s, ref pos, (int)(Peek(s, pos) & 15), e2 + x0)) return -1;
-            if (TA.A && !GroupPlane<TK>(s, ref pos, (int)(Peek(s, pos) & 15), e3 + x0)) return -1;
+            if (!GroupPlane<TK>(s, ref pos, pk, wd, e + x0, m64)) return -1;
+            ulong pk1 = Peek(s, pos);
+            if (!GroupPlane<TK>(s, ref pos, pk1, (int)(pk1 & 15), e1 + x0, m64)) return -1;
+            ulong pk2 = Peek(s, pos);
+            if (!GroupPlane<TK>(s, ref pos, pk2, (int)(pk2 & 15), e2 + x0, m64)) return -1;
+            if (TA.A)
+            {
+                ulong pk3 = Peek(s, pos);
+                if (!GroupPlane<TK>(s, ref pos, pk3, (int)(pk3 & 15), e3 + x0, m64)) return -1;
+            }
             bx++;
         }
         return pos;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void AddColourRow<TA, TC, TK>(byte* v0, byte* e0, long ps, byte* o, int w) where TA : struct, IAl where TC : struct, ICh where TK : struct, IKn
     {
         var m7f = Vector128.Create((byte)0x7F);
@@ -890,6 +982,37 @@ internal static unsafe class BlkCodec
         byte* v1 = v0 + ps, v2 = v1 + ps, v3 = v2 + ps;
         byte* e1 = e0 + ps, e2 = e1 + ps, e3 = e2 + ps;
         int x = 0;
+        if (TK.Simd && TC.Four && Avx2.IsSupported)
+        {
+            var one256 = Vector256.Create((byte)1);
+            var ff256 = Vector256.Create((byte)0xFF);
+            for (; x + 32 <= w; x += 32)
+            {
+                var a0 = Vector256.Load(v0 + x) + Vector256.Load(e0 + x);
+                var a1 = Vector256.Load(v1 + x) + Vector256.Load(e1 + x);
+                var a2 = Vector256.Load(v2 + x) + Vector256.Load(e2 + x);
+                a0.Store(v0 + x); a1.Store(v1 + x); a2.Store(v2 + x);
+                var gg = a0;
+                var rr = a1 + gg;
+                var avg = Avx2.Average(rr, gg) - ((rr ^ gg) & one256);
+                var bb = a2 + avg;
+                var al = ff256;
+                if (TA.A) { al = Vector256.Load(v3 + x) + Vector256.Load(e3 + x); al.Store(v3 + x); }
+                var rg0 = Avx2.UnpackLow(rr, gg).AsUInt16();
+                var rg1 = Avx2.UnpackHigh(rr, gg).AsUInt16();
+                var ba0 = Avx2.UnpackLow(bb, al).AsUInt16();
+                var ba1 = Avx2.UnpackHigh(bb, al).AsUInt16();
+                var p0 = Avx2.UnpackLow(rg0, ba0).AsByte();   // [0..3 | 16..19]
+                var p1 = Avx2.UnpackHigh(rg0, ba0).AsByte();  // [4..7 | 20..23]
+                var p2 = Avx2.UnpackLow(rg1, ba1).AsByte();   // [8..11 | 24..27]
+                var p3 = Avx2.UnpackHigh(rg1, ba1).AsByte();  // [12..15 | 28..31]
+                byte* q = o + x * 4;
+                Avx2.Permute2x128(p0, p1, 0x20).Store(q);
+                Avx2.Permute2x128(p2, p3, 0x20).Store(q + 32);
+                Avx2.Permute2x128(p0, p1, 0x31).Store(q + 64);
+                Avx2.Permute2x128(p2, p3, 0x31).Store(q + 96);
+            }
+        }
         for (; TK.Simd && x + 16 <= w; x += 16)
         {
             var a0 = Sse2.LoadVector128(v0 + x) + Sse2.LoadVector128(e0 + x);

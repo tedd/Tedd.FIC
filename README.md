@@ -6,7 +6,7 @@
 
 Tedd.FIC is a lossless image format for tightly packed RGB and RGBA pixels, with a .NET library and a JavaScript module. Its independent strips can encode and decode in parallel in .NET. The `.fic` file container starts with `FIC` followed by a NUL byte, supports optional Deflate, GZip, Zstandard, or Brotli payload compression, and can preserve EXIF metadata.
 
-Across the 5,000-image corpus below, FIC Fast produced **24.6% fewer bytes** than SkiaSharp PNG and spent **53× less aggregate time encoding** the same decoded pixels. Results depend on image content, codec settings, hardware, and runtime; run the included benchmark on representative images before making a format choice.
+Across the 5,000-image corpus below, FIC Fast produced **24.6% fewer bytes** than SkiaSharp PNG and spent **57× less aggregate time encoding** the same decoded pixels. Results depend on image content, codec settings, hardware, and runtime; run the included benchmark on representative images before making a format choice.
 
 ## Install
 
@@ -120,78 +120,98 @@ The outer compressors use .NET 11 span APIs and write into caller-owned buffers.
 
 ### Real-image corpus
 
-The corpus benchmark selects 1,000 decodable images without replacement from each of `Google Photos`, `test2017`, `train2017`, `unlabeled2017`, and `val2017` under `I:\Images`. It shuffles each folder with seed `20260926`, writes the complete selection before timing, and uses that same list for all six codecs. Two unreadable JPEG candidates were excluded while selecting the 5,000-image sample. The manifest stays local because it contains file names. Its SHA-256 is `dd7f86a141af583b7c0f28f40cfd5d057d6fb32ec77574cc3543be32b06c8531`.
+The corpus benchmark selects 1,000 decodable images without replacement from each of `Google Photos`, `test2017`, `train2017`, `unlabeled2017`, and `val2017` under `I:\Images`. It shuffles each folder with seed `20260926`, writes the complete selection before timing, and uses that same list for all ten codecs. Two unreadable JPEG candidates were excluded while selecting the 5,000-image sample. The manifest stays local because it contains file names. Its SHA-256 is `dd7f86a141af583b7c0f28f40cfd5d057d6fb32ec77574cc3543be32b06c8531`.
 
-Images retain their original dimensions. Source JPEG decoding is outside the timed sections. Eight independent images run concurrently; reported encode and decode seconds are sums of per-image codec operation times under that load, **not wall-clock duration**. Speed in MP/s is total megapixels divided by that sum. All codecs receive the same decoded RGBA pixels without source metadata. FIC and PNG outputs are verified byte for byte against the decoded input. JPEG outputs use quality 90 and are lossy, so their sizes are not equivalent-quality comparisons. Results below were measured on an AMD Ryzen 9 5950X (16 cores, 32 logical processors), Windows 10.0.26200, and .NET 11 preview with ImageSharp 3.1.12 and SkiaSharp 4.151.2.
+Images retain their original dimensions. Source JPEG decoding is outside the timed sections. Eight independent images run concurrently; reported encode and decode seconds are sums of per-image codec operation times under that load, **not wall-clock duration**. Speed in MP/s is total megapixels divided by that sum. All codecs receive the same decoded RGBA pixels without source metadata. FIC, PNG, and lossless WebP outputs are verified byte for byte against the decoded input. JPEG and lossy WebP outputs use quality 90; their sizes are not equivalent-quality comparisons.
+
+ImageSharp WebP uses encoding method 4 with transparent RGB preservation; SkiaSharp WebP uses explicit lossless or lossy compression. Both WebP encoders use quality 90, which controls compression effort in lossless mode rather than visual quality. SkiaSharp can discard RGB values behind fully transparent pixels; such an image fails the benchmark's strict lossless verification.
+
+Results below were measured on 2026-10-08 on an AMD Ryzen 9 5950X (16 cores, 32 logical processors), Windows 10.0.26200, and .NET 11 preview with ImageSharp 3.1.12 and SkiaSharp 4.151.2.
 
 Across all 5,000 images (11,880.902 megapixels):
 
 | Codec | Output GB | Encode s | Decode s |
 | --- | ---: | ---: | ---: |
-| FIC Fast | 10.607 | 62.101 | 30.976 |
-| FIC Default | 7.904 | 66.572 | 63.411 |
-| ImageSharp PNG | 13.772 | 4,007.196 | 164.190 |
-| SkiaSharp PNG | 14.070 | 3,312.809 | 244.089 |
-| ImageSharp JPEG q90 (lossy) | 2.526 | 109.804 | 81.188 |
-| SkiaSharp JPEG q90 (lossy) | 2.469 | 246.971 | 181.548 |
+| FIC Fast | 10.607 | 54.776 | 30.234 |
+| FIC Default | 7.904 | 61.340 | 58.565 |
+| ImageSharp PNG | 13.772 | 3,892.502 | 151.523 |
+| SkiaSharp PNG | 14.070 | 3,115.069 | 158.347 |
+| ImageSharp WebP lossless | 7.858 | 12,033.328 | 321.521 |
+| SkiaSharp WebP lossless | 9.494 | 4,891.501 | 181.490 |
+| ImageSharp JPEG q90 (lossy) | 2.526 | 102.512 | 78.810 |
+| SkiaSharp JPEG q90 (lossy) | 2.469 | 229.043 | 103.311 |
+| ImageSharp WebP q90 (lossy) | 1.877 | 5,115.811 | 274.780 |
+| SkiaSharp WebP q90 (lossy) | 1.867 | 1,450.581 | 174.108 |
 
 Lossless output size by folder, in decimal MB (1,000 images per row):
 
-| Folder | FIC Fast | FIC Default | ImageSharp PNG | SkiaSharp PNG |
-| --- | ---: | ---: | ---: | ---: |
-| Google Photos | 8,843.9 | 6,425.5 | 11,568.4 | 11,915.1 |
-| test2017 | 439.8 | 369.0 | 550.3 | 538.5 |
-| train2017 | 439.4 | 368.9 | 549.7 | 537.0 |
-| unlabeled2017 | 449.3 | 377.5 | 561.1 | 548.0 |
-| val2017 | 434.6 | 362.7 | 542.9 | 530.9 |
+| Folder | FIC Fast | FIC Default | ImageSharp PNG | SkiaSharp PNG | ImageSharp WebP lossless | SkiaSharp WebP lossless |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Google Photos | 8,843.9 | 6,425.5 | 11,568.4 | 11,915.1 | 6,393.3 | 7,902.7 |
+| test2017 | 439.8 | 369.0 | 550.3 | 538.5 | 365.6 | 396.8 |
+| train2017 | 439.4 | 368.9 | 549.7 | 537.0 | 365.1 | 397.1 |
+| unlabeled2017 | 449.3 | 377.5 | 561.1 | 548.0 | 374.1 | 406.1 |
+| val2017 | 434.6 | 362.7 | 542.9 | 530.9 | 359.6 | 391.1 |
 
 Summed per-image operation time by folder (1,000 images per row):
 
 | Folder | FIC Fast encode s | SkiaSharp PNG encode s | FIC Fast decode s | SkiaSharp PNG decode s |
 | --- | ---: | ---: | ---: | ---: |
-| Google Photos | 53.582 | 3,035.826 | 28.163 | 214.977 |
-| test2017 | 2.132 | 68.950 | 0.694 | 7.220 |
-| train2017 | 2.097 | 69.046 | 0.693 | 7.283 |
-| unlabeled2017 | 2.197 | 69.535 | 0.727 | 7.394 |
-| val2017 | 2.093 | 69.452 | 0.699 | 7.215 |
+| Google Photos | 47.276 | 2,858.440 | 27.436 | 138.654 |
+| test2017 | 1.877 | 63.954 | 0.666 | 4.894 |
+| train2017 | 1.877 | 64.030 | 0.667 | 4.928 |
+| unlabeled2017 | 1.901 | 64.404 | 0.712 | 4.975 |
+| val2017 | 1.845 | 64.241 | 0.753 | 4.896 |
 
-FIC Default produced 43.8% fewer bytes than SkiaSharp PNG overall, with 49.8× less summed encode time. The folder selector on the [project site](https://tedd.no/Tedd.FIC/) shows lossless sizes for FIC and PNG, plus encode and decode speeds for all six codecs.
+FIC Default produced 43.8% fewer bytes than SkiaSharp PNG overall, with 50.8× less summed encode time. The folder selector on the [project site](https://tedd.no/Tedd.FIC/) shows lossless sizes for FIC, PNG, and WebP, plus encode and decode speeds for all ten codecs.
 
-The original JPEG files total 3.700 GB. Their smaller size reflects lossy compression; the FIC and PNG figures are lossless encodings of the decoded pixels.
+The original JPEG files total 3.700 GB. Their smaller size reflects lossy compression; the FIC, PNG, and lossless WebP figures are lossless encodings of the decoded pixels.
 
 ```sh
-dotnet run --project src/Tedd.FIC.Benchmark/Tedd.FIC.Benchmark.csproj -c Release -- --corpus I:\Images 1000 20260926 8
+dotnet run --project src/Tedd.FIC.Benchmark/Tedd.FIC.Benchmark.csproj -c Release -f net11.0 -- --corpus I:\Images 1000 20260926 8
 ```
 
 ### Synthetic reference
 
-Measured on AMD Ryzen 9 5950X, Windows 10.0.26200, .NET 11 RC1, 512×512 RGBA synthetic images. Each cell is the median of three launches, each with 100 warmups and seven timed repetitions per operation. FIC used no outer compression. Encoding includes allocation of the output buffer; decoding includes materializing pixels. The benchmark checks lossless round trips. JPEG at quality 90 is lossy, so its sizes are **not** directly comparable as equivalent output quality.
+Measured on AMD Ryzen 9 5950X, Windows 10.0.26200, .NET 11.0.1, 512×512 RGBA synthetic images. Each cell is the median of three launches, each with 100 warmups and seven timed repetitions per operation. FIC used no outer compression. Encoding includes allocation of the output buffer; decoding includes materializing pixels. The benchmark checks lossless round trips. JPEG and WebP at quality 90 are lossy, so their sizes are **not** directly comparable as equivalent output quality. Explicit lossless WebP is included in the pixel-exact comparison.
 
 | Image | Codec | Bytes | Encode ms | Decode ms |
 | --- | --- | ---: | ---: | ---: |
-| Gradient | FIC Fast | 292,045 | 1.920 | 0.680 |
-| Gradient | FIC Default | 235,802 | 1.154 | 1.052 |
-| Gradient | ImageSharp PNG | 391,293 | 112.318 | 5.762 |
-| Gradient | SkiaSharp PNG | 353,053 | 88.311 | 6.395 |
-| Gradient | ImageSharp JPEG q90 | 63,462 | 2.973 | 2.197 |
-| Gradient | SkiaSharp JPEG q90 | 58,310 | 6.798 | 5.156 |
-| Graphics | FIC Fast | 1,977 | 1.420 | 0.075 |
-| Graphics | FIC Default | 1,633 | 2.735 | 0.079 |
-| Graphics | ImageSharp PNG | 2,368 | 7.545 | 1.260 |
-| Graphics | SkiaSharp PNG | 2,426 | 15.735 | 2.569 |
-| Graphics | ImageSharp JPEG q90 | 7,352 | 1.454 | 1.006 |
-| Graphics | SkiaSharp JPEG q90 | 3,686 | 4.496 | 2.953 |
-| Noise | FIC Fast | 835,271 | 1.899 | 0.662 |
-| Noise | FIC Default | 934,915 | 7.544 | 2.300 |
-| Noise | ImageSharp PNG | 900,102 | 64.602 | 5.587 |
-| Noise | SkiaSharp PNG | 918,060 | 50.227 | 8.072 |
-| Noise | ImageSharp JPEG q90 | 235,387 | 5.566 | 4.350 |
-| Noise | SkiaSharp JPEG q90 | 216,215 | 10.901 | 6.856 |
+| Gradient | FIC Fast | 292,045 | 1.529 | 0.848 |
+| Gradient | FIC Default | 235,802 | 1.132 | 1.189 |
+| Gradient | ImageSharp PNG | 391,293 | 104.189 | 5.172 |
+| Gradient | SkiaSharp PNG | 353,053 | 80.317 | 3.387 |
+| Gradient | ImageSharp WebP lossless | 218,720 | 263.237 | 5.458 |
+| Gradient | SkiaSharp WebP lossless | 271,150 | 54.552 | 5.042 |
+| Gradient | ImageSharp JPEG q90 | 63,462 | 3.052 | 1.920 |
+| Gradient | SkiaSharp JPEG q90 | 58,310 | 6.200 | 2.451 |
+| Gradient | ImageSharp WebP q90 | 60,164 | 119.265 | 7.448 |
+| Gradient | SkiaSharp WebP q90 | 60,058 | 35.418 | 5.032 |
+| Graphics | FIC Fast | 1,977 | 1.448 | 0.180 |
+| Graphics | FIC Default | 1,633 | 0.393 | 0.179 |
+| Graphics | ImageSharp PNG | 2,368 | 5.875 | 1.178 |
+| Graphics | SkiaSharp PNG | 2,426 | 11.096 | 0.389 |
+| Graphics | ImageSharp WebP lossless | 220 | 24.608 | 1.092 |
+| Graphics | SkiaSharp WebP lossless | 298 | 3.009 | 0.392 |
+| Graphics | ImageSharp JPEG q90 | 7,352 | 1.102 | 0.975 |
+| Graphics | SkiaSharp JPEG q90 | 3,686 | 3.086 | 1.583 |
+| Graphics | ImageSharp WebP q90 | 2,748 | 38.958 | 2.623 |
+| Graphics | SkiaSharp WebP q90 | 2,762 | 12.310 | 1.063 |
+| Noise | FIC Fast | 835,271 | 2.055 | 0.796 |
+| Noise | FIC Default | 934,915 | 4.431 | 1.304 |
+| Noise | ImageSharp PNG | 900,102 | 57.036 | 5.154 |
+| Noise | SkiaSharp PNG | 918,060 | 38.869 | 4.993 |
+| Noise | ImageSharp WebP lossless | 786,512 | 144.704 | 7.859 |
+| Noise | SkiaSharp WebP lossless | 786,684 | 13.851 | 5.787 |
+| Noise | ImageSharp JPEG q90 | 235,387 | 4.300 | 3.550 |
+| Noise | SkiaSharp JPEG q90 | 216,215 | 9.088 | 3.825 |
+| Noise | ImageSharp WebP q90 | 220,106 | 149.465 | 21.791 |
+| Noise | SkiaSharp WebP q90 | 219,642 | 55.515 | 17.740 |
 
 The benchmark uses ImageSharp 3.1.12 and SkiaSharp 4.151.2. Run it with:
 
 ```sh
-dotnet run --project src/Tedd.FIC.Benchmark/Tedd.FIC.Benchmark.csproj -c Release -- 7
+dotnet run --project src/Tedd.FIC.Benchmark/Tedd.FIC.Benchmark.csproj -c Release -f net11.0 -- 7
 ```
 
 These generated samples are useful for regression checks, not a substitute for a representative photo and graphics corpus. ImageSharp has separate licensing terms; consult its package license before adopting it in an application.

@@ -14,26 +14,39 @@ typedef struct { const uint8_t *p; size_t n, at; } reader;
 typedef struct { const uint8_t *p; size_t bits, at; } bits;
 typedef struct { const uint8_t *p; size_t len; uint32_t rows; unsigned codec; } strip;
 
-static int put(writer *w, uint8_t b) {
-    if (w->n == w->cap) {
-        size_t cap = w->cap ? w->cap * 2 : 256;
-        uint8_t *p;
-        if (cap <= w->cap) return 0;
-        p = (uint8_t *)realloc(w->p, cap);
-        if (!p) return 0;
-        w->p = p; w->cap = cap;
+static int reserve(writer *w, size_t extra) {
+    size_t need, cap;
+    uint8_t *p;
+    if (extra > SIZE_MAX - w->n) return 0;
+    need = w->n + extra;
+    if (need <= w->cap) return 1;
+    cap = w->cap ? w->cap : 256;
+    while (cap < need) {
+        if (cap > SIZE_MAX / 2) { cap = need; break; }
+        cap *= 2;
     }
+    p = (uint8_t *)realloc(w->p, cap);
+    if (!p) return 0;
+    w->p = p; w->cap = cap;
+    return 1;
+}
+static int put(writer *w, uint8_t b) {
+    if (w->n == w->cap && !reserve(w, 1)) return 0;
     w->p[w->n++] = b;
     return 1;
 }
 static int append(writer *w, const uint8_t *p, size_t n) {
-    size_t i;
-    for (i = 0; i < n; i++) if (!put(w, p[i])) return 0;
+    if (!n) return 1;
+    if (!reserve(w, n)) return 0;
+    memcpy(w->p + w->n, p, n);
+    w->n += n;
     return 1;
 }
 static int put32(writer *w, uint32_t v) {
-    return put(w, (uint8_t)v) && put(w, (uint8_t)(v >> 8)) &&
-           put(w, (uint8_t)(v >> 16)) && put(w, (uint8_t)(v >> 24));
+    uint8_t b[4];
+    b[0] = (uint8_t)v; b[1] = (uint8_t)(v >> 8);
+    b[2] = (uint8_t)(v >> 16); b[3] = (uint8_t)(v >> 24);
+    return append(w, b, 4);
 }
 static int putvar(writer *w, uint64_t v) {
     while (v >= 128) { if (!put(w, (uint8_t)(v | 128))) return 0; v >>= 7; }
@@ -57,13 +70,50 @@ static int var(reader *r, unsigned max, uint64_t *v) {
     }
     return 0;
 }
+static const uint32_t crc32c_tab[256] = {
+    0x00000000u, 0xf26b8303u, 0xe13b70f7u, 0x1350f3f4u, 0xc79a971fu, 0x35f1141cu, 0x26a1e7e8u, 0xd4ca64ebu,
+    0x8ad958cfu, 0x78b2dbccu, 0x6be22838u, 0x9989ab3bu, 0x4d43cfd0u, 0xbf284cd3u, 0xac78bf27u, 0x5e133c24u,
+    0x105ec76fu, 0xe235446cu, 0xf165b798u, 0x030e349bu, 0xd7c45070u, 0x25afd373u, 0x36ff2087u, 0xc494a384u,
+    0x9a879fa0u, 0x68ec1ca3u, 0x7bbcef57u, 0x89d76c54u, 0x5d1d08bfu, 0xaf768bbcu, 0xbc267848u, 0x4e4dfb4bu,
+    0x20bd8edeu, 0xd2d60dddu, 0xc186fe29u, 0x33ed7d2au, 0xe72719c1u, 0x154c9ac2u, 0x061c6936u, 0xf477ea35u,
+    0xaa64d611u, 0x580f5512u, 0x4b5fa6e6u, 0xb93425e5u, 0x6dfe410eu, 0x9f95c20du, 0x8cc531f9u, 0x7eaeb2fau,
+    0x30e349b1u, 0xc288cab2u, 0xd1d83946u, 0x23b3ba45u, 0xf779deaeu, 0x05125dadu, 0x1642ae59u, 0xe4292d5au,
+    0xba3a117eu, 0x4851927du, 0x5b016189u, 0xa96ae28au, 0x7da08661u, 0x8fcb0562u, 0x9c9bf696u, 0x6ef07595u,
+    0x417b1dbcu, 0xb3109ebfu, 0xa0406d4bu, 0x522bee48u, 0x86e18aa3u, 0x748a09a0u, 0x67dafa54u, 0x95b17957u,
+    0xcba24573u, 0x39c9c670u, 0x2a993584u, 0xd8f2b687u, 0x0c38d26cu, 0xfe53516fu, 0xed03a29bu, 0x1f682198u,
+    0x5125dad3u, 0xa34e59d0u, 0xb01eaa24u, 0x42752927u, 0x96bf4dccu, 0x64d4cecfu, 0x77843d3bu, 0x85efbe38u,
+    0xdbfc821cu, 0x2997011fu, 0x3ac7f2ebu, 0xc8ac71e8u, 0x1c661503u, 0xee0d9600u, 0xfd5d65f4u, 0x0f36e6f7u,
+    0x61c69362u, 0x93ad1061u, 0x80fde395u, 0x72966096u, 0xa65c047du, 0x5437877eu, 0x4767748au, 0xb50cf789u,
+    0xeb1fcbadu, 0x197448aeu, 0x0a24bb5au, 0xf84f3859u, 0x2c855cb2u, 0xdeeedfb1u, 0xcdbe2c45u, 0x3fd5af46u,
+    0x7198540du, 0x83f3d70eu, 0x90a324fau, 0x62c8a7f9u, 0xb602c312u, 0x44694011u, 0x5739b3e5u, 0xa55230e6u,
+    0xfb410cc2u, 0x092a8fc1u, 0x1a7a7c35u, 0xe811ff36u, 0x3cdb9bddu, 0xceb018deu, 0xdde0eb2au, 0x2f8b6829u,
+    0x82f63b78u, 0x709db87bu, 0x63cd4b8fu, 0x91a6c88cu, 0x456cac67u, 0xb7072f64u, 0xa457dc90u, 0x563c5f93u,
+    0x082f63b7u, 0xfa44e0b4u, 0xe9141340u, 0x1b7f9043u, 0xcfb5f4a8u, 0x3dde77abu, 0x2e8e845fu, 0xdce5075cu,
+    0x92a8fc17u, 0x60c37f14u, 0x73938ce0u, 0x81f80fe3u, 0x55326b08u, 0xa759e80bu, 0xb4091bffu, 0x466298fcu,
+    0x1871a4d8u, 0xea1a27dbu, 0xf94ad42fu, 0x0b21572cu, 0xdfeb33c7u, 0x2d80b0c4u, 0x3ed04330u, 0xccbbc033u,
+    0xa24bb5a6u, 0x502036a5u, 0x4370c551u, 0xb11b4652u, 0x65d122b9u, 0x97baa1bau, 0x84ea524eu, 0x7681d14du,
+    0x2892ed69u, 0xdaf96e6au, 0xc9a99d9eu, 0x3bc21e9du, 0xef087a76u, 0x1d63f975u, 0x0e330a81u, 0xfc588982u,
+    0xb21572c9u, 0x407ef1cau, 0x532e023eu, 0xa145813du, 0x758fe5d6u, 0x87e466d5u, 0x94b49521u, 0x66df1622u,
+    0x38cc2a06u, 0xcaa7a905u, 0xd9f75af1u, 0x2b9cd9f2u, 0xff56bd19u, 0x0d3d3e1au, 0x1e6dcdeeu, 0xec064eedu,
+    0xc38d26c4u, 0x31e6a5c7u, 0x22b65633u, 0xd0ddd530u, 0x0417b1dbu, 0xf67c32d8u, 0xe52cc12cu, 0x1747422fu,
+    0x49547e0bu, 0xbb3ffd08u, 0xa86f0efcu, 0x5a048dffu, 0x8ecee914u, 0x7ca56a17u, 0x6ff599e3u, 0x9d9e1ae0u,
+    0xd3d3e1abu, 0x21b862a8u, 0x32e8915cu, 0xc083125fu, 0x144976b4u, 0xe622f5b7u, 0xf5720643u, 0x07198540u,
+    0x590ab964u, 0xab613a67u, 0xb831c993u, 0x4a5a4a90u, 0x9e902e7bu, 0x6cfbad78u, 0x7fab5e8cu, 0x8dc0dd8fu,
+    0xe330a81au, 0x115b2b19u, 0x020bd8edu, 0xf0605beeu, 0x24aa3f05u, 0xd6c1bc06u, 0xc5914ff2u, 0x37faccf1u,
+    0x69e9f0d5u, 0x9b8273d6u, 0x88d28022u, 0x7ab90321u, 0xae7367cau, 0x5c18e4c9u, 0x4f48173du, 0xbd23943eu,
+    0xf36e6f75u, 0x0105ec76u, 0x12551f82u, 0xe03e9c81u, 0x34f4f86au, 0xc69f7b69u, 0xd5cf889du, 0x27a40b9eu,
+    0x79b737bau, 0x8bdcb4b9u, 0x988c474du, 0x6ae7c44eu, 0xbe2da0a5u, 0x4c4623a6u, 0x5f16d052u, 0xad7d5351u,
+};
 static uint32_t crc32c(const uint8_t *p, size_t n, uint32_t seed) {
     uint32_t c = ~seed;
-    size_t i; unsigned j;
-    for (i = 0; i < n; i++) {
-        c ^= p[i];
-        for (j = 0; j < 8; j++) c = (c >> 1) ^ (0x82f63b78u & (0u - (c & 1u)));
+    size_t i = 0;
+    for (; i + 4 <= n; i += 4) {
+        c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
+        c = crc32c_tab[(c ^ p[i + 1]) & 255u] ^ (c >> 8);
+        c = crc32c_tab[(c ^ p[i + 2]) & 255u] ^ (c >> 8);
+        c = crc32c_tab[(c ^ p[i + 3]) & 255u] ^ (c >> 8);
     }
+    for (; i < n; i++) c = crc32c_tab[(c ^ p[i]) & 255u] ^ (c >> 8);
     return ~c;
 }
 static unsigned hash(uint32_t v) {
@@ -106,6 +156,7 @@ fic_status fic_encode(const uint8_t *pixels, uint32_t width, uint32_t height,
         !putvar(&q, width) || !putvar(&q, height) || !put(&q, channels == 4) ||
         !putvar(&q, rows)) goto done;
     crc = crc32c(q.p, q.n, 0);
+    if (!reserve(&payload, pixel_count + 64)) goto done;
     for (y = 0; y < height; y += rows) {
         uint32_t prev = 0xff000000u;
         size_t start = payload.n, end = (size_t)(y + (rows < height - y ? rows : height - y)) * width;
@@ -120,30 +171,41 @@ fic_status fic_encode(const uint8_t *pixels, uint32_t width, uint32_t height,
                 }
                 continue;
             }
-            if (run) { if (!put(&payload, (uint8_t)(0xc0u | (run - 1)))) goto done; run = 0; }
-            if (cache[hash(v)] == v) {
-                if (!put(&payload, (uint8_t)hash(v))) goto done;
-            } else {
-                int dr = signed_delta(v & 255u, prev & 255u);
-                int dg = signed_delta((v >> 8) & 255u, (prev >> 8) & 255u);
-                int db = signed_delta((v >> 16) & 255u, (prev >> 16) & 255u);
-                cache[hash(v)] = v;
-                if ((v >> 24) != (prev >> 24)) {
-                    if (!put(&payload, 255) || !put32(&payload, v)) goto done;
-                } else if (dr >= -2 && dr <= 1 && dg >= -2 && dg <= 1 && db >= -2 && db <= 1) {
-                    if (!put(&payload, (uint8_t)(0x40 | (dr + 2) << 4 | (dg + 2) << 2 | (db + 2)))) goto done;
-                } else if (dg >= -32 && dg <= 31 && dr - dg >= -8 && dr - dg <= 7 && db - dg >= -8 && db - dg <= 7) {
-                    if (!put(&payload, (uint8_t)(0x80 | (dg + 32))) ||
-                        !put(&payload, (uint8_t)((dr - dg + 8) << 4 | (db - dg + 8)))) goto done;
+            if (payload.cap - payload.n < 6 && !reserve(&payload, 6)) goto done;
+            if (run) { payload.p[payload.n++] = (uint8_t)(0xc0u | (run - 1)); run = 0; }
+            {
+                unsigned h = hash(v);
+                if (cache[h] == v) {
+                    payload.p[payload.n++] = (uint8_t)h;
                 } else {
-                    if (!put(&payload, 254) || !put(&payload, (uint8_t)v) ||
-                        !put(&payload, (uint8_t)(v >> 8)) || !put(&payload, (uint8_t)(v >> 16))) goto done;
+                    int dr = signed_delta(v & 255u, prev & 255u);
+                    int dg = signed_delta((v >> 8) & 255u, (prev >> 8) & 255u);
+                    int db = signed_delta((v >> 16) & 255u, (prev >> 16) & 255u);
+                    cache[h] = v;
+                    if ((v >> 24) != (prev >> 24)) {
+                        uint8_t *o = payload.p + payload.n;
+                        o[0] = 255; o[1] = (uint8_t)v; o[2] = (uint8_t)(v >> 8);
+                        o[3] = (uint8_t)(v >> 16); o[4] = (uint8_t)(v >> 24);
+                        payload.n += 5;
+                    } else if (dr >= -2 && dr <= 1 && dg >= -2 && dg <= 1 && db >= -2 && db <= 1) {
+                        payload.p[payload.n++] = (uint8_t)(0x40 | (dr + 2) << 4 | (dg + 2) << 2 | (db + 2));
+                    } else if (dg >= -32 && dg <= 31 && dr - dg >= -8 && dr - dg <= 7 && db - dg >= -8 && db - dg <= 7) {
+                        uint8_t *o = payload.p + payload.n;
+                        o[0] = (uint8_t)(0x80 | (dg + 32));
+                        o[1] = (uint8_t)((dr - dg + 8) << 4 | (db - dg + 8));
+                        payload.n += 2;
+                    } else {
+                        uint8_t *o = payload.p + payload.n;
+                        o[0] = 254; o[1] = (uint8_t)v; o[2] = (uint8_t)(v >> 8); o[3] = (uint8_t)(v >> 16);
+                        payload.n += 4;
+                    }
                 }
             }
             prev = v;
         }
         if (!putvar(&table, ((uint64_t)(payload.n - start) << 3) | 3u)) goto done;
     }
+    if (!reserve(&file, 9 + exif_length + q.n + table.n + payload.n + 4)) goto done;
     if (!append(&file, (const uint8_t *)"FIC\0", 4) || !put(&file, 0) ||
         !put32(&file, (uint32_t)exif_length) || !append(&file, exif, exif_length) ||
         !append(&file, q.p, q.n) || !append(&file, table.p, table.n) ||
@@ -158,12 +220,26 @@ done:
 }
 
 static int readbits(bits *b, unsigned n, unsigned *v) {
-    unsigned i;
+    size_t bo, sh;
+    uint32_t w;
+    if (n == 0) { *v = 0; return 1; }
     if (n > 24 || b->at > b->bits || n > b->bits - b->at) return 0;
-    *v = 0;
-    for (i = 0; i < n; i++, b->at++)
-        *v |= ((b->p[b->at >> 3] >> (b->at & 7)) & 1u) << i;
-    return 1;
+    bo = b->at >> 3;
+    sh = b->at & 7;
+    if (bo + 4 <= (b->bits >> 3)) {
+        w = u32(b->p + bo);
+        *v = (w >> sh) & ((1u << n) - 1u);
+        b->at += n;
+        return 1;
+    }
+    {
+        unsigned i;
+        uint32_t acc = 0;
+        for (i = 0; i < n; i++, b->at++)
+            acc |= ((b->p[b->at >> 3] >> (b->at & 7)) & 1u) << i;
+        *v = acc;
+        return 1;
+    }
 }
 static int bitdone(bits *b) {
     unsigned v;
@@ -350,22 +426,26 @@ static int qp(reader *r, size_t n, unsigned w, unsigned ch, int gm, uint32_t *ou
     return r->at == r->n;
 }
 
-static void colour(uint16_t *planes, size_t stride, unsigned count,
-                   unsigned w, unsigned y, uint32_t *out, int r0) {
+static void colour8(const uint8_t *planes, size_t stride, unsigned count,
+                    unsigned w, unsigned y, uint32_t *out, int r0) {
     unsigned x;
+    const uint8_t *p0 = planes, *p1 = planes + stride, *p2 = planes + 2 * stride;
+    const uint8_t *p3 = count == 4 ? planes + 3 * stride : NULL;
+    uint32_t *dst = out + (size_t)y * w;
+    unsigned bias = r0 ? 128u : 0u;
     for (x = 0; x < w; x++) {
-        unsigned g = planes[x] & 255u;
-        unsigned red = (planes[stride+x] + g + (r0 ? 128u : 0u)) & 255u;
-        unsigned blue = (planes[2*stride+x] + ((red + g) >> 1) + (r0 ? 128u : 0u)) & 255u;
-        unsigned alpha = count == 4 ? planes[3*stride+x] & 255u : 255u;
-        out[(size_t)y*w+x] = red | g << 8 | blue << 16 | alpha << 24;
+        unsigned g = p0[x];
+        unsigned red = (p1[x] + g + bias) & 255u;
+        unsigned blue = (p2[x] + ((red + g) >> 1) + bias) & 255u;
+        unsigned alpha = p3 ? p3[x] : 255u;
+        dst[x] = red | g << 8 | blue << 16 | alpha << 24;
     }
 }
 static int nfor(const uint8_t *src, size_t len, unsigned w, unsigned rows,
                 unsigned planes, uint32_t *out) {
     bits b = {src, len*8, 0};
-    uint16_t *memory = (uint16_t *)calloc((size_t)planes*3*w, sizeof(uint16_t));
-    uint16_t *cur, *prev, *z;
+    uint8_t *memory = (uint8_t *)calloc((size_t)planes*3*w, 1);
+    uint8_t *cur, *prev, *z;
     unsigned y, g, p, i, wd, n0, count, v, nfull = w/8, tail = w%8;
     int ok = 0;
     if (!memory) return 0;
@@ -378,17 +458,22 @@ static int nfor(const uint8_t *src, size_t len, unsigned w, unsigned rows,
                 if (n0 == 9) count = 1;
                 else { if (!readbits(&b, 4, &count)) goto done; count += 2; }
                 if (count > nfull-g) goto done;
-                for (p = 0; p < planes; p++) memset(z+(size_t)p*w+g*8, 0, count*8*sizeof(uint16_t));
+                for (p = 0; p < planes; p++) memset(z+(size_t)p*w+g*8, 0, count*8);
                 g += count; continue;
             }
             if (n0 > 8) goto done;
             for (p = 0; p < planes; p++) {
+                uint8_t *zp = z + (size_t)p*w + g*8;
                 wd = n0;
                 if (p && !readbits(&b, 4, &wd)) goto done;
                 if (wd > 8) goto done;
-                for (i = 0; i < 8; i++) {
-                    if (!readbits(&b, wd, &v)) goto done;
-                    z[(size_t)p*w+g*8+i] = (uint16_t)v;
+                if (wd == 0) {
+                    memset(zp, 0, 8);
+                } else {
+                    for (i = 0; i < 8; i++) {
+                        if (!readbits(&b, wd, &v)) goto done;
+                        zp[i] = (uint8_t)v;
+                    }
                 }
             }
             g++;
@@ -397,15 +482,30 @@ static int nfor(const uint8_t *src, size_t len, unsigned w, unsigned rows,
             if (!readbits(&b, 4, &wd) || wd > 8) goto done;
             for (i = 0; i < tail; i++) {
                 if (!readbits(&b, wd, &v)) goto done;
-                z[(size_t)p*w+nfull*8+i] = (uint16_t)v;
+                z[(size_t)p*w+nfull*8+i] = (uint8_t)v;
             }
         }
-        for (p = 0; p < planes; p++) for (i = 0; i < w; i++) {
-            unsigned pred = y ? prev[(size_t)p*w+i] : i ? cur[(size_t)p*w+i-1] : 0;
-            cur[(size_t)p*w+i] = (uint16_t)((pred + unzz(z[(size_t)p*w+i])) & 255);
+        if (y == 0) {
+            for (p = 0; p < planes; p++) {
+                uint8_t *cp = cur + (size_t)p*w;
+                const uint8_t *zp = z + (size_t)p*w;
+                unsigned acc = 0;
+                for (i = 0; i < w; i++) {
+                    acc = (acc + (unsigned)unzz(zp[i])) & 255u;
+                    cp[i] = (uint8_t)acc;
+                }
+            }
+        } else {
+            for (p = 0; p < planes; p++) {
+                uint8_t *cp = cur + (size_t)p*w;
+                const uint8_t *pp = prev + (size_t)p*w;
+                const uint8_t *zp = z + (size_t)p*w;
+                for (i = 0; i < w; i++)
+                    cp[i] = (uint8_t)((pp[i] + unzz(zp[i])) & 255);
+            }
         }
-        colour(cur, w, planes, w, y, out, 0);
-        memcpy(prev, cur, (size_t)planes*w*sizeof(uint16_t));
+        colour8(cur, w, planes, w, y, out, 0);
+        { uint8_t *tmp = prev; prev = cur; cur = tmp; }
     }
     ok = bitdone(&b);
 done:
@@ -486,11 +586,11 @@ static int r0(const uint8_t *src, size_t len, unsigned w, unsigned rows,
               unsigned planes, uint32_t *out) {
     reader rd = {src,len,0};
     bits R, M, Q;
-    uint16_t *z = NULL, *prev = NULL, *cur = NULL;
+    uint8_t *z = NULL, *prev = NULL, *cur = NULL;
     uint8_t *skip = NULL;
     uint64_t le, lr, lm, xv;
     unsigned x0, plain, xbits, xbytes, masks, kplain[4] = {0};
-    unsigned i, p, y, x, v, masked, q, k, j, act, zz;
+    unsigned i, p, y, x, v, masked, q, k, act, zz;
     size_t e_start, ei = 0;
     int ok = 0;
     if (!byte(&rd, &x0)) return 0;
@@ -515,35 +615,44 @@ static int r0(const uint8_t *src, size_t len, unsigned w, unsigned rows,
     R = (bits){src+e_start+(size_t)le, (size_t)lr*8, 0};
     M = (bits){R.p+(size_t)lr, (size_t)lm*8, 0};
     Q = (bits){M.p+(size_t)lm, (rd.n-(size_t)(M.p+(size_t)lm-src))*8, 0};
-    z = (uint16_t *)calloc((size_t)planes*3*w, sizeof(uint16_t));
-    prev = (uint16_t *)calloc((size_t)planes*w, sizeof(uint16_t));
-    cur = (uint16_t *)calloc((size_t)planes*w, sizeof(uint16_t));
+    z = (uint8_t *)calloc((size_t)planes*3*w, 1);
+    prev = (uint8_t *)calloc((size_t)planes*w, 1);
+    cur = (uint8_t *)calloc((size_t)planes*w, 1);
     skip = (uint8_t *)malloc((w+7u)/8u);
     if (!z || !prev || !cur || !skip) goto done;
     for (y = 0; y < rows; y++) {
         for (p = 0; p < planes; p++) {
-            uint16_t *zc = z+((size_t)p*3+y%3)*w;
-            uint16_t *zn = y ? z+((size_t)p*3+(y-1)%3)*w : NULL;
-            uint16_t *znn = y >= 2 ? z+((size_t)p*3+(y-2)%3)*w : zn;
+            uint8_t *zc = z+((size_t)p*3+y%3)*w;
+            const uint8_t *zn = y ? z+((size_t)p*3+(y-1)%3)*w : NULL;
+            const uint8_t *znn = y >= 2 ? z+((size_t)p*3+(y-2)%3)*w : zn;
+            const unsigned *th = thresholds[p];
+            unsigned t0 = th[0], t1 = th[1], t2 = th[2], t3 = th[3], t4 = th[4];
+            uint8_t *cp = cur + (size_t)p*w;
+            const uint8_t *pp = prev + (size_t)p*w;
             masked = 0;
             if (masks && !readbits(&M, 1, &masked)) goto done;
-            memset(skip, 0, (w+7u)/8u);
-            if (masked) for (i = 0; i < (w+7u)/8u; i++) {
-                if (!readbits(&M, 1, &v)) goto done;
-                skip[i] = (uint8_t)v;
+            if (masked) {
+                for (i = 0; i < (w+7u)/8u; i++) {
+                    if (!readbits(&M, 1, &v)) goto done;
+                    skip[i] = (uint8_t)v;
+                }
             }
             for (x = 0; x < w; x++) {
+                if (masked && skip[x>>3]) { zc[x] = 0; continue; }
                 if (!y) k = plain ? kplain[p] : 0;
                 else {
                     unsigned xl = x ? x-1 : 0, xr = x+1 < w ? x+1 : w-1;
-                    act = 2*zn[x] + zn[xl] + zn[xr] + znn[x];
-                    if (act > 255) act = 255;
-                    k = 0;
-                    for (j = 0; j < 5; j++) if (act >= thresholds[p][j]) k++;
+                    act = 2u*zn[x] + zn[xl] + zn[xr] + znn[x];
+                    k = (unsigned)(act >= t0) + (unsigned)(act >= t1) +
+                        (unsigned)(act >= t2) + (unsigned)(act >= t3) + (unsigned)(act >= t4);
                 }
-                if (skip[x>>3]) { zc[x] = 0; continue; }
                 q = 0;
-                do { if (!readbits(&Q, 1, &v)) goto done; if (!v && ++q > 16) goto done; } while (!v);
+                while (1) {
+                    if (Q.at >= Q.bits) goto done;
+                    if ((Q.p[Q.at >> 3] >> (Q.at & 7)) & 1u) { Q.at++; break; }
+                    Q.at++;
+                    if (++q > 16) goto done;
+                }
                 if (q == 16) {
                     if (ei >= le) goto done;
                     q = src[e_start+ei++];
@@ -552,17 +661,18 @@ static int r0(const uint8_t *src, size_t len, unsigned w, unsigned rows,
                 if (!readbits(&R, k, &v)) goto done;
                 zz = (q << k) + v;
                 if (zz > 255) goto done;
-                zc[x] = (uint16_t)zz;
+                zc[x] = (uint8_t)zz;
             }
-            for (x = 0; x < w; x++) {
-                unsigned N = prev[(size_t)p*w+x];
-                unsigned W = x ? cur[(size_t)p*w+x-1] : N;
-                unsigned NW = x ? prev[(size_t)p*w+x-1] : N;
-                cur[(size_t)p*w+x] = (uint16_t)((med(W,N,NW)+unzz(zc[x]))&255);
+            if (w > 0) {
+                unsigned n0 = pp[0];
+                cp[0] = (uint8_t)((n0 + unzz(zc[0])) & 255);
+                for (x = 1; x < w; x++) {
+                    cp[x] = (uint8_t)((med(cp[x-1], pp[x], pp[x-1]) + unzz(zc[x])) & 255);
+                }
             }
         }
-        colour(cur,w,planes,w,y,out,1);
-        { uint16_t *tmp = prev; prev = cur; cur = tmp; }
+        colour8(cur,w,planes,w,y,out,1);
+        { uint8_t *tmp = prev; prev = cur; cur = tmp; }
     }
     ok = ei == le && bitdone(&R) && bitdone(&M) && bitdone(&Q);
 done:
@@ -659,44 +769,57 @@ fic_status fic_decode_ex(const uint8_t *input, size_t input_length,
     }
     total_bytes = (size_t)width*height*ch;
     strips = (strip *)calloc(count,sizeof *strips);
-    pixels = (uint32_t *)malloc((size_t)width*height*sizeof(uint32_t));
-    if (!strips || !pixels) { status = FIC_NOMEM; goto done; }
-    for (i = 0; i < count; i++) {
-        uint32_t strip_rows = height-(uint32_t)i*rows;
-        if (strip_rows > rows) strip_rows = rows;
-        if (!var(&rd,5,&x)) goto done;
-        t = codec_slot[tier][x&7u];
-        if (t == 255 || (t == 3 && !k) || ((t == 0 || t == 4 || t == 5) && (width < 16 || width > 65536))) goto done;
-        y = x >> 3;
-        if (y > SIZE_MAX || y < min_payload(t,width,strip_rows,planes)) goto done;
-        strips[i] = (strip){NULL,(size_t)y,strip_rows,t};
-    }
-    at = rd.at;
-    for (i = 0; i < count; i++) {
-        if (strips[i].len > end-at) goto done;
-        strips[i].p = q+at; at += strips[i].len;
-    }
-    if (at != end) goto done;
-    for (i = 0; i < count; i++) {
-        strip *s = strips+i;
-        uint32_t *dst = pixels+(size_t)i*rows*width;
-        size_t n = (size_t)s->rows*width;
-        reader sr = {s->p,s->len,0};
-        int ok;
-        switch (s->codec) {
-            case 0: ok = r0(s->p,s->len,width,s->rows,planes,dst); break;
-            case 1: ok = qp(&sr,n,width,ch,0,dst); break;
-            case 2: ok = qp(&sr,n,width,ch,1,dst); break;
-            case 3: ok = palette_strip(&sr,n,width,palette,k,shorts,dst); break;
-            case 4: ok = nfor(s->p,s->len,width,s->rows,planes,dst); break;
-            case 5: ok = f0c(s->p,s->len,width,s->rows,planes,dst); break;
-            default: ok = literal(&sr,n,ch,dst); break;
+    {
+        uint16_t endian_test = 1;
+        int direct_rgba = ch == 4 && *(const uint8_t *)&endian_test == 1;
+        if (direct_rgba) {
+            image->pixels = (uint8_t *)malloc(total_bytes);
+            pixels = (uint32_t *)image->pixels;
+        } else {
+            pixels = (uint32_t *)malloc((size_t)width*height*sizeof(uint32_t));
         }
-        if (!ok) goto done;
+        if (!strips || !pixels) { status = FIC_NOMEM; if (direct_rgba) pixels = NULL; goto done; }
+        for (i = 0; i < count; i++) {
+            uint32_t strip_rows = height-(uint32_t)i*rows;
+            if (strip_rows > rows) strip_rows = rows;
+            if (!var(&rd,5,&x)) { if (direct_rgba) pixels = NULL; goto done; }
+            t = codec_slot[tier][x&7u];
+            if (t == 255 || (t == 3 && !k) || ((t == 0 || t == 4 || t == 5) && (width < 16 || width > 65536))) { if (direct_rgba) pixels = NULL; goto done; }
+            y = x >> 3;
+            if (y > SIZE_MAX || y < min_payload(t,width,strip_rows,planes)) { if (direct_rgba) pixels = NULL; goto done; }
+            strips[i] = (strip){NULL,(size_t)y,strip_rows,t};
+        }
+        at = rd.at;
+        for (i = 0; i < count; i++) {
+            if (strips[i].len > end-at) { if (direct_rgba) pixels = NULL; goto done; }
+            strips[i].p = q+at; at += strips[i].len;
+        }
+        if (at != end) { if (direct_rgba) pixels = NULL; goto done; }
+        for (i = 0; i < count; i++) {
+            strip *s = strips+i;
+            uint32_t *dst = pixels+(size_t)i*rows*width;
+            size_t n = (size_t)s->rows*width;
+            reader sr = {s->p,s->len,0};
+            int ok;
+            switch (s->codec) {
+                case 0: ok = r0(s->p,s->len,width,s->rows,planes,dst); break;
+                case 1: ok = qp(&sr,n,width,ch,0,dst); break;
+                case 2: ok = qp(&sr,n,width,ch,1,dst); break;
+                case 3: ok = palette_strip(&sr,n,width,palette,k,shorts,dst); break;
+                case 4: ok = nfor(s->p,s->len,width,s->rows,planes,dst); break;
+                case 5: ok = f0c(s->p,s->len,width,s->rows,planes,dst); break;
+                default: ok = literal(&sr,n,ch,dst); break;
+            }
+            if (!ok) { if (direct_rgba) pixels = NULL; goto done; }
+        }
+        if (direct_rgba) {
+            pixels = NULL;
+        } else {
+            image->pixels = (uint8_t *)malloc(total_bytes);
+            if (!image->pixels) { status = FIC_NOMEM; goto done; }
+            for (i = 0; i < (size_t)width*height; i++) pixel_to_bytes(pixels[i],image->pixels+i*ch,ch);
+        }
     }
-    image->pixels = (uint8_t *)malloc(total_bytes);
-    if (!image->pixels) { status = FIC_NOMEM; goto done; }
-    for (i = 0; i < (size_t)width*height; i++) pixel_to_bytes(pixels[i],image->pixels+i*ch,ch);
     if (crc32c(image->pixels,total_bytes,crc32c(q,header_len,0)) != u32(q+end)) goto done;
     image->width = width; image->height = height; image->channels = (uint8_t)ch;
     image->tier = (uint8_t)tier; image->exif = input+prefix;

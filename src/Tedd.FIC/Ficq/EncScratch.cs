@@ -114,27 +114,113 @@ internal sealed unsafe class EncScratch : IDisposable
     }
 }
 
-/// <summary>Owns an exact-sized native copy of one encoded strip.</summary>
+/// <summary>Owns an exact-sized native copy of one encoded strip, or borrows a slice from a StripArena.</summary>
 internal unsafe struct NativePayload : IDisposable
 {
     public byte* Ptr;
     public int Len;
+    public bool Owned;
 
     /// <summary>Copies a strip payload into owned native memory.</summary>
     public static NativePayload Copy(byte* src, int len)
     {
-        var p = new NativePayload { Ptr = (byte*)NativeMemory.Alloc((nuint)Math.Max(len, 1)), Len = len };
+        var p = new NativePayload { Ptr = (byte*)NativeMemory.Alloc((nuint)Math.Max(len, 1)), Len = len, Owned = true };
         Buffer.MemoryCopy(src, p.Ptr, len, len);
         return p;
     }
 
     public readonly ReadOnlySpan<byte> Span => new(Ptr, Len);
 
-    /// <summary>Releases the payload and clears its pointer and length.</summary>
+    /// <summary>Releases the payload if individually owned and clears its pointer and length.</summary>
     public void Dispose()
     {
-        if (Ptr != null) NativeMemory.Free(Ptr);
+        if (Owned && Ptr != null) NativeMemory.Free(Ptr);
         Ptr = null;
         Len = 0;
+        Owned = false;
     }
+}
+
+/// <summary>Thread-local bump allocator for strip payloads to avoid per-strip OS malloc/free calls.</summary>
+internal sealed unsafe class StripArena : IDisposable
+{
+    private const long InitialChunkBytes = 2L << 20;
+    private const long MaxRetainBytes = 8L << 20;
+
+    [ThreadStatic] private static StripArena? _cached;
+
+    private nint[] _chunks = new nint[4];
+    private long[] _caps = new long[4];
+    private int _chunkCount;
+    private int _curChunk;
+    private long _curPos;
+    private long _totalCap;
+
+    public static StripArena Rent()
+    {
+        var a = _cached;
+        _cached = null;
+        if (a != null) { a._curChunk = 0; a._curPos = 0; return a; }
+        return new StripArena();
+    }
+
+    public static void Return(StripArena a)
+    {
+        a._curChunk = 0;
+        a._curPos = 0;
+        if (a._totalCap <= MaxRetainBytes && _cached == null) { _cached = a; return; }
+        a.Dispose();
+    }
+
+    public byte* Alloc(int len)
+    {
+        long need = Math.Max(len, 1);
+        while (_curChunk < _chunkCount)
+        {
+            if (_curPos + need <= _caps[_curChunk])
+            {
+                byte* p = (byte*)_chunks[_curChunk] + _curPos;
+                _curPos += need;
+                return p;
+            }
+            _curChunk++;
+            _curPos = 0;
+        }
+        long cap = Math.Max(InitialChunkBytes, need);
+        if (_chunkCount == _chunks.Length)
+        {
+            Array.Resize(ref _chunks, _chunks.Length * 2);
+            Array.Resize(ref _caps, _caps.Length * 2);
+        }
+        byte* mem = (byte*)NativeMemory.AlignedAlloc((nuint)cap, 64);
+        _chunks[_chunkCount] = (nint)mem;
+        _caps[_chunkCount] = cap;
+        _curChunk = _chunkCount;
+        _chunkCount++;
+        _totalCap += cap;
+        _curPos = need;
+        return mem;
+    }
+
+    public NativePayload Copy(byte* src, int len)
+    {
+        byte* dst = Alloc(len);
+        if (len > 0) Buffer.MemoryCopy(src, dst, len, len);
+        return new NativePayload { Ptr = dst, Len = len, Owned = false };
+    }
+
+    public void Dispose()
+    {
+        for (int i = 0; i < _chunkCount; i++)
+        {
+            if (_chunks[i] != 0) NativeMemory.AlignedFree((void*)_chunks[i]);
+            _chunks[i] = 0;
+            _caps[i] = 0;
+        }
+        _chunkCount = _curChunk = 0;
+        _curPos = _totalCap = 0;
+        GC.SuppressFinalize(this);
+    }
+
+    ~StripArena() => Dispose();
 }

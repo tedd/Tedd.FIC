@@ -10,6 +10,10 @@ namespace Tedd.FIC;
 /// <summary>Span-based outer payload compression. All output is written into caller-owned storage.</summary>
 internal static class OuterCompression
 {
+#if NET10_0
+    [ThreadStatic] private static Decompressor? _zstdDecompressor;
+#endif
+
     public static bool TryCompress(ReadOnlySpan<byte> source, Span<byte> destination, FicCompression codec, int zstdLevel, out int written)
     {
         switch (codec)
@@ -60,7 +64,12 @@ internal static class OuterCompression
 #endif
             case FicCompression.Zstd:
 #if NET10_0
-                try { using var decompressor = new Decompressor(); written = decompressor.Unwrap(source, destination); return true; }
+                try
+                {
+                    var decompressor = _zstdDecompressor ??= new Decompressor();
+                    written = decompressor.Unwrap(source, destination);
+                    return true;
+                }
                 catch (ZstdException) { written = 0; return false; }
 #else
                 return ZstandardDecoder.TryDecompress(source, destination, out written);

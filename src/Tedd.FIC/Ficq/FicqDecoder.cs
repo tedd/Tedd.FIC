@@ -21,12 +21,15 @@ internal static unsafe class FicqDecoder
     {
         simd = Isa.Use(simd && Isa.Simd);
         if (dst.Length < hd.OutputBytes) return false;
-        uint[] crcs = ArrayPool<uint>.Shared.Rent(hd.N);
+        uint* stackCrcs = stackalloc uint[64];
+        uint[]? rentedCrcs = hd.N > 64 ? ArrayPool<uint>.Shared.Rent(hd.N) : null;
         try
         {
             fixed (byte* dp = data, op = dst)
+            fixed (uint* rentedPtr = rentedCrcs)
             {
-                nint dAddr = (nint)dp, oAddr = (nint)op;
+                uint* crcs = rentedCrcs != null ? rentedPtr : stackCrcs;
+                nint dAddr = (nint)dp, oAddr = (nint)op, cAddr = (nint)crcs;
                 long dLen = data.Length;
                 if (threads <= 1 || hd.N == 1)
                 {
@@ -35,22 +38,28 @@ internal static unsafe class FicqDecoder
                 }
                 else
                 {
-                    int bad = 0;
-                    Parallel.For(0, hd.N, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
-                    {
-                        if (Volatile.Read(ref bad) != 0) return;
-                        if (!Strip(hd, i, (byte*)dAddr, dLen, (byte*)oAddr, verifyCrc, simd, out crcs[i])) Volatile.Write(ref bad, 1);
-                    });
-                    if (bad != 0) return false;
+                    if (!DecodeParallel(hd, dAddr, dLen, oAddr, cAddr, threads, verifyCrc, simd)) return false;
                 }
+                if (!verifyCrc) return true;
+                uint crc = Crc32C.Append(0, data[..hd.HeaderLength]);
+                long stride = (long)hd.W * hd.Ch;
+                for (int i = 0; i < hd.N; i++) crc = Crc32C.Combine(crc, crcs[i], hd.StripRows(i) * stride);
+                return crc == hd.StoredCrc;
             }
-            if (!verifyCrc) return true;
-            uint crc = Crc32C.Append(0, data[..hd.HeaderLength]);
-            long stride = (long)hd.W * hd.Ch;
-            for (int i = 0; i < hd.N; i++) crc = Crc32C.Combine(crc, crcs[i], hd.StripRows(i) * stride);
-            return crc == hd.StoredCrc;
         }
-        finally { ArrayPool<uint>.Shared.Return(crcs); }
+        finally { if (rentedCrcs != null) ArrayPool<uint>.Shared.Return(rentedCrcs); }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static bool DecodeParallel(FicqHeader hd, nint dAddr, long dLen, nint oAddr, nint cAddr, int threads, bool verifyCrc, bool simd)
+    {
+        int bad = 0;
+        Parallel.For(0, hd.N, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
+        {
+            if (Volatile.Read(ref bad) != 0) return;
+            if (!Strip(hd, i, (byte*)dAddr, dLen, (byte*)oAddr, verifyCrc, simd, out ((uint*)cAddr)[i])) Volatile.Write(ref bad, 1);
+        });
+        return bad == 0;
     }
 
     /// <summary>Decodes one strip into its assigned image rows and computes its pixel CRC when requested.</summary>

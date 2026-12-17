@@ -31,51 +31,61 @@ internal static unsafe class R0
         return q < L ? q + 1 + k : L + 1 + k + 8;
     }
 
+    private static readonly Vector256<sbyte>[] ThVec = InitThVec();
+
+    private static Vector256<sbyte>[] InitThVec()
+    {
+        var v = new Vector256<sbyte>[4 * 5];
+        for (int p = 0; p < 4; p++)
+            for (int i = 0; i < 5; i++)
+                v[p * 5 + i] = Vector256.Create((sbyte)((Th[p * 8 + i] - 1) ^ 0x80));
+        return v;
+    }
+
     /// <summary>Fuses activity computation and Rice-parameter mapping in 32-wide unsigned-byte AVX2 with zero act[] memory traffic.</summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void ActKRow(int p, byte* zn, byte* znn, byte* k, int w)
     {
-        fixed (short* th = Th)
+        int ti = p * 5;
+        var tv = ThVec;
+        var sign = Vector256.Create((byte)0x80);
+        var t0 = tv[ti];
+        var t1 = tv[ti + 1];
+        var t2 = tv[ti + 2];
+        var t3 = tv[ti + 3];
+        var t4 = tv[ti + 4];
+        var zero = Vector256<sbyte>.Zero;
+        int x = 0;
+        for (; x + 32 <= w; x += 32)
         {
-            short* t = th + p * 8;
-            var sign = Vector256.Create((byte)0x80);
-            var t0 = Vector256.Create((sbyte)((t[0] - 1) ^ 0x80));
-            var t1 = Vector256.Create((sbyte)((t[1] - 1) ^ 0x80));
-            var t2 = Vector256.Create((sbyte)((t[2] - 1) ^ 0x80));
-            var t3 = Vector256.Create((sbyte)((t[3] - 1) ^ 0x80));
-            var t4 = Vector256.Create((sbyte)((t[4] - 1) ^ 0x80));
-            var zero = Vector256<sbyte>.Zero;
-            int x = 0;
-            for (; x + 32 <= w; x += 32)
+            var n = Vector256.Load(zn + x);
+            var nw = Vector256.Load(zn + x - 1);
+            var ne = Vector256.Load(zn + x + 1);
+            var nn = Vector256.Load(znn + x);
+            var a = Avx2.AddSaturate(Avx2.AddSaturate(Avx2.AddSaturate(n, n), Avx2.AddSaturate(nw, ne)), nn);
+            var sa = (a ^ sign).AsSByte();
+            var c01 = Avx2.CompareGreaterThan(sa, t0) + Avx2.CompareGreaterThan(sa, t1);
+            var c23 = Avx2.CompareGreaterThan(sa, t2) + Avx2.CompareGreaterThan(sa, t3);
+            var kv = zero - ((c01 + c23) + Avx2.CompareGreaterThan(sa, t4));
+            kv.AsByte().Store(k + x);
+        }
+        if (x < w)
+        {
+            var sign128 = Vector128.Create((byte)0x80);
+            var t0_128 = t0.GetLower(); var t1_128 = t1.GetLower(); var t2_128 = t2.GetLower();
+            var t3_128 = t3.GetLower(); var t4_128 = t4.GetLower();
+            var zero128 = Vector128<sbyte>.Zero;
+            for (; x < w; x += 16)
             {
-                var n = Vector256.Load(zn + x);
-                var nw = Vector256.Load(zn + x - 1);
-                var ne = Vector256.Load(zn + x + 1);
-                var nn = Vector256.Load(znn + x);
-                var a = Avx2.AddSaturate(Avx2.AddSaturate(Avx2.AddSaturate(n, n), Avx2.AddSaturate(nw, ne)), nn);
-                var sa = (a ^ sign).AsSByte();
-                var kv = zero - Avx2.CompareGreaterThan(sa, t0) - Avx2.CompareGreaterThan(sa, t1) - Avx2.CompareGreaterThan(sa, t2) -
-                         Avx2.CompareGreaterThan(sa, t3) - Avx2.CompareGreaterThan(sa, t4);
+                var n = Vector128.Load(zn + x);
+                var nw = Vector128.Load(zn + x - 1);
+                var ne = Vector128.Load(zn + x + 1);
+                var nn = Vector128.Load(znn + x);
+                var a = Sse2.AddSaturate(Sse2.AddSaturate(Sse2.AddSaturate(n, n), Sse2.AddSaturate(nw, ne)), nn);
+                var sa = (a ^ sign128).AsSByte();
+                var kv = zero128 - Sse2.CompareGreaterThan(sa, t0_128) - Sse2.CompareGreaterThan(sa, t1_128) - Sse2.CompareGreaterThan(sa, t2_128) -
+                         Sse2.CompareGreaterThan(sa, t3_128) - Sse2.CompareGreaterThan(sa, t4_128);
                 kv.AsByte().Store(k + x);
-            }
-            if (x < w)
-            {
-                var sign128 = Vector128.Create((byte)0x80);
-                var t0_128 = t0.GetLower(); var t1_128 = t1.GetLower(); var t2_128 = t2.GetLower();
-                var t3_128 = t3.GetLower(); var t4_128 = t4.GetLower();
-                var zero128 = Vector128<sbyte>.Zero;
-                for (; x < w; x += 16)
-                {
-                    var n = Vector128.Load(zn + x);
-                    var nw = Vector128.Load(zn + x - 1);
-                    var ne = Vector128.Load(zn + x + 1);
-                    var nn = Vector128.Load(znn + x);
-                    var a = Sse2.AddSaturate(Sse2.AddSaturate(Sse2.AddSaturate(n, n), Sse2.AddSaturate(nw, ne)), nn);
-                    var sa = (a ^ sign128).AsSByte();
-                    var kv = zero128 - Sse2.CompareGreaterThan(sa, t0_128) - Sse2.CompareGreaterThan(sa, t1_128) - Sse2.CompareGreaterThan(sa, t2_128) -
-                             Sse2.CompareGreaterThan(sa, t3_128) - Sse2.CompareGreaterThan(sa, t4_128);
-                    kv.AsByte().Store(k + x);
-                }
             }
         }
     }
@@ -734,11 +744,13 @@ internal sealed unsafe class R0Decoder
     private static readonly Vector128<byte> Pow2Lut = Vector128.Create((byte)1, 2, 4, 8, 16, 32, 64, 128, 0, 0, 0, 0, 0, 0, 0, 0);
     private static readonly Vector128<byte> QLimLut = Vector128.Create((byte)255, 127, 63, 31, 15, 7, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0);
     private static readonly Vector128<byte> Rgb12 = Vector128.Create((byte)0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 128, 128, 128, 128);
-    private static readonly ulong[] LutQ = new ulong[256];
-    private static readonly byte[] LutC = new byte[256], LutT = new byte[256];
+    private static readonly ulong* LutQ = InitLutQ();
+    private static readonly byte* LutC = InitLutC();
+    private static readonly byte* LutT = InitLutT();
 
-    static R0Decoder()
+    private static ulong* InitLutQ()
     {
+        var p = (ulong*)NativeMemory.AlignedAlloc(256 * sizeof(ulong), 64);
         for (int v = 0; v < 256; v++)
         {
             ulong q = 0; int c = 0, z = 0;
@@ -747,8 +759,28 @@ internal sealed unsafe class R0Decoder
                 if ((v >> b & 1) != 0) { q |= (ulong)z << (8 * c); c++; z = 0; }
                 else z++;
             }
-            LutQ[v] = q; LutC[v] = (byte)c; LutT[v] = (byte)z;
+            p[v] = q;
         }
+        return p;
+    }
+
+    private static byte* InitLutC()
+    {
+        var p = (byte*)NativeMemory.AlignedAlloc(256, 64);
+        for (int v = 0; v < 256; v++) p[v] = (byte)BitOperations.PopCount((uint)v);
+        return p;
+    }
+
+    private static byte* InitLutT()
+    {
+        var p = (byte*)NativeMemory.AlignedAlloc(256, 64);
+        for (int v = 0; v < 256; v++)
+        {
+            int z = 0;
+            for (int b = 0; b < 8; b++) { if ((v >> b & 1) != 0) z = 0; else z++; }
+            p[v] = (byte)z;
+        }
+        return p;
     }
 
     /// <summary>Validates an R0 strip, decodes its substreams, and reconstructs the pixels.</summary>
@@ -780,7 +812,7 @@ internal sealed unsafe class R0Decoder
         int cap = Math.Max(w, 64);
         int rs = R0.RowStride(w);
         int qbCap = Math.Max(8 * cap + 512, 16384);
-        long rowBytes = rs + 12L * rs + 2L * rs + 20L * (cap + 16) + 16L * (cap + 16) + qbCap + 4L * (cap / 256 + 4) + 10 * 64;
+        long rowBytes = rs + 12L * rs + 2L * rs + 36L * (cap + 16) + 32L * (cap + 16) + qbCap + 4L * (cap / 256 + 4) + 10 * 64;
         long need = (rp - data) + lr + (long)P * w + 64;
         long rcopy = need > avail ? lr + (long)P * w + 64 : 0;
         long totalNeed = rowBytes + rcopy + 64;
@@ -796,12 +828,21 @@ internal sealed unsafe class R0Decoder
             s.Z = b; b = R0.Align64(b + 12L * rs);
             s.Zero = EnsureZero(rs);
             s.Act = (ushort*)b; b = R0.Align64(b + 2L * rs);
-            s.Pl = (uint*)b; b = R0.Align64(b + 20L * (cap + 16));
-            s.Eb = (uint*)b; b = R0.Align64(b + 16L * (cap + 16));
+            s.Pl = (uint*)b; b = R0.Align64(b + 36L * (cap + 16));
+            s.Eb = (uint*)b; b = R0.Align64(b + 32L * (cap + 16));
             s.Qb = b; b = R0.Align64(b + qbCap);
             s.Gm = (uint*)b; b = R0.Align64(b + 4L * (cap / 256 + 4));
             s.Cap = cap; s.Rs = rs; s.QbCap = qbCap;
-            new Span<uint>(s.Pl, cap + 16).Clear();
+            {
+                int plLen = w + 8;
+                int pi = 0;
+                if (Avx2.IsSupported)
+                {
+                    var z256 = Vector256<uint>.Zero;
+                    for (; pi + 8 <= plLen; pi += 8) z256.Store(s.Pl + pi);
+                }
+                for (; pi < plLen; pi++) s.Pl[pi] = 0;
+            }
             if (rcopy > 0)
             {
                 byte* rb = b;
@@ -845,18 +886,18 @@ internal sealed unsafe class R0Decoder
         return (uint)(v & ((1ul << n) - 1));
     }
 
-    private void PlaneRow(bool masks, byte* kp, byte* zo, int w, uint* gm)
+    private void PlaneRow(bool masks, byte* kp, byte* zo, int w, uint* gm, bool safe56)
     {
         if (!masks || MBits(1) == 0)
         {
-            if (_simd) Seg(kp, 0, w, zo);
+            if (_simd) Seg(kp, 0, w, zo, safe56);
             else SegS(kp, 0, w, zo);
             _nsymDec += w;
             return;
         }
         int G = (w + 7) >> 3;
         for (int g = 0; g < G; g += 32) gm[g >> 5] = MBits(Math.Min(32, G - g));
-        if (_simd) SegMasked(kp, w, zo, gm);
+        if (_simd) SegMasked(kp, w, zo, gm, safe56);
         else SegMaskedS(kp, w, zo, gm);
     }
 
@@ -912,12 +953,15 @@ internal sealed unsafe class R0Decoder
         byte* zero = zero0 + Pad;
         int rowStrideU = cap + 16;
         uint* prv = plb, ra = plb + rowStrideU, rb = plb + 2 * rowStrideU, rc = plb + 3 * rowStrideU, rd = plb + 4 * rowStrideU;
+        uint* re = plb + 5 * rowStrideU, rf = plb + 6 * rowStrideU, rg = plb + 7 * rowStrideU, rh = plb + 8 * rowStrideU;
         uint* ebA = eb, ebB = eb + rowStrideU, ebC = eb + 2 * rowStrideU, ebD = eb + 3 * rowStrideU;
+        uint* ebE = eb + 4 * rowStrideU, ebF = eb + 5 * rowStrideU, ebG = eb + 6 * rowStrideU, ebH = eb + 7 * rowStrideU;
         int pendCount = 0;
         int pendY0 = 0;
         long stride = (long)w * ch;
         int slot = 0;
-        bool use4 = _simd && Avx2.IsSupported;
+        bool use8 = _simd && Avx2.IsSupported && w >= 8 && w <= 1024;
+        bool use4 = _simd && w >= 4;
         for (int y = 0; y < rows; y++)
         {
             byte* zc0 = zb + (0 * 3 + slot) * rs + Pad, zc1 = zb + (1 * 3 + slot) * rs + Pad;
@@ -928,7 +972,7 @@ internal sealed unsafe class R0Decoder
                     if (kk > R0.MaxK) return false;
                     new Span<byte>(kp, w + 8).Fill((byte)kk);
                     QEnsure(w);
-                    PlaneRow(masks, kp, zb + (p * 3 + slot) * rs + Pad, w, gm);
+                    PlaneRow(masks, kp, zb + (p * 3 + slot) * rs + Pad, w, gm, kk <= 7);
                 }
             else
             {
@@ -939,16 +983,33 @@ internal sealed unsafe class R0Decoder
                     byte* znn = y <= 1 ? zn : zb + (p * 3 + (slot + 1) % 3) * rs + Pad;
                     if (_simd) R0.ActKRow(p, zn, znn, kp, w);
                     else { R0.ActS(zn, znn, act, w); R0.KRowS(p, act, kp, w); }
-                    PlaneRow(masks, kp, zb + (p * 3 + slot) * rs + Pad, w, gm);
+                    PlaneRow(masks, kp, zb + (p * 3 + slot) * rs + Pad, w, gm, safe56: true);
                 }
             }
             if (_bad || _qi > _qn || _roff > _rbits || !_zbad.Equals(Vector128<byte>.Zero)) return false;
             for (int p = 0; p < P; p++) R0.PadRow(zb + (p * 3 + slot) * rs + Pad, w);
             uint* ebCur = eb + pendCount * rowStrideU;
-            PackE(zc0, zc1, zb + (2 * 3 + slot) * rs + Pad, P == 4 ? zb + (3 * 3 + slot) * rs + Pad : zero, ebCur, w, _simd);
+            PackE(zc0, zc1, zb + (2 * 3 + slot) * rs + Pad, P == 4 ? zb + (3 * 3 + slot) * rs + Pad : zero, ebCur, w, P, _simd);
             if (pendCount == 0) pendY0 = y;
             pendCount++;
-            if (use4)
+            if (use8)
+            {
+                if (pendCount == 8)
+                {
+                    Recon8x8(w, rowStrideU, prv, ra, rb, rc, rd, re, rf, rg, rh, ebA, ebB, ebC, ebD, ebE, ebF, ebG, ebH);
+                    Colour(w, ch, P, ra, dst + pendY0 * stride, _simd);
+                    Colour(w, ch, P, rb, dst + (pendY0 + 1) * stride, _simd);
+                    Colour(w, ch, P, rc, dst + (pendY0 + 2) * stride, _simd);
+                    Colour(w, ch, P, rd, dst + (pendY0 + 3) * stride, _simd);
+                    Colour(w, ch, P, re, dst + (pendY0 + 4) * stride, _simd);
+                    Colour(w, ch, P, rf, dst + (pendY0 + 5) * stride, _simd);
+                    Colour(w, ch, P, rg, dst + (pendY0 + 6) * stride, _simd);
+                    Colour(w, ch, P, rh, dst + (pendY0 + 7) * stride, _simd);
+                    uint* t = prv; prv = rh; rh = t;
+                    pendCount = 0;
+                }
+            }
+            else if (use4)
             {
                 if (pendCount == 4)
                 {
@@ -973,6 +1034,21 @@ internal sealed unsafe class R0Decoder
             slot = (slot + 1) % 3;
         }
         int remIdx = 0;
+        if (use4 && pendCount >= 4)
+        {
+            uint* e0 = eb + remIdx * rowStrideU;
+            uint* e1 = eb + (remIdx + 1) * rowStrideU;
+            uint* e2 = eb + (remIdx + 2) * rowStrideU;
+            uint* e3 = eb + (remIdx + 3) * rowStrideU;
+            Recon8x4(w, prv, ra, rb, rc, rd, e0, e1, e2, e3);
+            Colour(w, ch, P, ra, dst + (pendY0 + remIdx) * stride, _simd);
+            Colour(w, ch, P, rb, dst + (pendY0 + remIdx + 1) * stride, _simd);
+            Colour(w, ch, P, rc, dst + (pendY0 + remIdx + 2) * stride, _simd);
+            Colour(w, ch, P, rd, dst + (pendY0 + remIdx + 3) * stride, _simd);
+            uint* t = prv; prv = rd; rd = t;
+            remIdx += 4;
+            pendCount -= 4;
+        }
         while (pendCount >= 2)
         {
             uint* e0 = eb + remIdx * rowStrideU;
@@ -1013,46 +1089,45 @@ internal sealed unsafe class R0Decoder
             _qn = left; _qi = 0;
         }
         int target = Math.Max(need, _qbCap - 32);
-        fixed (ulong* lq = LutQ)
-        fixed (byte* lc = LutC, lt = LutT)
+        ulong* lq = LutQ;
+        byte* lc = LutC;
+        byte* lt = LutT;
+        byte* src = _qp;
+        long bp = _qpos, blen = _qlenB;
+        ulong carry = _qcarry;
+        nuint qn = (nuint)_qn;
+        nuint qn0 = qn;
+        nuint tgt = (nuint)target;
+        while (qn < tgt && bp + 1 < blen)
         {
-            byte* src = _qp;
-            long bp = _qpos, blen = _qlenB;
-            ulong carry = _qcarry;
-            nuint qn = (nuint)_qn;
-            nuint qn0 = qn;
-            nuint tgt = (nuint)target;
-            while (qn < tgt && bp + 1 < blen)
+            nuint v0 = src[bp];
+            nuint v1 = src[bp + 1];
+            if (v0 != 0 && v1 != 0)
             {
-                nuint v0 = src[bp];
-                nuint v1 = src[bp + 1];
-                if (v0 != 0 && v1 != 0)
-                {
-                    *(ulong*)(qb + qn) = lq[v0] + carry;
-                    qn += lc[v0];
-                    carry = lt[v0];
-                    *(ulong*)(qb + qn) = lq[v1] + carry;
-                    qn += lc[v1];
-                    carry = lt[v1];
-                    bp += 2;
-                    continue;
-                }
-                bp++;
-                if (v0 == 0) { carry = Math.Min(carry + 8, 247); continue; }
                 *(ulong*)(qb + qn) = lq[v0] + carry;
                 qn += lc[v0];
                 carry = lt[v0];
+                *(ulong*)(qb + qn) = lq[v1] + carry;
+                qn += lc[v1];
+                carry = lt[v1];
+                bp += 2;
+                continue;
             }
-            while (qn < tgt && bp < blen)
-            {
-                nuint v = src[bp++];
-                if (v == 0) { carry = Math.Min(carry + 8, 247); continue; }
-                *(ulong*)(qb + qn) = lq[v] + carry;
-                qn += lc[v];
-                carry = lt[v];
-            }
-            _qpos = bp; _qcarry = carry; _qdone += (long)(qn - qn0); _qn = (int)qn;
+            bp++;
+            if (v0 == 0) { carry = Math.Min(carry + 8, 247); continue; }
+            *(ulong*)(qb + qn) = lq[v0] + carry;
+            qn += lc[v0];
+            carry = lt[v0];
         }
+        while (qn < tgt && bp < blen)
+        {
+            nuint v = src[bp++];
+            if (v == 0) { carry = Math.Min(carry + 8, 247); continue; }
+            *(ulong*)(qb + qn) = lq[v] + carry;
+            qn += lc[v];
+            carry = lt[v];
+        }
+        _qpos = bp; _qcarry = carry; _qdone += (long)(qn - qn0); _qn = (int)qn;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1077,7 +1152,7 @@ internal sealed unsafe class R0Decoder
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void SegMasked(byte* k, int w, byte* z, uint* gm)
+    private void SegMasked(byte* k, int w, byte* z, uint* gm, bool safe56)
     {
         byte* qb = _qbp;
         byte* rb = _rbp;
@@ -1092,15 +1167,21 @@ internal sealed unsafe class R0Decoder
         for (int g = 0; g < G; g++)
         {
             int x = g << 3;
-            ulong keep = (ulong)((long)(gm[g >> 5] >> (g & 31) & 1) - 1); // 0 if masked, all ones if coded
+            if (((gm[g >> 5] >> (g & 31)) & 1) != 0)
+            {
+                *(ulong*)(z + x) = 0;
+                continue;
+            }
             ulong kk = *(ulong*)(k + x);
             var kv = Vector128.CreateScalarUnsafe(kk).AsByte();
-            ulong mask = Ssse3.Shuffle(maskLut, kv).AsUInt64().ToScalar() & keep;
+            ulong mask = Ssse3.Shuffle(maskLut, kv).AsUInt64().ToScalar();
             long bo = roff >> 3;
             int sh = (int)(roff & 7);
-            ulong bits = (*(ulong*)(rb + bo) >> sh) | ((ulong)rb[bo + 8] << (63 - sh) << 1);
+            ulong bits = safe56
+                ? *(ulong*)(rb + bo) >> sh
+                : (*(ulong*)(rb + bo) >> sh) | ((ulong)rb[bo + 8] << (63 - sh) << 1);
             ulong r8 = Bmi2.X64.ParallelBitDeposit(bits, mask);
-            ulong q8 = *(ulong*)(qb + qi) & keep;
+            ulong q8 = *(ulong*)(qb + qi);
             if (((q8 | (q8 + 0x7070707070707070UL)) & 0x8080808080808080UL) != 0)
             {
                 _roff = roff; _qi = qi;
@@ -1110,8 +1191,8 @@ internal sealed unsafe class R0Decoder
                 continue;
             }
             roff += BitOperations.PopCount(mask);
-            qi += (int)(keep & 8);
-            coded += (long)(keep & 8);
+            qi += 8;
+            coded += 8;
             var q8v = Vector128.CreateScalar(q8).AsByte();
             zbad |= Sse2.SubtractSaturate(q8v, Ssse3.Shuffle(qlim, kv));
             var q16 = Sse41.ConvertToVector128Int16(q8v);
@@ -1131,8 +1212,31 @@ internal sealed unsafe class R0Decoder
         _nsymDec += coded;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void SegSlow16(byte* k, byte* z, int x)
+    {
+        byte* qb = _qbp, rb = _rbp;
+        long roff = _roff;
+        int qi = _qi;
+        uint bad = 0;
+        for (int j = 0; j < 16; j++)
+        {
+            int kk = k[x + j];
+            uint q = qb[qi++];
+            uint r = (*(uint*)(rb + (roff >> 3)) >> (int)(roff & 7)) & ((1u << kk) - 1);
+            roff += kk;
+            if (q >= L) q = Escape(q);
+            uint v = (q << kk) | r;
+            bad |= v >> 8;
+            z[x + j] = (byte)v;
+        }
+        _roff = roff;
+        _qi = qi;
+        if (bad != 0) _bad = true;
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-    private void Seg(byte* k, int x0, int x1, byte* z)
+    private void Seg(byte* k, int x0, int x1, byte* z, bool safe56)
     {
         int x = x0;
         byte* qb = _qbp;
@@ -1146,38 +1250,69 @@ internal sealed unsafe class R0Decoder
         var zbad = _zbad;
         if (Avx2.IsSupported)
         {
-            for (; x + 16 <= x1; x += 16)
+            var zero128 = Vector128<byte>.Zero;
+            if (safe56)
             {
-                var kv16 = Vector128.Load(k + x);
-                var q16v = Vector128.Load(qb + qi);
-                if (!Sse41.TestZ(q16v, maskF0))
+                for (; x + 16 <= x1; x += 16)
                 {
-                    _roff = roff; _qi = qi;
-                    for (int j = 0; j < 16; j++) z[x + j] = (byte)DecOne(k[x + j]);
-                    roff = _roff; qi = _qi;
-                    continue;
+                    var q16v = Vector128.Load(qb + qi);
+                    if (!Sse41.TestZ(q16v, maskF0))
+                    {
+                        _roff = roff; _qi = qi;
+                        SegSlow16(k, z, x);
+                        roff = _roff; qi = _qi;
+                        continue;
+                    }
+                    var kv16 = Vector128.Load(k + x);
+                    var masks16 = Ssse3.Shuffle(maskLut, kv16).AsUInt64();
+                    var sums16 = Sse2.SumAbsoluteDifferences(kv16, zero128).AsUInt64();
+                    long roff0 = roff;
+                    long roff1 = roff0 + (long)sums16.ToScalar();
+                    roff = roff1 + (long)sums16.GetElement(1);
+                    ulong r0 = Bmi2.X64.ParallelBitDeposit(*(ulong*)(rb + (roff0 >> 3)) >> (int)(roff0 & 7), masks16.ToScalar());
+                    ulong r1 = Bmi2.X64.ParallelBitDeposit(*(ulong*)(rb + (roff1 >> 3)) >> (int)(roff1 & 7), masks16.GetElement(1));
+                    qi += 16;
+                    zbad |= Sse2.SubtractSaturate(q16v, Ssse3.Shuffle(qlim, kv16));
+                    var prod = Avx2.MultiplyLow(Avx2.ConvertToVector256Int16(q16v), Avx2.ConvertToVector256Int16(Ssse3.Shuffle(pow2, kv16)));
+                    var qShift = Sse2.PackUnsignedSaturate(prod.GetLower(), prod.GetUpper());
+                    (qShift | Vector128.Create(r0, r1).AsByte()).Store(z + x);
                 }
-                var masks16 = Ssse3.Shuffle(maskLut, kv16).AsUInt64();
-                ulong mask0 = masks16.ToScalar();
-                ulong mask1 = masks16.GetElement(1);
-                long bo0 = roff >> 3;
-                int sh0 = (int)(roff & 7);
-                ulong bits0 = (*(ulong*)(rb + bo0) >> sh0) | ((ulong)rb[bo0 + 8] << (63 - sh0) << 1);
-                ulong r0 = Bmi2.X64.ParallelBitDeposit(bits0, mask0);
-                roff += BitOperations.PopCount(mask0);
-                long bo1 = roff >> 3;
-                int sh1 = (int)(roff & 7);
-                ulong bits1 = (*(ulong*)(rb + bo1) >> sh1) | ((ulong)rb[bo1 + 8] << (63 - sh1) << 1);
-                ulong r1 = Bmi2.X64.ParallelBitDeposit(bits1, mask1);
-                roff += BitOperations.PopCount(mask1);
-                qi += 16;
-                zbad |= Sse2.SubtractSaturate(q16v, Ssse3.Shuffle(qlim, kv16));
-                var q256 = Avx2.ConvertToVector256Int16(q16v);
-                var p256 = Avx2.ConvertToVector256Int16(Ssse3.Shuffle(pow2, kv16));
-                var prod = Avx2.MultiplyLow(q256, p256);
-                var packed = Avx2.PackUnsignedSaturate(prod, prod);
-                *(ulong*)(z + x) = packed.GetLower().AsUInt64().ToScalar() | r0;
-                *(ulong*)(z + x + 8) = packed.GetUpper().AsUInt64().ToScalar() | r1;
+            }
+            else
+            {
+                for (; x + 16 <= x1; x += 16)
+                {
+                    var kv16 = Vector128.Load(k + x);
+                    var q16v = Vector128.Load(qb + qi);
+                    if (!Sse41.TestZ(q16v, maskF0))
+                    {
+                        _roff = roff; _qi = qi;
+                        for (int j = 0; j < 16; j++) z[x + j] = (byte)DecOne(k[x + j]);
+                        roff = _roff; qi = _qi;
+                        continue;
+                    }
+                    var masks16 = Ssse3.Shuffle(maskLut, kv16).AsUInt64();
+                    ulong mask0 = masks16.ToScalar();
+                    ulong mask1 = masks16.GetElement(1);
+                    long bo0 = roff >> 3;
+                    int sh0 = (int)(roff & 7);
+                    ulong bits0 = (*(ulong*)(rb + bo0) >> sh0) | ((ulong)rb[bo0 + 8] << (63 - sh0) << 1);
+                    ulong r0 = Bmi2.X64.ParallelBitDeposit(bits0, mask0);
+                    roff += BitOperations.PopCount(mask0);
+                    long bo1 = roff >> 3;
+                    int sh1 = (int)(roff & 7);
+                    ulong bits1 = (*(ulong*)(rb + bo1) >> sh1) | ((ulong)rb[bo1 + 8] << (63 - sh1) << 1);
+                    ulong r1 = Bmi2.X64.ParallelBitDeposit(bits1, mask1);
+                    roff += BitOperations.PopCount(mask1);
+                    qi += 16;
+                    zbad |= Sse2.SubtractSaturate(q16v, Ssse3.Shuffle(qlim, kv16));
+                    var q256 = Avx2.ConvertToVector256Int16(q16v);
+                    var p256 = Avx2.ConvertToVector256Int16(Ssse3.Shuffle(pow2, kv16));
+                    var prod = Avx2.MultiplyLow(q256, p256);
+                    var packed = Avx2.PackUnsignedSaturate(prod, prod);
+                    *(ulong*)(z + x) = packed.GetLower().AsUInt64().ToScalar() | r0;
+                    *(ulong*)(z + x + 8) = packed.GetUpper().AsUInt64().ToScalar() | r1;
+                }
             }
         }
         for (; x + 8 <= x1; x += 8)
@@ -1212,7 +1347,7 @@ internal sealed unsafe class R0Decoder
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void PackE(byte* z0, byte* z1, byte* z2, byte* z3, uint* eb, int w, bool simd)
+    private static void PackE(byte* z0, byte* z1, byte* z2, byte* z3, uint* eb, int w, int P, bool simd)
     {
         if (!simd)
         {
@@ -1228,28 +1363,56 @@ internal sealed unsafe class R0Decoder
         {
             var one256 = Vector256.Create((byte)1);
             var m7f256 = Vector256.Create((byte)0x7F);
-            for (; x2 + 32 <= w; x2 += 32)
+            if (P == 4)
             {
-                var a = Vector256.Load(z0 + x2);
-                var b = Vector256.Load(z1 + x2);
-                var c = Vector256.Load(z2 + x2);
-                var d = Vector256.Load(z3 + x2);
-                a = ((a.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(a & one256, one256);
-                b = ((b.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(b & one256, one256);
-                c = ((c.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(c & one256, one256);
-                d = ((d.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(d & one256, one256);
-                var ab0 = Avx2.UnpackLow(a, b).AsUInt16();
-                var ab1 = Avx2.UnpackHigh(a, b).AsUInt16();
-                var cd0 = Avx2.UnpackLow(c, d).AsUInt16();
-                var cd1 = Avx2.UnpackHigh(c, d).AsUInt16();
-                var p0 = Avx2.UnpackLow(ab0, cd0).AsUInt32();
-                var p1 = Avx2.UnpackHigh(ab0, cd0).AsUInt32();
-                var p2 = Avx2.UnpackLow(ab1, cd1).AsUInt32();
-                var p3 = Avx2.UnpackHigh(ab1, cd1).AsUInt32();
-                Avx2.Permute2x128(p0, p1, 0x20).Store(eb + x2);
-                Avx2.Permute2x128(p2, p3, 0x20).Store(eb + x2 + 8);
-                Avx2.Permute2x128(p0, p1, 0x31).Store(eb + x2 + 16);
-                Avx2.Permute2x128(p2, p3, 0x31).Store(eb + x2 + 24);
+                for (; x2 + 32 <= w; x2 += 32)
+                {
+                    var a = Vector256.Load(z0 + x2);
+                    var b = Vector256.Load(z1 + x2);
+                    var c = Vector256.Load(z2 + x2);
+                    var d = Vector256.Load(z3 + x2);
+                    a = ((a.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(a & one256, one256);
+                    b = ((b.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(b & one256, one256);
+                    c = ((c.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(c & one256, one256);
+                    d = ((d.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(d & one256, one256);
+                    var ab0 = Avx2.UnpackLow(a, b).AsUInt16();
+                    var ab1 = Avx2.UnpackHigh(a, b).AsUInt16();
+                    var cd0 = Avx2.UnpackLow(c, d).AsUInt16();
+                    var cd1 = Avx2.UnpackHigh(c, d).AsUInt16();
+                    var p0 = Avx2.UnpackLow(ab0, cd0).AsUInt32();
+                    var p1 = Avx2.UnpackHigh(ab0, cd0).AsUInt32();
+                    var p2 = Avx2.UnpackLow(ab1, cd1).AsUInt32();
+                    var p3 = Avx2.UnpackHigh(ab1, cd1).AsUInt32();
+                    Avx2.Permute2x128(p0, p1, 0x20).Store(eb + x2);
+                    Avx2.Permute2x128(p2, p3, 0x20).Store(eb + x2 + 8);
+                    Avx2.Permute2x128(p0, p1, 0x31).Store(eb + x2 + 16);
+                    Avx2.Permute2x128(p2, p3, 0x31).Store(eb + x2 + 24);
+                }
+            }
+            else
+            {
+                var zero256 = Vector256<byte>.Zero;
+                for (; x2 + 32 <= w; x2 += 32)
+                {
+                    var a = Vector256.Load(z0 + x2);
+                    var b = Vector256.Load(z1 + x2);
+                    var c = Vector256.Load(z2 + x2);
+                    a = ((a.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(a & one256, one256);
+                    b = ((b.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(b & one256, one256);
+                    c = ((c.AsUInt16() >> 1).AsByte() & m7f256) ^ Vector256.Equals(c & one256, one256);
+                    var ab0 = Avx2.UnpackLow(a, b).AsUInt16();
+                    var ab1 = Avx2.UnpackHigh(a, b).AsUInt16();
+                    var cd0 = Avx2.UnpackLow(c, zero256).AsUInt16();
+                    var cd1 = Avx2.UnpackHigh(c, zero256).AsUInt16();
+                    var p0 = Avx2.UnpackLow(ab0, cd0).AsUInt32();
+                    var p1 = Avx2.UnpackHigh(ab0, cd0).AsUInt32();
+                    var p2 = Avx2.UnpackLow(ab1, cd1).AsUInt32();
+                    var p3 = Avx2.UnpackHigh(ab1, cd1).AsUInt32();
+                    Avx2.Permute2x128(p0, p1, 0x20).Store(eb + x2);
+                    Avx2.Permute2x128(p2, p3, 0x20).Store(eb + x2 + 8);
+                    Avx2.Permute2x128(p0, p1, 0x31).Store(eb + x2 + 16);
+                    Avx2.Permute2x128(p2, p3, 0x31).Store(eb + x2 + 24);
+                }
             }
         }
         var one = Vector128.Create((byte)1);
@@ -1313,57 +1476,109 @@ internal sealed unsafe class R0Decoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint AddBytes4(uint a, uint b) =>
+        Sse2.Add(Vector128.CreateScalarUnsafe(a).AsByte(), Vector128.CreateScalarUnsafe(b).AsByte()).AsUInt32().ToScalar();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint MedAddBytes4(uint w, uint n, uint nw, uint e)
+    {
+        var W = Vector128.CreateScalarUnsafe(w).AsByte();
+        var N = Vector128.CreateScalarUnsafe(n).AsByte();
+        var NW = Vector128.CreateScalarUnsafe(nw).AsByte();
+        var g = Sse2.SubtractSaturate(Sse2.AddSaturate(W, Sse2.SubtractSaturate(N, NW)), Sse2.SubtractSaturate(NW, N));
+        var m = Sse2.Min(Sse2.Max(g, Sse2.Min(W, N)), Sse2.Max(W, N));
+        return Sse2.Add(m, Vector128.CreateScalarUnsafe(e).AsByte()).AsUInt32().ToScalar();
+    }
+
+    private static readonly Vector256<uint> ShiftLeft1Lane = Vector256.Create(0u, 0u, 1u, 2u, 3u, 4u, 5u, 6u);
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void Recon8x8(int w, int rowStrideU, uint* prv, uint* r0, uint* r1, uint* r2, uint* r3, uint* r4, uint* r5, uint* r6, uint* r7,
+        uint* e0, uint* e1, uint* e2, uint* e3, uint* e4, uint* e5, uint* e6, uint* e7)
+    {
+        // Startup triangle: r0[0..6], r1[0..5], r2[0..4], r3[0..3], r4[0..2], r5[0..1], r6[0]
+        r0[0] = AddBytes4(prv[0], e0[0]);
+        for (int x = 1; x <= 6; x++) r0[x] = MedAddBytes4(r0[x - 1], prv[x], prv[x - 1], e0[x]);
+        r1[0] = AddBytes4(r0[0], e1[0]);
+        for (int x = 1; x <= 5; x++) r1[x] = MedAddBytes4(r1[x - 1], r0[x], r0[x - 1], e1[x]);
+        r2[0] = AddBytes4(r1[0], e2[0]);
+        for (int x = 1; x <= 4; x++) r2[x] = MedAddBytes4(r2[x - 1], r1[x], r1[x - 1], e2[x]);
+        r3[0] = AddBytes4(r2[0], e3[0]);
+        for (int x = 1; x <= 3; x++) r3[x] = MedAddBytes4(r3[x - 1], r2[x], r2[x - 1], e3[x]);
+        r4[0] = AddBytes4(r3[0], e4[0]);
+        for (int x = 1; x <= 2; x++) r4[x] = MedAddBytes4(r4[x - 1], r3[x], r3[x - 1], e4[x]);
+        r5[0] = AddBytes4(r4[0], e5[0]);
+        r5[1] = MedAddBytes4(r5[0], r4[1], r4[0], e5[1]);
+        r6[0] = AddBytes4(r5[0], e6[0]);
+
+        var R = Vector256.Create(r0[6], r1[5], r2[4], r3[3], r4[2], r5[1], r6[0], r6[0]).AsByte();
+        var Np = Vector256.Create(prv[6], r0[5], r1[4], r2[3], r3[2], r4[1], r5[0], r6[0]).AsByte();
+        var shIdx = ShiftLeft1Lane;
+
+        nint rs1 = rowStrideU - 1;
+        nint rs2 = rs1 * 2;
+        nint rs3 = rs1 * 3;
+        nint rs4 = rs1 * 4;
+        uint* r7m = r7 - 7;
+        nuint end = (nuint)(w + 6);
+        for (nuint j = 7; j <= end; j++)
+        {
+            var shifted = Avx2.PermuteVar8x32(R.AsUInt32(), shIdx);
+            var N = Avx2.Blend(shifted, Vector256.CreateScalarUnsafe(prv[j]), 0x01).AsByte();
+            uint* ep = e0 + j;
+            uint* ep4 = ep + rs4;
+            var ev = Vector256.Create(ep[0], ep[rs1], ep[rs2], ep[rs3], ep4[0], ep4[rs1], ep4[rs2], ep4[rs3]).AsByte();
+            var mn = Avx2.Min(R, N);
+            var mx = Avx2.Max(R, N);
+            var g = Avx2.SubtractSaturate(Avx2.AddSaturate(R, Avx2.SubtractSaturate(N, Np)), Avx2.SubtractSaturate(Np, N));
+            R = Avx2.Add(Avx2.Min(Avx2.Max(g, mn), mx), ev);
+            Np = N;
+            uint* rp = r0 + j;
+            uint* rp4 = rp + rs4;
+            var rLo = R.GetLower().AsUInt64();
+            ulong u0 = rLo.ToScalar(), u1 = rLo.GetElement(1);
+            rp[0] = (uint)u0;
+            rp[rs1] = (uint)(u0 >> 32);
+            rp[rs2] = (uint)u1;
+            rp[rs3] = (uint)(u1 >> 32);
+            var rHi = R.GetUpper().AsUInt64();
+            ulong u2 = rHi.ToScalar(), u3 = rHi.GetElement(1);
+            rp4[0] = (uint)u2;
+            rp4[rs1] = (uint)(u2 >> 32);
+            rp4[rs2] = (uint)u3;
+            r7m[j] = (uint)(u3 >> 32);
+        }
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Recon8x4(int w, uint* prv, uint* ra, uint* rb, uint* rc, uint* rd, uint* ea, uint* eb, uint* ec, uint* ed)
     {
-        var m255_128 = Vector128.Create((short)255);
-        var m255 = Vector256.Create((short)255);
         // Startup triangle: ra[0..2], rb[0..1], rc[0]
-        var p0 = Sse41.ConvertToVector128Int16((byte*)prv);
-        var p1 = Sse41.ConvertToVector128Int16((byte*)(prv + 1));
-        var p2 = Sse41.ConvertToVector128Int16((byte*)(prv + 2));
+        ra[0] = AddBytes4(prv[0], ea[0]);
+        ra[1] = MedAddBytes4(ra[0], prv[1], prv[0], ea[1]);
+        rb[0] = AddBytes4(ra[0], eb[0]);
+        ra[2] = MedAddBytes4(ra[1], prv[2], prv[1], ea[2]);
+        rb[1] = MedAddBytes4(rb[0], ra[1], ra[0], eb[1]);
+        rc[0] = AddBytes4(rb[0], ec[0]);
 
-        var a0 = (p0 + Sse41.ConvertToVector128Int16((sbyte*)ea)) & m255_128;
-        ra[0] = Sse2.PackUnsignedSaturate(a0, a0).AsUInt32().ToScalar();
-
-        var a1 = (Vector128.Min(Vector128.Max(a0 + p1 - p0, Vector128.Min(a0, p1)), Vector128.Max(a0, p1)) + Sse41.ConvertToVector128Int16((sbyte*)(ea + 1))) & m255_128;
-        ra[1] = Sse2.PackUnsignedSaturate(a1, a1).AsUInt32().ToScalar();
-        var b0 = (a0 + Sse41.ConvertToVector128Int16((sbyte*)eb)) & m255_128;
-        rb[0] = Sse2.PackUnsignedSaturate(b0, b0).AsUInt32().ToScalar();
-
-        var a2 = (Vector128.Min(Vector128.Max(a1 + p2 - p1, Vector128.Min(a1, p2)), Vector128.Max(a1, p2)) + Sse41.ConvertToVector128Int16((sbyte*)(ea + 2))) & m255_128;
-        ra[2] = Sse2.PackUnsignedSaturate(a2, a2).AsUInt32().ToScalar();
-        var b1 = (Vector128.Min(Vector128.Max(b0 + a1 - a0, Vector128.Min(b0, a1)), Vector128.Max(b0, a1)) + Sse41.ConvertToVector128Int16((sbyte*)(eb + 1))) & m255_128;
-        rb[1] = Sse2.PackUnsignedSaturate(b1, b1).AsUInt32().ToScalar();
-        var c0 = (b0 + Sse41.ConvertToVector128Int16((sbyte*)ec)) & m255_128;
-        rc[0] = Sse2.PackUnsignedSaturate(c0, c0).AsUInt32().ToScalar();
-
-        var R = Vector256.Create(
-            Sse2.UnpackLow(a2.AsInt64(), b1.AsInt64()),
-            Sse2.UnpackLow(c0.AsInt64(), c0.AsInt64())).AsInt16();
-        var Np = Vector256.Create(
-            Sse2.UnpackLow(p2.AsInt64(), a1.AsInt64()),
-            Sse2.UnpackLow(b0.AsInt64(), c0.AsInt64())).AsInt16();
+        var R = Vector128.Create(ra[2], rb[1], rc[0], rc[0]).AsByte();
+        var Np = Vector128.Create(prv[2], ra[1], rb[0], rc[0]).AsByte();
 
         uint* rb1 = rb - 1, rc2 = rc - 2, rd3 = rd - 3;
         uint* eb1 = eb - 1, ec2 = ec - 2, ed3 = ed - 3;
         nuint end = (nuint)(w + 2);
         for (nuint j = 3; j <= end; j++)
         {
-            var ld = Sse41.ConvertToVector128Int16((byte*)(prv + j));
-            var rLo = R.GetLower();
-            var rHi = R.GetUpper();
-            var nLo = Sse2.UnpackLow(ld.AsInt64(), rLo.AsInt64());
-            var nHi = Ssse3.AlignRight(rHi.AsByte(), rLo.AsByte(), 8).AsInt64();
-            var N = Vector256.Create(nLo, nHi).AsInt16();
-            var ev = Vector128.Create(ea[j], eb1[j], ec2[j], ed3[j]).AsSByte();
-            var e = Avx2.ConvertToVector256Int16(ev);
-            var t = Avx2.Min(Avx2.Max(R - Np + N, Avx2.Min(R, N)), Avx2.Max(R, N)) + e;
-            R = t & m255;
+            var N = Sse2.Or(Sse2.ShiftLeftLogical128BitLane(R, 4), Vector128.CreateScalar(prv[j]).AsByte());
+            var ev = Vector128.Create(ea[j], eb1[j], ec2[j], ed3[j]).AsByte();
+            var mn = Sse2.Min(R, N);
+            var mx = Sse2.Max(R, N);
+            var g = Sse2.SubtractSaturate(Sse2.AddSaturate(R, Sse2.SubtractSaturate(N, Np)), Sse2.SubtractSaturate(Np, N));
+            R = Sse2.Add(Sse2.Min(Sse2.Max(g, mn), mx), ev);
             Np = N;
-            var pk = Avx2.PackUnsignedSaturate(R, R);
-            ulong lo = pk.GetLower().AsUInt64().ToScalar();
-            ulong hi = pk.GetUpper().AsUInt64().ToScalar();
+            ulong lo = R.AsUInt64().ToScalar();
+            ulong hi = R.AsUInt64().GetElement(1);
             ra[j] = (uint)lo;
             rb1[j] = (uint)(lo >> 32);
             rc2[j] = (uint)hi;
@@ -1395,30 +1610,92 @@ internal sealed unsafe class R0Decoder
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void Colour(int w, int ch, int P, uint* v, byte* o, bool simd)
     {
-        var b80 = Vector256.Create((byte)0x80);
-        var one = Vector256.Create((byte)1);
-        var mff = Vector256.Create(0xFFu);
-        var m16 = Vector256.Create(0xFF0000u);
-        var aMask = P == 4 ? Vector256.Create(0xFF000000u) : Vector256<uint>.Zero;
-        var aOr = P == 4 ? Vector256<uint>.Zero : Vector256.Create(0xFF000000u);
-        var rgb12 = Rgb12;
         int x = 0;
-        int lim = !simd ? 0 : ch == 4 ? w - 7 : w - 9;
-        for (; x < lim; x += 8)
+        if (simd)
         {
-            var vv = Vector256.Load(v + x);
-            var gs1 = (vv << 8).AsByte();
-            var rr = vv.AsByte() + gs1 + b80;
-            var av = Avx2.Average(rr, gs1) - ((rr ^ gs1) & one);
-            var bb = vv.AsByte() + (av.AsUInt32() << 8).AsByte() + b80;
-            var outv = ((rr.AsUInt32() >> 8) & mff) | ((vv & mff) << 8) | (bb.AsUInt32() & m16) | (vv & aMask) | aOr;
-            if (ch == 4) outv.Store((uint*)(o + x * 4));
+            var b80 = Vector256.Create((byte)0x80);
+            var one = Vector256.Create((byte)1);
+            var mff = Vector256.Create(0xFFu);
+            var m16 = Vector256.Create(0xFF0000u);
+            if (ch == 4)
+            {
+                if (P == 3)
+                {
+                    var aOr = Vector256.Create(0xFF000000u);
+                    for (; x + 16 <= w; x += 16)
+                    {
+                        var vv0 = Vector256.Load(v + x);
+                        var gs0 = (vv0 << 8).AsByte();
+                        var rr0 = vv0.AsByte() + gs0 + b80;
+                        var av0 = Avx2.Average(rr0, gs0) - ((rr0 ^ gs0) & one);
+                        var bb0 = vv0.AsByte() + (av0.AsUInt32() << 8).AsByte() + b80;
+                        (((rr0.AsUInt32() >> 8) & mff) | ((vv0 & mff) << 8) | (bb0.AsUInt32() & m16) | aOr).Store((uint*)(o + x * 4));
+
+                        var vv1 = Vector256.Load(v + x + 8);
+                        var gs1 = (vv1 << 8).AsByte();
+                        var rr1 = vv1.AsByte() + gs1 + b80;
+                        var av1 = Avx2.Average(rr1, gs1) - ((rr1 ^ gs1) & one);
+                        var bb1 = vv1.AsByte() + (av1.AsUInt32() << 8).AsByte() + b80;
+                        (((rr1.AsUInt32() >> 8) & mff) | ((vv1 & mff) << 8) | (bb1.AsUInt32() & m16) | aOr).Store((uint*)(o + (x + 8) * 4));
+                    }
+                    for (; x + 8 <= w; x += 8)
+                    {
+                        var vv = Vector256.Load(v + x);
+                        var gs1 = (vv << 8).AsByte();
+                        var rr = vv.AsByte() + gs1 + b80;
+                        var av = Avx2.Average(rr, gs1) - ((rr ^ gs1) & one);
+                        var bb = vv.AsByte() + (av.AsUInt32() << 8).AsByte() + b80;
+                        (((rr.AsUInt32() >> 8) & mff) | ((vv & mff) << 8) | (bb.AsUInt32() & m16) | aOr).Store((uint*)(o + x * 4));
+                    }
+                }
+                else
+                {
+                    var aMask = Vector256.Create(0xFF000000u);
+                    for (; x + 16 <= w; x += 16)
+                    {
+                        var vv0 = Vector256.Load(v + x);
+                        var gs0 = (vv0 << 8).AsByte();
+                        var rr0 = vv0.AsByte() + gs0 + b80;
+                        var av0 = Avx2.Average(rr0, gs0) - ((rr0 ^ gs0) & one);
+                        var bb0 = vv0.AsByte() + (av0.AsUInt32() << 8).AsByte() + b80;
+                        (((rr0.AsUInt32() >> 8) & mff) | ((vv0 & mff) << 8) | (bb0.AsUInt32() & m16) | (vv0 & aMask)).Store((uint*)(o + x * 4));
+
+                        var vv1 = Vector256.Load(v + x + 8);
+                        var gs1 = (vv1 << 8).AsByte();
+                        var rr1 = vv1.AsByte() + gs1 + b80;
+                        var av1 = Avx2.Average(rr1, gs1) - ((rr1 ^ gs1) & one);
+                        var bb1 = vv1.AsByte() + (av1.AsUInt32() << 8).AsByte() + b80;
+                        (((rr1.AsUInt32() >> 8) & mff) | ((vv1 & mff) << 8) | (bb1.AsUInt32() & m16) | (vv1 & aMask)).Store((uint*)(o + (x + 8) * 4));
+                    }
+                    for (; x + 8 <= w; x += 8)
+                    {
+                        var vv = Vector256.Load(v + x);
+                        var gs1 = (vv << 8).AsByte();
+                        var rr = vv.AsByte() + gs1 + b80;
+                        var av = Avx2.Average(rr, gs1) - ((rr ^ gs1) & one);
+                        var bb = vv.AsByte() + (av.AsUInt32() << 8).AsByte() + b80;
+                        (((rr.AsUInt32() >> 8) & mff) | ((vv & mff) << 8) | (bb.AsUInt32() & m16) | (vv & aMask)).Store((uint*)(o + x * 4));
+                    }
+                }
+            }
             else
             {
-                Ssse3.Shuffle(outv.GetLower().AsByte(), rgb12).Store(o + x * 3);
-                Ssse3.Shuffle(outv.GetUpper().AsByte(), rgb12).Store(o + x * 3 + 12);
+                var rgb12 = Rgb12;
+                int lim = w - 9;
+                for (; x < lim; x += 8)
+                {
+                    var vv = Vector256.Load(v + x);
+                    var gs1 = (vv << 8).AsByte();
+                    var rr = vv.AsByte() + gs1 + b80;
+                    var av = Avx2.Average(rr, gs1) - ((rr ^ gs1) & one);
+                    var bb = vv.AsByte() + (av.AsUInt32() << 8).AsByte() + b80;
+                    var outv = ((rr.AsUInt32() >> 8) & mff) | ((vv & mff) << 8) | (bb.AsUInt32() & m16);
+                    Ssse3.Shuffle(outv.GetLower().AsByte(), rgb12).Store(o + x * 3);
+                    Ssse3.Shuffle(outv.GetUpper().AsByte(), rgb12).Store(o + x * 3 + 12);
+                }
             }
         }
         for (; x < w; x++)

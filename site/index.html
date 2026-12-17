@@ -102,18 +102,18 @@
         <div class="table-wrap"><table id="outer-table">
           <thead><tr><th>FIC effort</th><th>Strip codec</th><th>Output MB</th><th>Saved</th><th>Encode s</th><th>Decode s</th><th>Enc MP/s</th><th>Dec MP/s</th></tr></thead>
           <tbody>
-            <tr><td>Fast</td><td>None</td><td>1,031.50</td><td>—</td><td>5.11</td><td>2.66</td><td>222.3</td><td>426.7</td></tr>
-            <tr><td>Fast</td><td>rANS (built-in)</td><td>920.51</td><td>10.07%</td><td>10.58</td><td>5.01</td><td>106.8</td><td>225.4</td></tr>
-            <tr><td>Fast</td><td>Zstandard q1</td><td>925.58</td><td>10.27%</td><td>7.15</td><td>3.82</td><td>158.8</td><td>297.6</td></tr>
-            <tr><td>Fast</td><td>Brotli q4</td><td>923.44</td><td>10.48%</td><td>18.98</td><td>9.03</td><td>59.8</td><td>125.8</td></tr>
-            <tr><td>Default</td><td>None</td><td>771.62</td><td>—</td><td>5.58</td><td>4.96</td><td>203.3</td><td>229.2</td></tr>
-            <tr><td>Default</td><td>rANS (built-in)</td><td>747.95</td><td>2.24%</td><td>8.89</td><td>6.08</td><td>127.1</td><td>185.7</td></tr>
-            <tr><td>Default</td><td>Zstandard q2</td><td>748.80</td><td>2.96%</td><td>7.45</td><td>5.38</td><td>152.4</td><td>210.9</td></tr>
-            <tr><td>Default</td><td>Brotli q4</td><td>733.49</td><td>4.94%</td><td>16.02</td><td>9.33</td><td>70.9</td><td>121.7</td></tr>
-            <tr><td>Max</td><td>None</td><td>769.80</td><td>—</td><td>11.56</td><td>4.97</td><td>98.3</td><td>228.6</td></tr>
-            <tr><td>Max</td><td>rANS (built-in)</td><td>744.46</td><td>2.47%</td><td>19.03</td><td>6.16</td><td>59.4</td><td>183.4</td></tr>
-            <tr><td>Max</td><td>Zstandard q2</td><td>737.92</td><td>4.14%</td><td>15.19</td><td>5.55</td><td>74.8</td><td>204.5</td></tr>
-            <tr><td>Max</td><td>Brotli q4</td><td>731.12</td><td>5.03%</td><td>31.42</td><td>9.34</td><td>36.1</td><td>121.6</td></tr>
+            <tr><td>Fast</td><td>None</td><td>1,031.50</td><td>—</td><td>6.51</td><td>2.85</td><td>174.4</td><td>397.8</td></tr>
+            <tr><td>Fast</td><td>rANS (built-in)</td><td>927.90</td><td>10.04%</td><td>12.92</td><td>5.69</td><td>87.9</td><td>199.7</td></tr>
+            <tr><td>Fast</td><td>Zstandard q1</td><td>925.58</td><td>10.27%</td><td>7.96</td><td>4.05</td><td>142.7</td><td>280.5</td></tr>
+            <tr><td>Fast</td><td>Brotli q4</td><td>923.44</td><td>10.48%</td><td>21.69</td><td>9.58</td><td>52.3</td><td>118.5</td></tr>
+            <tr><td>Default</td><td>None</td><td>771.62</td><td>—</td><td>6.46</td><td>4.89</td><td>175.8</td><td>232.2</td></tr>
+            <tr><td>Default</td><td>rANS (built-in)</td><td>754.43</td><td>2.23%</td><td>10.95</td><td>6.61</td><td>103.7</td><td>171.8</td></tr>
+            <tr><td>Default</td><td>Zstandard q2</td><td>748.80</td><td>2.96%</td><td>8.35</td><td>5.18</td><td>136.0</td><td>219.2</td></tr>
+            <tr><td>Default</td><td>Brotli q4</td><td>733.49</td><td>4.94%</td><td>18.57</td><td>9.56</td><td>61.2</td><td>118.8</td></tr>
+            <tr><td>Max</td><td>None</td><td>769.80</td><td>—</td><td>12.99</td><td>4.62</td><td>87.4</td><td>246.0</td></tr>
+            <tr><td>Max</td><td>rANS (built-in)</td><td>750.88</td><td>2.46%</td><td>21.90</td><td>6.53</td><td>51.9</td><td>173.9</td></tr>
+            <tr><td>Max</td><td>Zstandard q2</td><td>737.92</td><td>4.14%</td><td>16.80</td><td>5.19</td><td>67.6</td><td>218.6</td></tr>
+            <tr><td>Max</td><td>Brotli q4</td><td>731.12</td><td>5.03%</td><td>35.22</td><td>9.22</td><td>32.2</td><td>123.2</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -140,24 +140,24 @@
         <div class="table-wrap"><table id="synth-table">
           <thead><tr><th>Image</th><th>Codec</th><th>Bytes</th><th>Encode</th><th>Decode</th></tr></thead>
           <tbody>
-            <tr class="highlight"><td>Gradient</td><td>FIC Fast</td><td>292,045</td><td>1.53 ms</td><td>0.85 ms</td></tr>
-            <tr class="highlight"><td>Gradient</td><td>FIC Default</td><td>235,802</td><td>1.13 ms</td><td>1.19 ms</td></tr>
-            <tr><td>Gradient</td><td>ImageSharp PNG</td><td>391,293</td><td>104.19 ms</td><td>5.17 ms</td></tr>
-            <tr><td>Gradient</td><td>SkiaSharp PNG</td><td>353,053</td><td>80.32 ms</td><td>3.39 ms</td></tr>
-            <tr><td>Gradient</td><td>ImageSharp WebP lossless</td><td>218,720</td><td>263.24 ms</td><td>5.46 ms</td></tr>
-            <tr><td>Gradient</td><td>SkiaSharp WebP lossless</td><td>271,150</td><td>54.55 ms</td><td>5.04 ms</td></tr>
-            <tr class="highlight"><td>Graphics</td><td>FIC Fast</td><td>1,977</td><td>1.45 ms</td><td>0.18 ms</td></tr>
-            <tr class="highlight"><td>Graphics</td><td>FIC Default</td><td>1,633</td><td>0.39 ms</td><td>0.18 ms</td></tr>
-            <tr><td>Graphics</td><td>ImageSharp PNG</td><td>2,368</td><td>5.88 ms</td><td>1.18 ms</td></tr>
-            <tr><td>Graphics</td><td>SkiaSharp PNG</td><td>2,426</td><td>11.10 ms</td><td>0.39 ms</td></tr>
-            <tr><td>Graphics</td><td>ImageSharp WebP lossless</td><td>220</td><td>24.61 ms</td><td>1.09 ms</td></tr>
-            <tr><td>Graphics</td><td>SkiaSharp WebP lossless</td><td>298</td><td>3.01 ms</td><td>0.39 ms</td></tr>
-            <tr class="highlight"><td>Noise</td><td>FIC Fast</td><td>835,271</td><td>2.06 ms</td><td>0.80 ms</td></tr>
-            <tr class="highlight"><td>Noise</td><td>FIC Default</td><td>934,915</td><td>4.43 ms</td><td>1.30 ms</td></tr>
-            <tr><td>Noise</td><td>ImageSharp PNG</td><td>900,102</td><td>57.04 ms</td><td>5.15 ms</td></tr>
-            <tr><td>Noise</td><td>SkiaSharp PNG</td><td>918,060</td><td>38.87 ms</td><td>4.99 ms</td></tr>
-            <tr><td>Noise</td><td>ImageSharp WebP lossless</td><td>786,512</td><td>144.70 ms</td><td>7.86 ms</td></tr>
-            <tr><td>Noise</td><td>SkiaSharp WebP lossless</td><td>786,684</td><td>13.85 ms</td><td>5.79 ms</td></tr>
+            <tr class="highlight"><td>Gradient</td><td>FIC Fast</td><td>292,045</td><td>1.43 ms</td><td>0.84 ms</td></tr>
+            <tr class="highlight"><td>Gradient</td><td>FIC Default</td><td>235,802</td><td>1.53 ms</td><td>0.90 ms</td></tr>
+            <tr><td>Gradient</td><td>ImageSharp PNG</td><td>391,293</td><td>112.08 ms</td><td>4.38 ms</td></tr>
+            <tr><td>Gradient</td><td>SkiaSharp PNG</td><td>353,053</td><td>81.73 ms</td><td>3.42 ms</td></tr>
+            <tr><td>Gradient</td><td>ImageSharp WebP lossless</td><td>218,720</td><td>263.20 ms</td><td>5.39 ms</td></tr>
+            <tr><td>Gradient</td><td>SkiaSharp WebP lossless</td><td>271,150</td><td>58.33 ms</td><td>5.30 ms</td></tr>
+            <tr class="highlight"><td>Graphics</td><td>FIC Fast</td><td>1,977</td><td>1.64 ms</td><td>0.26 ms</td></tr>
+            <tr class="highlight"><td>Graphics</td><td>FIC Default</td><td>1,633</td><td>0.39 ms</td><td>0.26 ms</td></tr>
+            <tr><td>Graphics</td><td>ImageSharp PNG</td><td>2,368</td><td>7.96 ms</td><td>1.23 ms</td></tr>
+            <tr><td>Graphics</td><td>SkiaSharp PNG</td><td>2,426</td><td>11.53 ms</td><td>0.45 ms</td></tr>
+            <tr><td>Graphics</td><td>ImageSharp WebP lossless</td><td>220</td><td>25.03 ms</td><td>0.83 ms</td></tr>
+            <tr><td>Graphics</td><td>SkiaSharp WebP lossless</td><td>298</td><td>2.40 ms</td><td>0.32 ms</td></tr>
+            <tr class="highlight"><td>Noise</td><td>FIC Fast</td><td>835,271</td><td>1.21 ms</td><td>0.77 ms</td></tr>
+            <tr class="highlight"><td>Noise</td><td>FIC Default</td><td>934,915</td><td>5.34 ms</td><td>1.08 ms</td></tr>
+            <tr><td>Noise</td><td>ImageSharp PNG</td><td>900,102</td><td>57.35 ms</td><td>5.24 ms</td></tr>
+            <tr><td>Noise</td><td>SkiaSharp PNG</td><td>918,060</td><td>45.87 ms</td><td>4.73 ms</td></tr>
+            <tr><td>Noise</td><td>ImageSharp WebP lossless</td><td>786,512</td><td>150.27 ms</td><td>7.46 ms</td></tr>
+            <tr><td>Noise</td><td>SkiaSharp WebP lossless</td><td>786,684</td><td>12.36 ms</td><td>5.53 ms</td></tr>
           </tbody>
         </table></div>
       </div>

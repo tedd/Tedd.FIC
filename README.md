@@ -98,18 +98,18 @@ The span-based `Fic.TryEncode` and `Fic.TryDecode` APIs (FIC v3 per-strip embedd
 
 | FIC effort | Strip codec | Output MB | Saved vs none | Encode s | Decode s | Enc MP/s | Dec MP/s |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fast | None | 1,031.50 | — | 5.11 | 2.66 | 222.3 | 426.7 |
-| Fast | rANS (built-in) | 920.51 | 10.07% | 10.58 | 5.01 | 106.8 | 225.4 |
-| Fast | Zstandard q1 | 925.58 | 10.27% | 7.15 | 3.82 | 158.8 | 297.6 |
-| Fast | Brotli q4 | 923.44 | 10.48% | 18.98 | 9.03 | 59.8 | 125.8 |
-| Default | None | 771.62 | — | 5.58 | 4.96 | 203.3 | 229.2 |
-| Default | rANS (built-in) | 747.95 | 2.24% | 8.89 | 6.08 | 127.1 | 185.7 |
-| Default | Zstandard q2 | 748.80 | 2.96% | 7.45 | 5.38 | 152.4 | 210.9 |
-| Default | Brotli q4 | 733.49 | 4.94% | 16.02 | 9.33 | 70.9 | 121.7 |
-| Max | None | 769.80 | — | 11.56 | 4.97 | 98.3 | 228.6 |
-| Max | rANS (built-in) | 744.46 | 2.47% | 19.03 | 6.16 | 59.4 | 183.4 |
-| Max | Zstandard q2 | 737.92 | 4.14% | 15.19 | 5.55 | 74.8 | 204.5 |
-| Max | Brotli q4 | 731.12 | 5.03% | 31.42 | 9.34 | 36.1 | 121.6 |
+| Fast | None | 1,031.50 | — | 6.51 | 2.85 | 174.4 | 397.8 |
+| Fast | rANS (built-in) | 927.90 | 10.04% | 12.92 | 5.69 | 87.9 | 199.7 |
+| Fast | Zstandard q1 | 925.58 | 10.27% | 7.96 | 4.05 | 142.7 | 280.5 |
+| Fast | Brotli q4 | 923.44 | 10.48% | 21.69 | 9.58 | 52.3 | 118.5 |
+| Default | None | 771.62 | — | 6.46 | 4.89 | 175.8 | 232.2 |
+| Default | rANS (built-in) | 754.43 | 2.23% | 10.95 | 6.61 | 103.7 | 171.8 |
+| Default | Zstandard q2 | 748.80 | 2.96% | 8.35 | 5.18 | 136.0 | 219.2 |
+| Default | Brotli q4 | 733.49 | 4.94% | 18.57 | 9.56 | 61.2 | 118.8 |
+| Max | None | 769.80 | — | 12.99 | 4.62 | 87.4 | 246.0 |
+| Max | rANS (built-in) | 750.88 | 2.46% | 21.90 | 6.53 | 51.9 | 173.9 |
+| Max | Zstandard q2 | 737.92 | 4.14% | 16.80 | 5.19 | 67.6 | 218.6 |
+| Max | Brotli q4 | 731.12 | 5.03% | 35.22 | 9.22 | 32.2 | 123.2 |
 
 With 8-thread per-image strip parallelism on 80 large real images (688.0 MP), per-strip embedded compression reaches **866 MP/s** encode / **1,977 MP/s** decode for `Fast + Zstd q1` (-11.33%), **871 MP/s** encode / **1,476 MP/s** decode for `Default + Zstd q1` (-3.40%), and **478 MP/s** encode / **898 MP/s** decode for `Default + Brotli q4` (-5.48%, 6× faster than whole-image Brotli). `FicEffort.Fast` defaults to no compression.
 
@@ -174,36 +174,36 @@ Measured on AMD Ryzen 9 5950X, Windows 10.0.26200, .NET 11.0.1, 512×512 RGBA sy
 
 | Image | Codec | Bytes | Encode ms | Decode ms |
 | --- | --- | ---: | ---: | ---: |
-| Gradient | FIC Fast | 292,045 | 1.529 | 0.848 |
-| Gradient | FIC Default | 235,802 | 1.132 | 1.189 |
-| Gradient | ImageSharp PNG | 391,293 | 104.189 | 5.172 |
-| Gradient | SkiaSharp PNG | 353,053 | 80.317 | 3.387 |
-| Gradient | ImageSharp WebP lossless | 218,720 | 263.237 | 5.458 |
-| Gradient | SkiaSharp WebP lossless | 271,150 | 54.552 | 5.042 |
-| Gradient | ImageSharp JPEG q90 | 63,462 | 3.052 | 1.920 |
-| Gradient | SkiaSharp JPEG q90 | 58,310 | 6.200 | 2.451 |
-| Gradient | ImageSharp WebP q90 | 60,164 | 119.265 | 7.448 |
-| Gradient | SkiaSharp WebP q90 | 60,058 | 35.418 | 5.032 |
-| Graphics | FIC Fast | 1,977 | 1.448 | 0.180 |
-| Graphics | FIC Default | 1,633 | 0.393 | 0.179 |
-| Graphics | ImageSharp PNG | 2,368 | 5.875 | 1.178 |
-| Graphics | SkiaSharp PNG | 2,426 | 11.096 | 0.389 |
-| Graphics | ImageSharp WebP lossless | 220 | 24.608 | 1.092 |
-| Graphics | SkiaSharp WebP lossless | 298 | 3.009 | 0.392 |
-| Graphics | ImageSharp JPEG q90 | 7,352 | 1.102 | 0.975 |
-| Graphics | SkiaSharp JPEG q90 | 3,686 | 3.086 | 1.583 |
-| Graphics | ImageSharp WebP q90 | 2,748 | 38.958 | 2.623 |
-| Graphics | SkiaSharp WebP q90 | 2,762 | 12.310 | 1.063 |
-| Noise | FIC Fast | 835,271 | 2.055 | 0.796 |
-| Noise | FIC Default | 934,915 | 4.431 | 1.304 |
-| Noise | ImageSharp PNG | 900,102 | 57.036 | 5.154 |
-| Noise | SkiaSharp PNG | 918,060 | 38.869 | 4.993 |
-| Noise | ImageSharp WebP lossless | 786,512 | 144.704 | 7.859 |
-| Noise | SkiaSharp WebP lossless | 786,684 | 13.851 | 5.787 |
-| Noise | ImageSharp JPEG q90 | 235,387 | 4.300 | 3.550 |
-| Noise | SkiaSharp JPEG q90 | 216,215 | 9.088 | 3.825 |
-| Noise | ImageSharp WebP q90 | 220,106 | 149.465 | 21.791 |
-| Noise | SkiaSharp WebP q90 | 219,642 | 55.515 | 17.740 |
+| Gradient | FIC Fast | 292,045 | 1.432 | 0.842 |
+| Gradient | FIC Default | 235,802 | 1.528 | 0.902 |
+| Gradient | ImageSharp PNG | 391,293 | 112.080 | 4.380 |
+| Gradient | SkiaSharp PNG | 353,053 | 81.727 | 3.416 |
+| Gradient | ImageSharp WebP lossless | 218,720 | 263.200 | 5.386 |
+| Gradient | SkiaSharp WebP lossless | 271,150 | 58.325 | 5.298 |
+| Gradient | ImageSharp JPEG q90 | 63,462 | 3.419 | 2.046 |
+| Gradient | SkiaSharp JPEG q90 | 58,310 | 5.434 | 2.257 |
+| Gradient | ImageSharp WebP q90 | 60,164 | 121.207 | 7.265 |
+| Gradient | SkiaSharp WebP q90 | 60,058 | 40.934 | 5.402 |
+| Graphics | FIC Fast | 1,977 | 1.635 | 0.257 |
+| Graphics | FIC Default | 1,633 | 0.393 | 0.256 |
+| Graphics | ImageSharp PNG | 2,368 | 7.960 | 1.225 |
+| Graphics | SkiaSharp PNG | 2,426 | 11.530 | 0.452 |
+| Graphics | ImageSharp WebP lossless | 220 | 25.033 | 0.834 |
+| Graphics | SkiaSharp WebP lossless | 298 | 2.401 | 0.324 |
+| Graphics | ImageSharp JPEG q90 | 7,352 | 1.162 | 0.885 |
+| Graphics | SkiaSharp JPEG q90 | 3,686 | 3.135 | 1.638 |
+| Graphics | ImageSharp WebP q90 | 2,748 | 30.639 | 1.999 |
+| Graphics | SkiaSharp WebP q90 | 2,762 | 12.609 | 1.148 |
+| Noise | FIC Fast | 835,271 | 1.212 | 0.773 |
+| Noise | FIC Default | 934,915 | 5.343 | 1.082 |
+| Noise | ImageSharp PNG | 900,102 | 57.350 | 5.239 |
+| Noise | SkiaSharp PNG | 918,060 | 45.870 | 4.727 |
+| Noise | ImageSharp WebP lossless | 786,512 | 150.271 | 7.455 |
+| Noise | SkiaSharp WebP lossless | 786,684 | 12.361 | 5.532 |
+| Noise | ImageSharp JPEG q90 | 235,387 | 5.178 | 3.597 |
+| Noise | SkiaSharp JPEG q90 | 216,215 | 8.869 | 3.815 |
+| Noise | ImageSharp WebP q90 | 220,106 | 140.714 | 21.924 |
+| Noise | SkiaSharp WebP q90 | 219,642 | 62.751 | 18.340 |
 
 The benchmark uses ImageSharp 3.1.12 and SkiaSharp 4.151.2. Run it with:
 

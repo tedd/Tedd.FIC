@@ -179,14 +179,22 @@ internal sealed class FicqHeader : IDisposable
     public StripCodec[] Codec = [];
     private bool _rented;
     private bool _rentedRaw;
+    [ThreadStatic] private static FicqHeader? _cached;
 
     /// <summary>Gets the actual height of a strip, including a possibly shorter final strip.</summary>
     public int StripRows(int i) => Math.Min(Rows, H - i * Rows);
     public long OutputBytes => (long)W * H * Ch;
 
-    /// <summary>Returns rented strip tables and palette storage.</summary>
+    /// <summary>Returns rented strip tables and palette storage, caching small headers per thread.</summary>
     public void Dispose()
     {
+        Palette?.Dispose();
+        Palette = null;
+        if (_cached == null && Off.Length <= 256 && RawLen.Length <= 256)
+        {
+            _cached = this;
+            return;
+        }
         if (_rented)
         {
             ArrayPool<int>.Shared.Return(Off);
@@ -199,8 +207,6 @@ internal sealed class FicqHeader : IDisposable
             ArrayPool<int>.Shared.Return(RawLen);
             _rentedRaw = false;
         }
-        Palette?.Dispose();
-        Palette = null;
         Off = Len = RawLen = [];
         Codec = [];
     }
@@ -211,7 +217,9 @@ internal sealed class FicqHeader : IDisposable
     public static FicqHeader? TryParse(ReadOnlySpan<byte> d, FicCompression stripCompression = FicCompression.None,
         int maxCompressedPayloadBytes = Fic.DefaultMaxCompressedPayloadBytes, int expectedExpandedLength = 0)
     {
-        var h = new FicqHeader();
+        var h = _cached;
+        if (h != null) _cached = null;
+        else h = new FicqHeader();
         if (h.Parse(d, stripCompression, maxCompressedPayloadBytes, expectedExpandedLength)) return h;
         h.Dispose();
         return null;
@@ -254,14 +262,34 @@ internal sealed class FicqHeader : IDisposable
         long n = (h + rows - 1) / rows;
         if (n > (d.Length - pos - Ficq.CrcSize) / 2) return false;
         N = (int)n;
-        Off = ArrayPool<int>.Shared.Rent(N);
-        Len = ArrayPool<int>.Shared.Rent(N);
-        Codec = ArrayPool<StripCodec>.Shared.Rent(N);
-        _rented = true;
+        if (Off.Length < N)
+        {
+            if (_rented)
+            {
+                ArrayPool<int>.Shared.Return(Off);
+                ArrayPool<int>.Shared.Return(Len);
+                ArrayPool<StripCodec>.Shared.Return(Codec);
+            }
+            Off = ArrayPool<int>.Shared.Rent(N);
+            Len = ArrayPool<int>.Shared.Rent(N);
+            Codec = ArrayPool<StripCodec>.Shared.Rent(N);
+            _rented = true;
+        }
         if (hasStripComp)
         {
-            RawLen = ArrayPool<int>.Shared.Rent(N);
-            _rentedRaw = true;
+            if (RawLen.Length < N)
+            {
+                if (_rentedRaw) ArrayPool<int>.Shared.Return(RawLen);
+                RawLen = ArrayPool<int>.Shared.Rent(N);
+                _rentedRaw = true;
+            }
+        }
+        else if (_rentedRaw)
+        {
+            // Ensure RawLen.Length == 0 when uncompressed so Strip() doesn't read stale RawLen entries!
+            ArrayPool<int>.Shared.Return(RawLen);
+            RawLen = [];
+            _rentedRaw = false;
         }
         long payloadEnd = d.Length - Ficq.CrcSize;
         long expandedTotal = pos + Ficq.CrcSize;
@@ -324,12 +352,22 @@ internal sealed class PalTables : IDisposable
     public uint[] Pal = [];
     public uint[] Grp = [];
     public int K;
+    [ThreadStatic] private static PalTables? _cached;
 
     /// <summary>Builds lookup tables from a validated palette header, or returns null for invalid codes.</summary>
     public static PalTables? Build(ReadOnlySpan<byte> palBytes, int k, int ch, ReadOnlySpan<byte> shorts)
     {
         if (k < 1 || k > Ficq.MaxPaletteColours || shorts.Length != Ficq.PaletteClasses || palBytes.Length != k * ch) return null;
-        var t = new PalTables { K = k, Pal = ArrayPool<uint>.Shared.Rent(256), Grp = ArrayPool<uint>.Shared.Rent(256) };
+        var t = _cached;
+        if (t != null)
+        {
+            _cached = null;
+            t.K = k;
+        }
+        else
+        {
+            t = new PalTables { K = k, Pal = ArrayPool<uint>.Shared.Rent(256), Grp = ArrayPool<uint>.Shared.Rent(256) };
+        }
         Array.Clear(t.Pal, 0, 256);
         Array.Clear(t.Grp, 0, 256);
         for (int i = 0; i < k; i++)
@@ -353,9 +391,14 @@ internal sealed class PalTables : IDisposable
         return t;
     }
 
-    /// <summary>Returns palette lookup arrays to the shared pool.</summary>
+    /// <summary>Returns palette lookup arrays to the shared pool or thread-local cache.</summary>
     public void Dispose()
     {
+        if (_cached == null && Pal.Length >= 256 && Grp.Length >= 256)
+        {
+            _cached = this;
+            return;
+        }
         if (Pal.Length > 0) ArrayPool<uint>.Shared.Return(Pal);
         if (Grp.Length > 0) ArrayPool<uint>.Shared.Return(Grp);
         Pal = Grp = [];
